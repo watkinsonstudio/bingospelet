@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import type { AdventEntry } from '../data/types';
 import {
@@ -33,6 +33,8 @@ import { Avatar } from '../components/Avatar';
 import { ChristmasTree } from '../components/ChristmasTree';
 import { DoorSheet } from '../components/DoorSheet';
 import { IconCrown, IconLock } from '../components/icons';
+import { Celebration, CountUp, Snowfall, type CelebrationInfo } from '../components/motion';
+import { LEVEL_POINTS } from '../data/types';
 
 // Luckornas placering i ett 5 × 5-rutnät (som bingobrickan). Lucka 24 är dubbelt
 // så bred, så 23 + 2 = 25 rutor. Ordningen är blandad, som i en riktig kalender.
@@ -56,6 +58,10 @@ export function AdventScreen() {
   const [tab, setTab] = useState<Tab>('mine');
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [openingDay, setOpeningDay] = useState<number | null>(null);
+  const [shakingDay, setShakingDay] = useState<number | null>(null);
+  const [justDone, setJustDone] = useState<number | null>(null);
+  const [celebration, setCelebration] = useState<CelebrationInfo | null>(null);
+  const endCelebration = useCallback(() => setCelebration(null), []);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const openTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(openTimer.current), []);
@@ -100,22 +106,32 @@ export function AdventScreen() {
 
   const handleDoor = (day: number) => {
     const opened = isDoorOpen(year, day, todayKey, allOpen);
-    if (!opened || myByDay.has(day)) {
+    window.clearTimeout(openTimer.current);
+    if (myByDay.has(day)) {
       setOpenDay(day);
       return;
     }
-    // Liten "lucköppning" innan utmaningen visas.
+    if (!opened) {
+      // Låst lucka: den skakar till innan nedräkningen visas.
+      setShakingDay(day);
+      openTimer.current = window.setTimeout(() => {
+        setShakingDay(null);
+        setOpenDay(day);
+      }, 450);
+      return;
+    }
+    // Luckan svänger upp på sina gångjärn innan utmaningen visas.
     setOpeningDay(day);
-    window.clearTimeout(openTimer.current);
     openTimer.current = window.setTimeout(() => {
       setOpeningDay(null);
       setOpenDay(day);
-    }, 420);
+    }, 520);
   };
 
   return (
     <div className="stack">
       <div className="advent-hero">
+        <Snowfall />
         <div className="advent-hero__eyebrow">{team.name}</div>
         <div className="advent-hero__title">
           {calendar.title} {year}
@@ -174,22 +190,26 @@ export function AdventScreen() {
           <div className="stat-row">
             <div className="stat">
               <div className="stat__value">
-                {score.doors}/{ADVENT_DAYS}
+                <CountUp value={score.doors} />/{ADVENT_DAYS}
               </div>
               <div className="stat__label">Luckor</div>
             </div>
             <div className="stat">
-              <div className="stat__value">{score.points}</div>
+              <div className="stat__value">
+                <CountUp value={score.points} />
+              </div>
               <div className="stat__label">Poäng</div>
             </div>
             <div className="stat">
-              <div className="stat__value">⭐ {score.onTime}</div>
+              <div className="stat__value">
+                ⭐ <CountUp value={score.onTime} />
+              </div>
               <div className="stat__label">I tid</div>
             </div>
           </div>
 
           <div className="advent-grid" role="group" aria-label="Adventskalender">
-            {DOOR_ORDER.map((day) => {
+            {DOOR_ORDER.map((day, index) => {
               const door = doorByDay.get(day);
               if (!door) return null;
               const entry = myByDay.get(day);
@@ -202,6 +222,8 @@ export function AdventScreen() {
                 entry ? `door--done door--${entry.level}` : '',
                 day === today ? 'door--today' : '',
                 openingDay === day ? 'door--opening' : '',
+                shakingDay === day ? 'door--shake' : '',
+                justDone === day ? 'door--just-done' : '',
               ]
                 .filter(Boolean)
                 .join(' ');
@@ -209,6 +231,7 @@ export function AdventScreen() {
                 <button
                   key={day}
                   className={classes}
+                  style={{ '--i': index } as React.CSSProperties}
                   onClick={() => handleDoor(day)}
                   aria-label={`Lucka ${day}${!opened ? ', inte öppnad än' : entry ? `, ${door.title}, klarad` : ', öppna'}`}
                 >
@@ -278,8 +301,21 @@ export function AdventScreen() {
           teamDone={doorCompletionCount(playerTeamEntries, playerTeamMembers, openDoor.day)}
           teamSize={playerTeamMembers.filter((p) => p.role === 'player').length}
           onComplete={(level) => {
+            const before = myByDay.get(openDoor.day);
             void completeDoor(openDoor.day, level);
             setOpenDay(null);
+            if (!before) {
+              // Första gången luckan klaras: fira!
+              const star = openDoor.day === today;
+              setCelebration({
+                id: Date.now(),
+                points: LEVEL_POINTS[level] + (star ? 1 : 0),
+                star,
+                title: openDoor.title,
+              });
+              setJustDone(openDoor.day);
+              window.setTimeout(() => setJustDone((d) => (d === openDoor.day ? null : d)), 1200);
+            }
           }}
           onClear={() => {
             void clearDoor(openDoor.day);
@@ -288,6 +324,8 @@ export function AdventScreen() {
           onClose={() => setOpenDay(null)}
         />
       )}
+
+      {celebration && <Celebration key={celebration.id} info={celebration} onDone={endCelebration} />}
     </div>
   );
 }

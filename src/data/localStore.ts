@@ -1,6 +1,7 @@
 import { BETA } from '../beta/config';
 import type { DataStore } from './types';
 import { SEED_VERSION, createAdventSeed, createSeedData } from './seed';
+import { buildAdventDoors } from './adventSeed';
 
 // Betan sparar separat så att den aldrig blandas ihop med riktig data.
 const STORAGE_KEY = BETA ? 'julkalender-beta:db' : 'sommarbingo:db';
@@ -16,6 +17,12 @@ export function loadStore(): DataStore {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return seedAndPersist();
     const parsed = JSON.parse(raw) as DataStore;
+    if (parsed && parsed.version === 4) {
+      // v4 → v5: nya lucktexter (förklaringar), behåll alla resultat.
+      const migrated: DataStore = { ...parsed, adventDoors: buildAdventDoors(), version: SEED_VERSION };
+      saveStore(migrated);
+      return migrated;
+    }
     if (parsed && parsed.version === 3) {
       // v3 → v4: lägg till adventskalendern men behåll sommarens resultat.
       const migrated: DataStore = { ...parsed, ...createAdventSeed(), version: SEED_VERSION };

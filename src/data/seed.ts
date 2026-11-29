@@ -196,7 +196,9 @@ function freeTask(weekId: string): Task {
 
 // v3: riktiga trupper (namnkrockar disambiguerade, Fotbollskul Damer borttagen).
 // v4: adventskalendern. v3-data migreras (se localStore.ts) så att inget försvinner.
-export const SEED_VERSION = 4;
+// v5: luckorna fick "Så gör du", tips och illustrationer. Luckornas texter byts ut,
+//     klarade luckor och allt annat behålls.
+export const SEED_VERSION = 5;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {

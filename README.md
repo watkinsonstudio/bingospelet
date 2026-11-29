@@ -88,6 +88,13 @@ handlar om att vara en bra lagkompis). Utmaningarna ligger i `src/data/adventSee
 - **En lucka om dagen.** Lucka _n_ öppnas _n_ december. Låsta luckor visar bara en
   nedräkning, ingen tjuvkikning. Missade luckor går att klara i efterhand fram till
   trettondedag jul; därefter är kalendern skrivskyddad.
+- **Så gör du:** varje lucka har korta steg som förklarar ord som inte är självklara
+  (sula, tå-touch, sidoplanka …), ibland ett tips, och en animerad illustration.
+  "I rad" betyder alltid utan att bollen nuddar marken, och delar som görs efter
+  varandra skrivs ut med "sedan".
+- **Rörelse:** luckor som svänger upp, låsta luckor som skakar, konfetti och poäng
+  när en lucka klaras, snöfall och julgransljus som tänds ett i taget. Ren CSS utan
+  bibliotek, och avstängt för den som valt "minska rörelse" i sitt system.
 - **Poäng:** Lätt 1p, Medel 2p, Svår 3p, plus **⭐ +1p** om luckan klaras samma dag som
   den öppnas. Det belönar att vara med varje dag.
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
