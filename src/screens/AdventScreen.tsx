@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import type { AdventEntry } from '../data/types';
 import {
@@ -27,7 +27,8 @@ import {
   getTeamAdventEntries,
   getTeamMembers,
 } from '../domain/selectors';
-import { getNow, isSimulatedDate } from '../lib/today';
+import { getNow, isSimulatedDate, setSimulatedDate } from '../lib/today';
+import { BETA } from '../beta/config';
 import { Avatar } from '../components/Avatar';
 import { ChristmasTree } from '../components/ChristmasTree';
 import { DoorSheet } from '../components/DoorSheet';
@@ -39,11 +40,23 @@ const DOOR_ORDER = [9, 3, 17, 12, 21, 5, 14, 1, 19, 8, 16, 24, 6, 11, 22, 10, 2,
 
 type Tab = 'mine' | 'team';
 
+/** Testdatum att välja mellan i betaversionen. */
+const BETA_DATES: Array<[string, string]> = [
+  ['2026-11-30', '30 november (innan start)'],
+  ...Array.from({ length: 24 }, (_, i): [string, string] => [
+    `2026-12-${String(i + 1).padStart(2, '0')}`,
+    i === 23 ? '24 december (julafton)' : `${i + 1} december`,
+  ]),
+  ['2026-12-28', '28 december (mellandagarna)'],
+  ['2027-01-07', '7 januari (kalendern stängd)'],
+];
+
 export function AdventScreen() {
   const { db, currentPlayerId, selectedTeamId, completeDoor, clearDoor } = useBingo();
   const [tab, setTab] = useState<Tab>('mine');
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [openingDay, setOpeningDay] = useState<number | null>(null);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
   const openTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(openTimer.current), []);
 
@@ -120,7 +133,31 @@ export function AdventScreen() {
                     ? 'Första luckan öppnas i morgon!'
                     : `Första luckan öppnas 1 december, om ${daysToStart} dagar.`}
         </p>
-        {simulated && <span className="advent-hero__sim">Låtsasdatum: {todayKey}</span>}
+        {BETA ? (
+          <label className="advent-hero__datebar">
+            <span>Testa som om det vore</span>
+            <select
+              id="beta-date"
+              className="advent-hero__select"
+              value={simulated ? todayKey : 'idag'}
+              onChange={(e) => {
+                setSimulatedDate(e.target.value === 'idag' ? null : e.target.value);
+                setOpenDay(null);
+                rerender();
+              }}
+            >
+              <option value="idag">idag ({dateKey(new Date())})</option>
+              {BETA_DATES.map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+              {simulated && !BETA_DATES.some(([k]) => k === todayKey) && <option value={todayKey}>{todayKey}</option>}
+            </select>
+          </label>
+        ) : (
+          simulated && <span className="advent-hero__sim">Låtsasdatum: {todayKey}</span>
+        )}
       </div>
 
       <div className="segmented" role="tablist" aria-label="Visa">

@@ -3,6 +3,8 @@ import { LEVEL_LABELS, LEVEL_POINTS, type AdventDoor, type AdventPlace, type Lev
 import { ON_TIME_BONUS } from '../domain/advent';
 import { Sheet } from './Sheet';
 import { IconCheck, IconClose, IconLock, IconUndo } from './icons';
+import { BETA } from '../beta/config';
+import { DoorFeedback } from '../beta/DoorFeedback';
 
 const PLACE_LABEL: Record<AdventPlace, string> = {
   inne: '🏠 Inne',
@@ -166,6 +168,7 @@ export function DoorSheet({
               </button>
             </div>
           )}
+          {BETA && <DoorFeedback day={door.day} />}
         </>
       )}
     </Sheet>

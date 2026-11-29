@@ -102,6 +102,25 @@ Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
 `src/domain/advent.test.ts`. Befintlig sommardata i webbläsaren migreras automatiskt
 (schemaversion 3 → 4); inget raderas.
 
+### Betaversion att dela med testare
+
+```bash
+npm run build:beta   # → dist/julkalender-beta.html
+```
+
+En fristående testversion av julkalendern (en enda HTML-sida) att skicka till
+tränarkollegor:
+
+- **Påhittat testlag.** Den riktiga medlemslistan byggs inte med alls.
+- **Snabbstart** som spelare eller tränare, utan lag-kod.
+- **Testdatum:** en väljare i kalenderns huvud låter testaren hoppa mellan
+  30 november, 1–24 december, mellandagarna och efter trettondedagen. Före
+  december är 7 december förvalt.
+- **Tyck till:** en flik med några korta frågor, plus snabbomdömen
+  (Bra / För lätt / För svår / Byt ut) längst ner i varje lucka. Svaret kopieras
+  som text och skickas tillbaka via sms, WhatsApp eller mejl.
+- Allt sparas bara i testarens egen webbläsare, separat från riktig data.
+
 ## Koppla mot Supabase
 
 Din vanliga stack (React + Supabase + Vercel) stöds direkt:

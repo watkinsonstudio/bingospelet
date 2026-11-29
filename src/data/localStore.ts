@@ -1,7 +1,9 @@
+import { BETA } from '../beta/config';
 import type { DataStore } from './types';
 import { SEED_VERSION, createAdventSeed, createSeedData } from './seed';
 
-const STORAGE_KEY = 'sommarbingo:db';
+// Betan sparar separat så att den aldrig blandas ihop med riktig data.
+const STORAGE_KEY = BETA ? 'julkalender-beta:db' : 'sommarbingo:db';
 
 /**
  * Läser hela datalagret från localStorage. Vid saknad eller inaktuell data

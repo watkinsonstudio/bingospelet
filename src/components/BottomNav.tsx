@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useBingo } from '../state/BingoProvider';
-import { IconCard, IconFinal, IconStar, IconTeam, IconTrophy, IconWhistle } from './icons';
+import { BETA } from '../beta/config';
+import { IconCard, IconFinal, IconInfo, IconStar, IconTeam, IconTrophy, IconWhistle } from './icons';
 
 const items = [
   { to: '/', label: 'Min bricka', icon: IconCard, end: true },
@@ -10,9 +11,15 @@ const items = [
   { to: '/final', label: 'Final', icon: IconFinal, end: false },
 ];
 
+const betaItems = [
+  { to: '/advent', label: 'Kalendern', icon: IconStar, end: false },
+  { to: '/tyck-till', label: 'Tyck till', icon: IconInfo, end: false },
+];
+
 export function BottomNav() {
   const { isCoach } = useBingo();
-  const navItems = isCoach ? [...items, { to: '/coach', label: 'Coach', icon: IconWhistle, end: false }] : items;
+  const base = BETA ? betaItems : items;
+  const navItems = isCoach ? [...base, { to: '/coach', label: BETA ? 'Tränare' : 'Coach', icon: IconWhistle, end: false }] : base;
 
   return (
     <nav className="bottomnav" aria-label="Huvudnavigering">

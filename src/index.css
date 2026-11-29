@@ -1621,3 +1621,122 @@ textarea.input {
   fill: var(--tree-gold);
   filter: drop-shadow(0 0 6px rgba(255, 214, 90, 0.95));
 }
+
+/* ==========================================================================
+   Betaversionen
+   ========================================================================== */
+.beta-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-gold-bright);
+  color: #3a2a00;
+  font-size: 0.72rem;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.beta-pill--sm {
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.6rem;
+  vertical-align: 2px;
+}
+.advent-hero__datebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: 0.78rem;
+  font-weight: var(--fw-semibold);
+}
+.advent-hero__select {
+  min-height: 34px;
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: var(--fw-semibold);
+}
+.advent-hero__select option {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.fb-group {
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.fb-chip {
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-weight: var(--fw-semibold);
+  font-size: 0.86rem;
+}
+.fb-chip--sm {
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  font-size: 0.8rem;
+}
+.fb-chip[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-accent-contrast);
+}
+.fb-stars {
+  display: flex;
+  gap: var(--space-1);
+}
+.fb-star {
+  width: 44px;
+  height: 44px;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--color-border-strong);
+}
+.fb-star--on {
+  color: var(--color-gold-bright);
+}
+.fb-text {
+  min-height: 84px;
+  padding-block: var(--space-2);
+  resize: vertical;
+  line-height: 1.4;
+}
+.fb-out {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  padding-block: var(--space-2);
+  background: var(--color-surface-2);
+  resize: vertical;
+}
+.fb-door {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.door-fb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--color-border-strong);
+}

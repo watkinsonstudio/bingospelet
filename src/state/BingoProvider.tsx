@@ -6,8 +6,9 @@ import type { DataStore, Level, Task, Week } from '../data/types';
 import { FREE_CELL_INDEX } from '../data/types';
 import { getActiveWeek, getAdventCalendar, getClubWeeks, getPlayer } from '../domain/selectors';
 import { getNow } from '../lib/today';
+import { BETA } from '../beta/config';
 
-const AUTH_KEY = 'sommarbingo:auth';
+const AUTH_KEY = BETA ? 'julkalender-beta:auth' : 'sommarbingo:auth';
 export const CLUB_ID = 'club-skultuna';
 
 interface BingoContextValue {

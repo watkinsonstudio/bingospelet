@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
+import { BETA } from '../beta/config';
 
 export function AppBar() {
   const { db, currentPlayerId, selectedTeamId, selectedWeekId, isCoach, selectTeam, selectWeek, logout } = useBingo();
@@ -20,10 +21,13 @@ export function AppBar() {
       <div className="appbar__row">
         <div className="appbar__club">
           <div className="appbar__crest" aria-hidden>
-            {club?.name.charAt(0) ?? 'S'}
+            {BETA ? '🎄' : club?.name.charAt(0) ?? 'S'}
           </div>
           <div className="appbar__titles">
-            <div className="appbar__club-name">{club?.name ?? 'Föreningen'}</div>
+            <div className="appbar__club-name">
+              {BETA ? 'Julkalendern' : club?.name ?? 'Föreningen'}
+              {BETA && <span className="beta-pill beta-pill--sm">Beta</span>}
+            </div>
             <div className="appbar__subtitle">
               {selectedTeam?.name}
               {isCoach ? ' · Coach' : ''}
@@ -38,7 +42,8 @@ export function AppBar() {
               className="btn btn--ghost btn--sm"
               style={{ minHeight: 32, padding: '0 10px', background: 'rgba(255,255,255,.16)', color: '#fff', border: 'none' }}
               onClick={logout}
-              aria-label="Logga ut"
+              aria-label={BETA ? 'Byt roll' : 'Logga ut'}
+              title={BETA ? 'Byt roll' : 'Logga ut'}
             >
               <IconLogout width={16} height={16} />
             </button>
