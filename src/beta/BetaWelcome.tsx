@@ -1,21 +1,12 @@
 import { useRef } from 'react';
-import { CLUB_ID, useBingo } from '../state/BingoProvider';
-import { getTeamMembers } from '../domain/selectors';
+import { useBingo } from '../state/BingoProvider';
 import { BETA_COACH_ID, BETA_PLAYER_ID } from './betaRoster';
 import { LoginMascot, useLoginEntrance, xmasLoginStyle } from '../screens/LoginScreen';
 import { EASE, gsap, prefersReducedMotion } from '../motion/gsap';
 
 /** Startsida i betaversionen: välj att testa som spelare eller tränare. */
 export function BetaWelcome() {
-  const { db, login } = useBingo();
-  // Testlagets spelare och tränare. Id:n byggs av lag och namn (p-beta-alva),
-  // så de fasta id:na i betaRoster.ts används bara om de finns.
-  const team = db.teams.find((t) => t.clubId === CLUB_ID);
-  const members = team ? getTeamMembers(db, team.id) : [];
-  const pick = (id: string, role: 'player' | 'coach') =>
-    (members.find((p) => p.id === id) ?? members.find((p) => p.role === role))?.id ?? id;
-  const playerId = pick(BETA_PLAYER_ID, 'player');
-  const coachId = pick(BETA_COACH_ID, 'coach');
+  const { login } = useBingo();
   const root = useRef<HTMLDivElement>(null);
   const choosing = useRef(false);
 
@@ -55,10 +46,10 @@ export function BetaWelcome() {
             Tack för att du testar! Bakom varje lucka finns en utmaning i tre nivåer som spelarna gör hemma. Laget
             tänder en julgran tillsammans. Prova båda rollerna och tyck sedan till under fliken <strong>Tyck till</strong>.
           </p>
-          <button className="btn btn--primary btn--block" onClick={(e) => choose(playerId, e.currentTarget)}>
+          <button className="btn btn--primary btn--block" onClick={(e) => choose(BETA_PLAYER_ID, e.currentTarget)}>
             Testa som spelare
           </button>
-          <button className="btn btn--ghost btn--block" onClick={(e) => choose(coachId, e.currentTarget)}>
+          <button className="btn btn--ghost btn--block" onClick={(e) => choose(BETA_COACH_ID, e.currentTarget)}>
             Testa som tränare
           </button>
           <p className="text-muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
