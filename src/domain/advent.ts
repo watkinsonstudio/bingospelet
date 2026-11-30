@@ -1,4 +1,4 @@
-import { LEVEL_POINTS, type AdventEntry, type Player } from '../data/types';
+import { LEVEL_POINTS, type AdventEntry, type Player, type Role } from '../data/types';
 import { teamThreshold } from './scoring';
 
 // Ren domänlogik för adventskalendern. Allt som beror på "idag" tar emot
@@ -99,14 +99,18 @@ export interface AdventLeaderRow extends AdventScore {
   rank: number;
 }
 
-/** Topplista: poäng, sedan antal luckor, sedan namn. Delad placering vid lika poäng. */
+/**
+ * Topplista: poäng, sedan antal luckor, sedan namn. Delad placering vid lika poäng.
+ * Spelarnas topplista räknar bara spelare; Ledartoppen (role = 'coach') bara ledare.
+ */
 export function buildAdventLeaderboard(
   teamPlayers: readonly Player[],
   entries: readonly AdventEntry[],
   year: number,
+  role: Role = 'player',
 ): AdventLeaderRow[] {
   const rows: AdventLeaderRow[] = teamPlayers
-    .filter((p) => p.role === 'player')
+    .filter((p) => p.role === role)
     .map((player) => ({
       player,
       ...adventScore(

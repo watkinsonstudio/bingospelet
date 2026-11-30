@@ -1,11 +1,15 @@
 import { uid } from '../lib/uid';
+import { SupabaseRepository } from './supabaseRepository';
 import { loadStore, resetStore, saveStore } from './localStore';
+import type { AgeBandId } from '../domain/ageBands';
+import { sameName } from '../domain/players';
 import {
   FREE_CELL_INDEX,
   type AdventEntry,
   type DataStore,
   type Entry,
   type Level,
+  type Player,
   type Task,
   type Week,
   type WeekStatus,
@@ -20,7 +24,16 @@ import {
  * oavsett backend.
  */
 export interface BingoRepository {
+  /** true när datan delas mellan alla enheter (Supabase), false för lokal lagring. */
+  readonly shared: boolean;
   getSnapshot(): Promise<DataStore>;
+  /**
+   * Hämtar färska resultat för ett lag från servern (lagkompisarnas luckor,
+   * coachens inställningar). Lokalt finns inget att hämta.
+   */
+  refresh(teamId: string | null): Promise<DataStore>;
+  /** Hämtar färska adventsresultat för valda spelare (t.ex. alla ledare till Ledartoppen). */
+  refreshAdventEntries(playerIds: string[]): Promise<DataStore>;
   /** Skapar eller uppdaterar en spelares entry för en ruta (byte av nivå = uppdatering). */
   completeCell(weekId: string, playerId: string, cellIndex: number, level: Level): Promise<DataStore>;
   /** Ångrar en avklarad ruta. */
@@ -39,12 +52,20 @@ export interface BingoRepository {
   clearDoor(calendarId: string, playerId: string, day: number): Promise<DataStore>;
   /** Öppnar alla adventsluckor direkt för ett lag (eller återgår till en om dagen). */
   setAdventAllOpen(teamId: string, open: boolean): Promise<DataStore>;
+  /** Sätter en spelares åldersindelning för julkalendern (null = inte vald). */
+  setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore>;
+  /**
+   * Lägger till en spelare som saknas i trupplistan (spelaren lägger till sig själv
+   * vid inloggningen). Ingenting ändras om id:t eller namnet redan finns i laget.
+   */
+  addPlayer(player: Player): Promise<DataStore>;
   /** Nollställer till seed-data (demo). */
   reset(): Promise<DataStore>;
 }
 
 /** Lokal implementation: en ögonblicksbild i minnet, speglad till localStorage. */
 export class LocalRepository implements BingoRepository {
+  readonly shared = false;
   private db: DataStore;
 
   constructor() {
@@ -58,6 +79,14 @@ export class LocalRepository implements BingoRepository {
   }
 
   async getSnapshot(): Promise<DataStore> {
+    return snapshot(this.db);
+  }
+
+  async refresh(): Promise<DataStore> {
+    return snapshot(this.db);
+  }
+
+  async refreshAdventEntries(): Promise<DataStore> {
     return snapshot(this.db);
   }
 
@@ -168,6 +197,19 @@ export class LocalRepository implements BingoRepository {
     return this.commit({ ...this.db, teamSettings });
   }
 
+  async setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore> {
+    const players = this.db.players.map((p) => (p.id === playerId ? { ...p, ageBand: band } : p));
+    return this.commit({ ...this.db, players });
+  }
+
+  async addPlayer(player: Player): Promise<DataStore> {
+    const taken = this.db.players.some(
+      (p) => p.id === player.id || (p.teamId === player.teamId && sameName(p.firstName, player.firstName)),
+    );
+    if (taken) return snapshot(this.db);
+    return this.commit({ ...this.db, players: [...this.db.players, { ...player }] });
+  }
+
   async reset(): Promise<DataStore> {
     this.db = resetStore();
     return snapshot(this.db);
@@ -191,5 +233,13 @@ function snapshot(db: DataStore): DataStore {
   };
 }
 
-/** Standardinstans som appen använder. Byt ut mot en SupabaseRepository här. */
-export const repository: BingoRepository = new LocalRepository();
+/**
+ * Standardinstans som appen använder. Med VITE_SUPABASE_URL och
+ * VITE_SUPABASE_ANON_KEY satta (t.ex. i Vercel) delar alla samma databas;
+ * annars sparas allt lokalt i webbläsaren (demo/utveckling).
+ */
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+export const repository: BingoRepository =
+  SUPABASE_URL && SUPABASE_KEY ? new SupabaseRepository(SUPABASE_URL, SUPABASE_KEY) : new LocalRepository();

@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fbf8ea; }
+    #intro-eyebrow { position: absolute; left: 0; right: 0; top: 64px; text-align: center;
+      font-size: 26px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #c1121f; }
+    #intro-title { position: absolute; left: 0; right: 0; top: 100px; text-align: center;
+      font-size: 72px; font-weight: 900; letter-spacing: -0.02em; color: #1a1613; }
+    #intro-art { position: absolute; left: 160px; top: 212px; width: 400px; height: 400px; }
+    #intro-art img { width: 100%; height: 100%; object-fit: contain; border-radius: 40px; }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="720" data-height="720">
+    <div id="intro-eyebrow" class="clip" data-start="0" data-duration="2.6" data-track-index="1">Lucka 2</div>
+    <div id="intro-title" class="clip" data-start="0" data-duration="2.6" data-track-index="2">Strumptouchen</div>
+    <div id="intro-art" class="clip" data-start="0" data-duration="2.6" data-track-index="3">
+      <img id="intro-img" src="assets/lucka-02.png" alt="" />
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Första bildrutan är också filmens förhandsbild: titel och bild syns redan vid 0 s.
+    tl.fromTo("#intro-img", { scale: 0.88, rotation: -4 }, { scale: 1, rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 0);
+    tl.fromTo("#intro-title", { scale: 0.94 }, { scale: 1, duration: 0.6, ease: "expo.out" }, 0);
+    // Ut: bilden zoomar mot bollen (nere till vänster i bilden) och blir nästa scen.
+    tl.to("#intro-img", { scale: 2.4, x: 60, y: -150, opacity: 0, duration: 0.45, ease: "power3.in" }, 2.1);
+    tl.to(["#intro-eyebrow", "#intro-title"], { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 2.1);
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

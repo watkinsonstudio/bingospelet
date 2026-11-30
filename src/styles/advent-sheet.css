@@ -1,0 +1,405 @@
+/* ==========================================================================
+   advent-sheet: bottenbladet (Sheet.tsx) och luckbladet (DoorSheet.tsx).
+   All rörelse görs med GSAP i komponenterna; här finns bara utseendet.
+   ========================================================================== */
+
+/* ---- Bladet ---- */
+.sheet-overlay__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 16, 22, 0.55);
+}
+.sheet {
+  position: relative;
+  z-index: 1;
+  /* En "kjol" i bladets färg under kanten, så att den mjuka landningen
+     (som går en aning förbi målet) aldrig visar en glipa mot skärmkanten. */
+  box-shadow:
+    var(--shadow-lg),
+    0 56px 0 0 var(--color-surface);
+  overscroll-behavior: contain;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet:focus {
+  outline: none;
+}
+/* Greppet: större träffyta än själva strecket, och dragbart. */
+.sheet__handle {
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.sheet__handle::before {
+  content: '';
+  position: absolute;
+  inset: -12px -40px;
+}
+/* Rubrikraden ligger kvar överst när innehållet rullar, så att X-knappen
+   alltid går att nå. Den är också ett dragområde för att stänga bladet. */
+.sheet__head {
+  position: sticky;
+  top: calc(-1 * var(--space-3));
+  z-index: 3;
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  margin-top: calc(-1 * var(--space-2));
+  background: var(--color-surface);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sheet__head button {
+  touch-action: manipulation;
+}
+.sheet__title {
+  line-height: 1.15;
+  text-wrap: balance;
+}
+/* Knapparna längst ner ligger kvar i bild när innehållet rullar. Bladets
+   nederkantsutfyllnad räknas in (och tas bort med negativ marginal), så att
+   raden ligger kant i kant med skärmens nederkant när den sitter fast. */
+.sheet__actions {
+  --sheet-pad-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  position: sticky;
+  bottom: calc(-1 * var(--sheet-pad-bottom));
+  z-index: 3;
+  margin-inline: calc(-1 * var(--space-4));
+  margin-bottom: calc(-1 * var(--sheet-pad-bottom));
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--sheet-pad-bottom));
+  background: var(--color-surface);
+}
+/* Det som följer raden (t.ex. testarnas omdöme i betan) börjar under radens
+   utfyllnad, så att den täckande bakgrunden aldrig döljer dess överkant. */
+.sheet__actions + * {
+  margin-top: calc(var(--space-6) + env(safe-area-inset-bottom, 0px) + var(--space-2));
+}
+.sheet__actions::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 18px;
+  background: linear-gradient(to bottom, transparent, var(--color-surface));
+  pointer-events: none;
+}
+
+/* ---- Luckbladet: scenen med illustrationen ---- */
+.door-stage {
+  --stage-cream: #fbf6e6;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 212px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid #eadfc4;
+  background-color: var(--stage-cream);
+  background-size: 180px 180px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Mjukt ljus bakom motivet */
+.door-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.95) 0 34%, rgba(255, 255, 255, 0) 62%);
+}
+.door-stage__art {
+  display: block;
+  width: 176px;
+  height: 176px;
+  object-fit: contain;
+  margin-top: -8px;
+  will-change: transform;
+}
+.door-stage__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 120px;
+  height: 14px;
+  margin-left: -60px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 40, 10, 0.22), rgba(60, 40, 10, 0));
+  z-index: -1;
+}
+.door-stage__day {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: var(--fw-black);
+  font-size: 1rem;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+/* Nivåstämpeln: tagen (klarad) eller förhandsvisning (vald nivå) */
+.door-stage__stamp {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.door-stage__stamp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 4px rgba(60, 30, 0, 0.25));
+}
+.door-stage__stamp--preview {
+  opacity: 0.55;
+  width: 68px;
+  height: 68px;
+}
+.door-stage__stamp-label {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%) rotate(12deg);
+  white-space: nowrap;
+  font-size: 0.66rem;
+  font-weight: var(--fw-black);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--lvl-color, var(--color-text));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* Filmen (lucka 2) i scenen */
+.door-stage--video {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.door-stage--video::before {
+  content: none;
+}
+.door-video {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #fbf8ea;
+  border: 1px solid var(--color-border);
+}
+.door-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Reservbild (lucka utan illustration): SVG-figur eller emoji */
+.door-stage .door-art {
+  width: 132px;
+  height: 132px;
+  background: transparent;
+  border: 0;
+}
+.door-stage .door-art .exercise-art {
+  width: 120px;
+  height: 120px;
+}
+
+.door-intro {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+
+/* ---- Platschip med ikon ---- */
+.door-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.chip--place {
+  padding-left: 4px;
+  color: var(--color-text);
+}
+.chip__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-block: -4px;
+}
+
+/* ---- Julstjärnebannern ---- */
+.banner--star .banner__icon--star {
+  width: 34px;
+  height: 34px;
+  margin-block: -6px;
+  filter: drop-shadow(0 1px 2px rgba(120, 80, 0, 0.3));
+}
+.door-banner {
+  margin-bottom: var(--space-3);
+}
+
+/* ---- Nivåval ---- */
+.level-option {
+  position: relative;
+  min-height: 64px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.level-option:disabled {
+  cursor: default;
+}
+.level-option:disabled:not([aria-pressed='true']) {
+  opacity: 0.7;
+}
+.level-option:focus-visible {
+  outline: 3px solid var(--lvl-color, var(--color-primary));
+  outline-offset: 2px;
+}
+.level-option__check {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+img.level-option__check {
+  width: 38px;
+  height: 38px;
+  margin: -6px -4px -6px auto;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+}
+.level-option__check-slot {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.level-option__check-slot::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-border-strong);
+  grid-area: 1 / 1;
+}
+.level-option[aria-pressed='true'] .level-option__check-slot::before {
+  content: none;
+}
+.level-option__check-slot > * {
+  grid-area: 1 / 1;
+}
+
+/* ---- Huvudknappen "Klarat!" ---- */
+.door-cta {
+  position: relative;
+  overflow: hidden;
+  /* GSAP sköter skalningen; CSS-övergången på .btn skulle släpa efter. */
+  transition:
+    background 0.15s ease,
+    opacity 0.15s ease;
+}
+.door-cta__shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ---- Låst lucka ---- */
+.door-locked {
+  text-align: center;
+  padding: var(--space-2) 0 var(--space-4);
+}
+/* Nissen vid den låsta luckan står på samma ljusa scen som luckbilderna,
+   så att bildens snömark smälter in i båda färglägena. */
+.door-stage--locked {
+  height: auto;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.door-locked__art {
+  display: block;
+  width: 232px;
+  max-width: 80%;
+  height: auto;
+  aspect-ratio: 634 / 536;
+  margin: 0 auto;
+  transform-origin: 50% 90%;
+}
+.door-locked__count {
+  display: inline-block;
+  font-size: 1.35rem;
+  font-weight: var(--fw-black);
+  margin: var(--space-2) 0 var(--space-1);
+}
+.door-locked__days {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* Mörkt läge: scenen är fortfarande ljus (bilderna är gjorda för det),
+   men lite dämpad så att den inte bländar. */
+@media (prefers-color-scheme: dark) {
+  .door-stage:not(.door-stage--video) {
+    border-color: #3a3125;
+    filter: brightness(0.92);
+  }
+}
+
+/* Låga skärmar: mindre scen så att utmaningen syns tidigare. */
+@media (max-height: 700px) {
+  .door-stage:not(.door-stage--video):not(.door-stage--locked) {
+    height: 176px;
+  }
+  .door-locked__art {
+    width: 190px;
+  }
+  .door-video {
+    max-width: 260px;
+  }
+  .door-stage__art {
+    width: 148px;
+    height: 148px;
+  }
+  .door-stage__stamp {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+/* Bocken i sommarbingons rutblad (SVG-ikonen) studsar in när en nivå väljs. */
+.level-option[aria-pressed='true'] svg.level-option__check {
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Tangentbordsfokus rullar fram element ovanför/under de fasta raderna. */
+.sheet {
+  scroll-padding-top: 72px;
+  scroll-padding-bottom: 96px;
+}

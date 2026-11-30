@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CLUB_ID } from '../state/BingoProvider';
 import { dateKey, daysUntilDoor, isAdventOver, todaysDoor } from '../domain/advent';
@@ -20,6 +20,8 @@ import {
 import { BingoBoard } from '../components/BingoBoard';
 import { TaskSheet } from '../components/TaskSheet';
 import { IconArchive, IconCheck } from '../components/icons';
+import { graphic } from '../data/adventImages';
+import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 export function MyCardScreen() {
   const { db, currentPlayerId, selectedWeekId, completeCell, clearCell } = useBingo();
@@ -59,15 +61,7 @@ export function MyCardScreen() {
 
   return (
     <div className="stack">
-      {adventLine && (
-        <Link to="/advent" className="banner banner--star advent-link">
-          <span className="banner__icon" aria-hidden>
-            🎄
-          </span>
-          <span className="grow">{adventLine}</span>
-          <span aria-hidden>›</span>
-        </Link>
-      )}
+      {adventLine && <AdventBanner text={adventLine} />}
       {archived && (
         <div className="banner banner--archived">
           <IconArchive className="banner__icon" width={18} height={18} />
@@ -173,5 +167,49 @@ export function MyCardScreen() {
         />
       )}
     </div>
+  );
+}
+
+/** Länken till julkalendern överst på brickan: tomten vinkar när den dyker upp. */
+function AdventBanner({ text }: { text: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const mascot = graphic('mascot-cheer');
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+      tl.fromTo(
+        ref.current,
+        { autoAlpha: 0, y: -8, scale: 0.97 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, clearProps: 'opacity,visibility,transform' },
+        0.15,
+      );
+      if (mascot) {
+        tl.fromTo(
+          '.advent-link__mascot',
+          { rotation: 0, transformOrigin: '50% 100%' },
+          { keyframes: { rotation: [0, -10, 8, -5, 0] }, duration: 0.8, ease: 'sine.inOut' },
+          '-=0.1',
+        );
+      }
+    },
+    { scope: ref },
+  );
+
+  return (
+    <Link to="/advent" className="banner banner--star advent-link" ref={ref}>
+      {mascot ? (
+        <img className="advent-link__mascot" src={mascot} width={262} height={320} alt="" />
+      ) : (
+        <span className="banner__icon" aria-hidden>
+          🎄
+        </span>
+      )}
+      <span className="grow">{text}</span>
+      <span className="advent-link__chevron" aria-hidden>
+        ›
+      </span>
+    </Link>
   );
 }

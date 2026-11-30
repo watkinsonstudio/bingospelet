@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
-import { FREE_CELL_INDEX, type Task } from '../data/types';
+import { FREE_CELL_INDEX, type Player, type Task } from '../data/types';
+import { AGE_BANDS, isAgeBandId, type AgeBandId } from '../domain/ageBands';
+import { isSelfAddedPlayerId } from '../data/seed';
 import {
   adventAllOpenFor,
   getActiveWeek,
@@ -10,19 +12,64 @@ import {
   getWeek,
 } from '../domain/selectors';
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
+import { BETA } from '../beta/config';
+import { isChristmasSeason } from '../lib/today';
+import { graphic } from '../data/adventImages';
+import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 export function CoachScreen() {
-  const { db, selectedWeekId, isCoach, updateTask, archiveWeek, createNextWeek, resetDemo, setAdventAllOpen } =
-    useBingo();
+  const {
+    db,
+    shared,
+    selectedWeekId,
+    isCoach,
+    updateTask,
+    archiveWeek,
+    createNextWeek,
+    resetDemo,
+    setAdventAllOpen,
+    setPlayerAgeBand,
+  } = useBingo();
   const [newTheme, setNewTheme] = useState('');
 
   if (!isCoach) return null;
+  if (BETA) return <BetaCoach />;
 
   const week = getWeek(db, selectedWeekId) ?? getActiveWeek(db, CLUB_ID);
   const activeWeek = getActiveWeek(db, CLUB_ID);
   const weeks = getClubWeeks(db, CLUB_ID);
   const tasks = week ? getTasks(db, week.id) : [];
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
+
+  // Julkalendern: överst under julen, annars efter veckorna som tidigare.
+  const christmas = isChristmasSeason();
+  const adventSection = (
+    <div className="card stack">
+      <AdventTitle>Julkalendern</AdventTitle>
+      <p className="section-sub">
+        En ny lucka öppnas varje dag 1–24 december. Missade luckor går att klara i efterhand fram till trettondedag
+        jul (6 januari).
+      </p>
+      <p className="section-sub">
+        Vill ni provköra, eller ska laget komma ikapp? Slå på <strong>Öppna alla</strong> så kan lagets spelare öppna
+        alla 24 luckor direkt. Slår du av igen gäller en lucka om dagen. Det spelarna redan klarat ligger kvar.
+      </p>
+      <p className="section-sub">
+        Utmaningarnas text anpassas efter spelarens åldersindelning, poängen är samma för alla. Under{' '}
+        <strong>Åldersindelning</strong> ser du vad spelarna valt och kan ändra det.
+      </p>
+      {clubTeams.map((t) => {
+        const open = adventAllOpenFor(db, t.id);
+        const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
+        return (
+          <div key={t.id} className="team-advent">
+            <AdventOpenToggle teamName={t.name} open={open} onToggle={() => setAdventAllOpen(t.id, !open)} />
+            <AgeBandList players={teamPlayers} onChange={(id, band) => void setPlayerAgeBand(id, band)} />
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="stack">
@@ -35,6 +82,8 @@ export function CoachScreen() {
           vecka du redigerar.
         </p>
       </div>
+
+      {christmas && adventSection}
 
       {/* Skapa ny vecka */}
       <div className="card stack">
@@ -102,33 +151,7 @@ export function CoachScreen() {
         </div>
       )}
 
-      {/* Julkalendern */}
-      <div className="card stack">
-        <div className="section-title" style={{ fontSize: '1rem' }}>
-          🎄 Julkalendern
-        </div>
-        <p className="section-sub">
-          Luckorna öppnas en om dagen 1–24 december och går att klara i efterhand fram till trettondedag jul. Vill ni
-          provköra, eller låta laget komma ikapp, kan du öppna alla luckor direkt för ett lag.
-        </p>
-        {clubTeams.map((t) => {
-          const open = adventAllOpenFor(db, t.id);
-          return (
-            <div key={t.id} className="team-manage">
-              <div className="grow">
-                <div style={{ fontWeight: 700 }}>{t.name}</div>
-                <div className="leader__meta">{open ? 'Alla luckor öppna' : 'En lucka om dagen'}</div>
-              </div>
-              <button
-                className={`btn btn--sm ${open ? 'btn--ghost' : 'btn--primary'}`}
-                onClick={() => void setAdventAllOpen(t.id, !open)}
-              >
-                {open ? 'Stäng igen' : 'Öppna alla'}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+      {!christmas && adventSection}
 
       {/* Alla lag */}
       <div className="card stack">
@@ -153,23 +176,76 @@ export function CoachScreen() {
         <p className="section-sub">Sommarfinalen låses upp per lag under fliken Final.</p>
       </div>
 
-      {/* Demo */}
+      {/* Data */}
       <div className="card stack">
         <div className="section-title" style={{ fontSize: '1rem' }}>
-          Demo
+          {shared ? 'Data' : 'Demo'}
         </div>
-        <p className="section-sub">
-          All data lagras lokalt i den här webbläsaren. Nollställ för att återgå till exempeldatan.
-        </p>
-        <button className="btn btn--danger btn--block" onClick={() => void resetDemo()}>
-          Nollställ demodata
-        </button>
+        {shared ? (
+          <p className="section-sub">
+            Alla spelare delar föreningens gemensamma databas, så lagets resultat syns på allas telefoner.
+          </p>
+        ) : (
+          <>
+            <p className="section-sub">
+              All data lagras lokalt i den här webbläsaren. Nollställ för att återgå till exempeldatan.
+            </p>
+            <button className="btn btn--danger btn--block" onClick={() => void resetDemo()}>
+              Nollställ demodata
+            </button>
+          </>
+        )}
         <div className="row" style={{ gap: 'var(--space-2)', color: 'var(--color-text-faint)', fontSize: '0.75rem' }}>
           <IconUnlock width={14} height={14} />
           <span>{weeks.length} veckor i biblioteket.</span>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Hopfällbar lista med lagets spelare (inte coacher) och deras åldersindelning. */
+function AgeBandList({
+  players,
+  onChange,
+}: {
+  players: Player[];
+  onChange: (playerId: string, band: AgeBandId | null) => void;
+}) {
+  if (players.length === 0) return null;
+  const notChosen = players.filter((p) => !p.ageBand).length;
+  return (
+    <details className="band-list">
+      <summary>
+        <span className="grow">Åldersindelning</span>
+        <span className={`tag ${notChosen > 0 ? 'tag--code' : ''}`}>
+          {notChosen > 0 ? `${notChosen} av ${players.length} har inte valt` : 'Alla har valt'}
+        </span>
+      </summary>
+      <div className="band-list__rows">
+        {players.map((p) => (
+          <label key={p.id} className="band-list__row">
+            <span className="grow">
+              {p.firstName}
+              {isSelfAddedPlayerId(p.id) && <span className="band-list__self"> (tillagd själv)</span>}
+            </span>
+            <select
+              className="input band-list__select"
+              value={p.ageBand ?? ''}
+              onChange={(e) => onChange(p.id, isAgeBandId(e.target.value) ? e.target.value : null)}
+              aria-label={`Åldersindelning för ${p.firstName}`}
+            >
+              <option value="">Inte vald</option>
+              {AGE_BANDS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -256,3 +332,181 @@ function LevelField({
 }
 
 const emptyToNull = (s: string): string | null => (s.trim() ? s.trim() : null);
+
+/** Tränarvyn i betaversionen: bara julkalenderns inställningar. */
+function BetaCoach() {
+  const { db, setAdventAllOpen, resetDemo } = useBingo();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const team = db.teams.find((t) => t.clubId === CLUB_ID);
+  if (!team) return null;
+  const open = adventAllOpenFor(db, team.id);
+  const players = getTeamMembers(db, team.id).filter((m) => m.role === 'player').length;
+
+  return (
+    <div className="stack">
+      <div className="card stack">
+        <div className="section-title">
+          <IconWhistle width={22} height={22} /> Tränare
+        </div>
+        <p className="section-sub">
+          Som tränare ser du samma kalender som spelarna, plus lagets julgran och topplista. Här styr du hur luckorna
+          öppnas för laget. Tränare räknas inte in i julgranen eller topplistan.
+        </p>
+      </div>
+
+      <div className="card stack">
+        <AdventTitle>Luckorna</AdventTitle>
+        <div className="team-advent">
+          <AdventOpenToggle
+            teamName={team.name}
+            meta={`${players} spelare`}
+            open={open}
+            onToggle={() => setAdventAllOpen(team.id, !open)}
+          />
+        </div>
+        <p className="section-sub">
+          Normalt öppnas lucka 1 den 1 december och så vidare. Slå på <strong>Öppna alla</strong> om laget ska komma
+          ikapp, eller för att se alla utmaningar på en gång. Det spelarna redan klarat ligger kvar.
+        </p>
+      </div>
+
+      <div className="card stack">
+        <div className="section-title" style={{ fontSize: '1rem' }}>
+          Testdata
+        </div>
+        <p className="section-sub">
+          Laget är påhittat och resten av spelarna har redan klarat några luckor. Allt sparas bara på den här enheten.
+        </p>
+        {confirmReset ? (
+          <div className="row" style={{ gap: 'var(--space-2)' }}>
+            <span className="section-sub grow">Börja om från början?</span>
+            <button
+              className="btn btn--danger btn--sm"
+              onClick={() => {
+                void resetDemo();
+                setConfirmReset(false);
+              }}
+            >
+              Börja om
+            </button>
+            <button className="btn btn--ghost btn--sm" onClick={() => setConfirmReset(false)}>
+              Avbryt
+            </button>
+          </div>
+        ) : (
+          <button className="btn btn--ghost btn--block" onClick={() => setConfirmReset(true)}>
+            Nollställ testdatan
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Rubrik för julkalenderns inställningar, med den tända granen. */
+function AdventTitle({ children }: { children: React.ReactNode }) {
+  const tree = graphic('tree-lit');
+  return (
+    <div className="section-title coach-advent__title" style={{ fontSize: '1rem' }}>
+      {tree ? <img src={tree} width={22} height={28} alt="" /> : <span aria-hidden>🎄</span>}
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Brytare för "Öppna alla luckor" i ett lag. Knoppen glider över, och
+ * statusraden byts med en liten rörelse så att tränaren ser att det tog.
+ */
+function AdventOpenToggle({
+  teamName,
+  meta,
+  open,
+  onToggle,
+}: {
+  teamName: string;
+  meta?: string;
+  open: boolean;
+  onToggle: () => Promise<void> | void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const shownState = useRef<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useGSAP(
+    () => {
+      const thumb = root.current?.querySelector('.coach-switch__thumb');
+      if (!thumb) return;
+      const changed = shownState.current !== null && shownState.current !== open;
+      shownState.current = open;
+      const x = open ? 20 : 0;
+      if (!changed || prefersReducedMotion()) {
+        gsap.set(thumb, { x, scaleX: 1 });
+        return;
+      }
+      const tl = gsap.timeline();
+      tl.to(thumb, { x, scaleX: 1, duration: 0.35, ease: EASE.pop })
+        .fromTo('.coach-advent__status', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: EASE.out, clearProps: 'opacity,visibility,transform' }, 0.05);
+      if (open) {
+        tl.fromTo(
+          '.coach-advent__star',
+          { autoAlpha: 0, scale: 0.3, rotation: -40 },
+          { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.5, ease: EASE.pop, clearProps: 'opacity,visibility,transform' },
+          0.1,
+        );
+      }
+    },
+    { dependencies: [open], scope: root },
+  );
+
+  const { contextSafe } = useGSAP({ scope: root });
+  const toggle = contextSafe(async () => {
+    if (busy) return;
+    setBusy(true);
+    const thumb = root.current?.querySelector('.coach-switch__thumb');
+    const animate = Boolean(thumb) && !prefersReducedMotion();
+    // Knoppen trycks ihop direkt, innan sparningen är klar.
+    if (animate) {
+      gsap.to(thumb!, { scaleX: 1.25, duration: 0.12, ease: 'power2.out', transformOrigin: open ? '100% 50%' : '0% 50%' });
+    }
+    try {
+      await onToggle();
+    } finally {
+      setBusy(false);
+      if (animate && thumb!.isConnected) gsap.to(thumb!, { scaleX: 1, duration: 0.2, ease: EASE.out });
+    }
+  });
+
+  const star = graphic('star-bonus');
+  const statusId = `advent-status-${teamName.replace(/\W+/g, '-')}`;
+
+  return (
+    <div className={`coach-advent${open ? ' coach-advent--open' : ''}`} ref={root}>
+      <div className="grow">
+        <div className="coach-advent__team">{teamName}</div>
+        <div className="coach-advent__status leader__meta" id={statusId} aria-live="polite">
+          {open && star && <img className="coach-advent__star" src={star} width={16} height={16} alt="" />}
+          {meta ? `${meta} · ` : ''}
+          {open ? 'Alla 24 luckor öppna' : 'En ny lucka varje dag'}
+        </div>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={open}
+        aria-label={`Öppna alla luckor för ${teamName}`}
+        aria-describedby={statusId}
+        aria-busy={busy || undefined}
+        className="coach-switch"
+        onClick={() => void toggle()}
+      >
+        <span className="coach-switch__label" aria-hidden>
+          Öppna alla
+        </span>
+        <span className="coach-switch__track" aria-hidden>
+          <span className="coach-switch__thumb" />
+        </span>
+      </button>
+    </div>
+  );
+}

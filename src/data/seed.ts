@@ -1,5 +1,7 @@
 import { FREE_CELL_INDEX, type DataStore, type Player, type Task, type Week } from './types';
-import { ROSTER } from './roster';
+import { ROSTER as CLUB_ROSTER } from './roster';
+import { BETA } from '../beta/config';
+import { BETA_PLAYER_ID, BETA_ROSTER } from '../beta/betaRoster';
 import { adventCalendar, buildAdventDoors } from './adventSeed';
 
 // ---------------------------------------------------------------------------
@@ -9,9 +11,14 @@ import { adventCalendar, buildAdventDoors } from './adventSeed';
 
 const CLUB_ID = 'club-skultuna';
 
+// Betabygget använder ett påhittat testlag så att inga riktiga namn delas.
+// (env-variabeln direkt, så att byggverktyget kan ta bort den riktiga listan helt.)
+const ROSTER = import.meta.env.VITE_BETA ? BETA_ROSTER : CLUB_ROSTER;
+
 const club = { id: CLUB_ID, name: 'Skultuna IS' };
 
-const PLAYER_COLORS = [
+/** Spelarnas färger, i tur och ordning inom laget. Även för spelare som lägger till sig själva. */
+export const PLAYER_COLORS: readonly string[] = [
   '#e11d48',
   '#2563eb',
   '#16a34a',
@@ -24,6 +31,35 @@ const PLAYER_COLORS = [
 ];
 const COACH_COLOR = '#475569';
 
+/** Lag-id i datalagret är "team-<slug>". */
+const TEAM_ID_PREFIX = 'team-';
+export const teamSlug = (teamId: string): string =>
+  teamId.startsWith(TEAM_ID_PREFIX) ? teamId.slice(TEAM_ID_PREFIX.length) : teamId;
+
+/**
+ * Stabil nyckel för ett namn: gemener, å/ä → a, ö → o och övriga tecken utanför
+ * a–z0–9 → "-". "Stella Lö" → "stella-lo". Namnen är unika inom ett lag.
+ */
+export function playerKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[åä]/g, 'a')
+    .replace(/ö/g, 'o')
+    .replace(/[^a-z0-9]/g, '-');
+}
+
+/**
+ * Spelar-id byggs av lag och namn, inte av placeringen i listan, så att id:t
+ * står kvar när trupplistan byggs om (se migreringen i localStore.ts).
+ */
+export const rosterPlayerId = (slug: string, name: string): string => `p-${slug}-${playerKey(name)}`;
+
+/** Markör i id:t för spelare som lagt till sig själva vid inloggningen. */
+const SELF_ADDED_MARK = '-ny-';
+export const selfAddedPlayerId = (teamId: string, unique: string): string =>
+  `p-${teamSlug(teamId)}${SELF_ADDED_MARK}${unique}`;
+export const isSelfAddedPlayerId = (playerId: string): boolean => playerId.includes(SELF_ADDED_MARK);
+
 const teams = ROSTER.map((t) => ({
   id: `team-${t.slug}`,
   clubId: CLUB_ID,
@@ -33,12 +69,14 @@ const teams = ROSTER.map((t) => ({
 
 const players: Player[] = ROSTER.flatMap((team) => {
   let colorIndex = 0;
-  return team.members.map((m, i) => ({
-    id: `p-${team.slug}-${i}`,
+  return team.members.map((m) => ({
+    id: rosterPlayerId(team.slug, m.name),
     teamId: `team-${team.slug}`,
     firstName: m.name,
     color: m.role === 'coach' ? COACH_COLOR : PLAYER_COLORS[colorIndex++ % PLAYER_COLORS.length],
     role: m.role,
+    // Julkalenderns åldersindelning, uträknad från födelseåret när listan byggdes (coacher 16+).
+    ageBand: m.ageBand,
   }));
 });
 
@@ -190,15 +228,42 @@ function freeTask(weekId: string): Task {
 
 // v3: riktiga trupper (namnkrockar disambiguerade, Fotbollskul Damer borttagen).
 // v4: adventskalendern. v3-data migreras (se localStore.ts) så att inget försvinner.
-export const SEED_VERSION = 4;
+// v5: åldersindelning per spelare (Player.ageBand) och laget Fotbollskul 18/19 heter P19.
+// v6: ny trupplista, stabila spelar-id:n (lag + namn) och indelningen direkt från listan.
+// v7: luckorna fick "Så gör du", tips och illustrationer. Luckornas texter byts ut,
+//     klarade luckor och allt annat behålls.
+export const SEED_VERSION = 7;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {
   return {
     adventCalendars: [adventCalendar(CLUB_ID)],
     adventDoors: buildAdventDoors(),
-    adventEntries: [],
+    adventEntries: BETA ? betaDemoEntries() : [],
   };
+}
+
+/**
+ * Betaversionen: resten av testlaget har redan klarat de första luckorna, så att
+ * julgranen och topplistan har något att visa. Den egna kalendern är tom.
+ */
+function betaDemoEntries(): DataStore['adventEntries'] {
+  const levels = ['L', 'M', 'S'] as const;
+  return players
+    .filter((p) => p.role === 'player' && p.id !== BETA_PLAYER_ID)
+    .flatMap((p, i) =>
+      [1, 2, 3, 4, 5, 6]
+        .filter((day) => (i * 7 + day * 3) % 5 !== 0 && day <= 6 - (i % 3))
+        .map((day) => ({
+          id: `beta-${p.id}-${day}`,
+          calendarId: 'advent-2026',
+          playerId: p.id,
+          day,
+          level: levels[(i + day) % 3],
+          // Varannan spelare klarade luckan samma dag (⭐), de andra dagen efter.
+          completedAt: new Date(2026, 11, day + (i % 2), 18).toISOString(),
+        })),
+    );
 }
 
 export function createSeedData(): DataStore {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LEVEL_LABELS, LEVEL_POINTS, type Level, type Task } from '../data/types';
 import { isFreeCell } from '../domain/board';
-import { Sheet } from './Sheet';
+import { Sheet, useSheetClose } from './Sheet';
 import { getExerciseArt } from './exerciseArt';
 import { IconCheck, IconClose, IconLock, IconPlay, IconUndo } from './icons';
 
@@ -20,15 +20,17 @@ interface LevelDef {
   text: string;
 }
 
-export function TaskSheet({
-  task,
-  weekTheme,
-  currentLevel,
-  editable,
-  onComplete,
-  onClear,
-  onClose,
-}: TaskSheetProps) {
+export function TaskSheet(props: TaskSheetProps) {
+  return (
+    <Sheet onClose={props.onClose} label={props.task.title}>
+      <TaskSheetBody {...props} />
+    </Sheet>
+  );
+}
+
+/** Innehållet. Ligger inuti Sheet så att knapparna kan stänga bladet animerat. */
+function TaskSheetBody({ task, weekTheme, currentLevel, editable, onComplete, onClear }: TaskSheetProps) {
+  const close = useSheetClose();
   const levelDefs = ([
     ['L', task.levelEasyText],
     ['M', task.levelMediumText],
@@ -47,7 +49,7 @@ export function TaskSheet({
   const art = noArt ? null : getExerciseArt(task.title);
 
   return (
-    <Sheet onClose={onClose} label={task.title}>
+    <>
       <div className="sheet__head">
         <div className="grow">
           <div className="sheet__eyebrow">
@@ -55,7 +57,7 @@ export function TaskSheet({
           </div>
           <div className="sheet__title">{task.title}</div>
         </div>
-        <button className="btn btn--ghost btn--sm" onClick={onClose} aria-label="Stäng">
+        <button className="btn btn--ghost btn--sm" onClick={() => close()} aria-label="Stäng">
           <IconClose width={18} height={18} />
         </button>
       </div>
@@ -66,7 +68,7 @@ export function TaskSheet({
             <IconCheck className="banner__icon" width={18} height={18} />
             <span>Det här är FRI-rutan – den räknas alltid som klar. Den ger inga poäng men hjälper dina rader.</span>
           </div>
-          <button className="btn btn--primary btn--block" onClick={onClose}>
+          <button className="btn btn--primary btn--block" onClick={() => close()}>
             Okej!
           </button>
         </div>
@@ -133,7 +135,7 @@ export function TaskSheet({
           ) : (
             <div className="sheet__actions">
               {done && (
-                <button className="btn btn--ghost" onClick={onClear} aria-label="Ångra">
+                <button className="btn btn--ghost" onClick={() => close(onClear)} aria-label="Ångra">
                   <IconUndo width={18} height={18} />
                   Ångra
                 </button>
@@ -141,7 +143,13 @@ export function TaskSheet({
               <button
                 className="btn btn--primary btn--block"
                 disabled={selected === null || (done && selected === currentLevel)}
-                onClick={() => selected && onComplete(selected)}
+                onClick={() => {
+                  // Bladet glider ut först, sedan sparas rutan. Dubbeltryck ignoreras av close().
+                  if (selected) {
+                    const level = selected;
+                    close(() => onComplete(level));
+                  }
+                }}
               >
                 <IconCheck width={18} height={18} />
                 {done ? (selected === currentLevel ? 'Klarad' : 'Byt nivå') : 'Klarat!'}
@@ -150,6 +158,6 @@ export function TaskSheet({
           )}
         </>
       )}
-    </Sheet>
+    </>
   );
 }

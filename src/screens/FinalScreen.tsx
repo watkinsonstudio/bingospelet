@@ -67,7 +67,7 @@ export function FinalScreen() {
               <div className="grow">
                 <div style={{ fontWeight: 700 }}>{w.theme}</div>
                 <div className="leader__meta">
-                  {s.litCount} tända rutor
+                  {s.litCount} {s.litCount === 1 ? "tänd ruta" : "tända rutor"}
                   {s.teamBingos > 0 ? ` · ${s.teamBingos} lagbingo` : ''}
                   {w.status === 'active' ? ' · pågår' : ''}
                 </div>

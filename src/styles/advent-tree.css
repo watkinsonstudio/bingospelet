@@ -1,0 +1,382 @@
+/* ==========================================================================
+   advent-tree: lagets julgran, topplistorna och åldersvalet.
+   Rörelserna styrs av GSAP i komponenterna (ChristmasTree, advent/Boards,
+   advent/AgeBandPicker). Här ligger lägena de vilar i, så att allt ser rätt ut
+   även utan rörelse (minska rörelse) eller innan animationerna startat.
+   ========================================================================== */
+
+/* Krämvit scen för illustrationer (samma kräm som luckbladets scen). I mörkt
+   läge dämpas den lite, precis som luckbladets, så att den inte bländar. */
+:root {
+  --tree-stage: #fbf6e6;
+  --tree-stage-border: #eadfc4;
+  --tree-stage-glow: rgba(255, 255, 255, 0.95);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tree-stage: #e7e2d4;
+    --tree-stage-border: #3a3125;
+    --tree-stage-glow: rgba(235, 235, 235, 0.95);
+  }
+}
+.today-card__stage,
+.leader-empty__stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--tree-stage-border);
+  background:
+    radial-gradient(circle at 50% 48%, var(--tree-stage-glow) 0 34%, transparent 62%),
+    var(--tree-stage);
+}
+
+/* --------------------------------------------------------------------------
+   Lagets julgran
+   -------------------------------------------------------------------------- */
+.tree {
+  --tree-glow-red: rgba(255, 92, 92, 0.85);
+  --tree-glow-gold: rgba(255, 210, 80, 0.9);
+  --tree-glow-white: rgba(255, 246, 214, 0.85);
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+  /* Granen står på samma krämvita scen som luckornas illustrationer, i båda
+     färglägena. Bilderna är gjorda för ljus botten. */
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--tree-stage-border);
+  background:
+    radial-gradient(circle at 50% 46%, var(--tree-stage-glow) 0 32%, transparent 66%),
+    var(--tree-stage);
+}
+.tree__stage {
+  position: relative;
+  max-width: 280px;
+  margin: 0 auto;
+  /* Granens bild (567 × 853) plus luft för stjärnan ovanför. */
+  aspect-ratio: 567 / 933;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tree__stage img {
+  -webkit-user-drag: none;
+}
+.tree__art {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 567 / 853;
+  z-index: 1;
+}
+
+/* En julgranskula per lucka. Bilden av den släckta kulan fyller rutan; de tända
+   bilderna har mer luft runt kulan och förstoras så att kulorna blir lika stora. */
+.tree__bauble {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -49.6% -49.8%;
+  z-index: 2;
+}
+.tree__bulb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.tree__bauble--lit .tree__bulb--off {
+  opacity: 0;
+  visibility: hidden;
+}
+/* De tända bilderna maskas tätt till kula och upphängning. Källbildernas eget
+   sken är beskuret i kanterna (syns som fyrkanter), så skenet ritas i stället
+   av .tree__halo nedan. */
+.tree__bulb--on {
+  -webkit-mask-image: var(--bulb-mask);
+  mask-image: var(--bulb-mask);
+}
+.tree__bauble--red .tree__bulb--on {
+  --bulb-mask:
+    radial-gradient(ellipse 30.47% 30.47% at 54.3% 50.78%, #000 95.5%, transparent),
+    radial-gradient(ellipse 11.43% 9.65% at 54.49% 17.19%, #000 86%, transparent);
+  width: 131.51%;
+  height: 131.51%;
+  left: -21.79%;
+  top: -8.97%;
+}
+.tree__bauble--gold .tree__bulb--on {
+  --bulb-mask:
+    radial-gradient(ellipse 29.88% 29.88% at 50.2% 50.98%, #000 95.4%, transparent),
+    radial-gradient(ellipse 11.17% 9.65% at 50% 17.97%, #000 86%, transparent);
+  width: 134.27%;
+  height: 134.27%;
+  left: -17.79%;
+  top: -10.63%;
+}
+.tree__bauble--white .tree__bulb--on {
+  --bulb-mask:
+    radial-gradient(ellipse 36.33% 36.33% at 50.39% 53.91%, #000 96.2%, transparent),
+    radial-gradient(ellipse 13.71% 11.68% at 50.39% 12.89%, #000 86%, transparent);
+  width: 109.09%;
+  height: 109.09%;
+  left: -5.36%;
+  top: -0.99%;
+}
+/* Skenet bakom en tänd kula: en mjuk, stillastående gradient som bara tonas
+   och skalas (billigt att animera, inga filter). */
+.tree__halo {
+  position: absolute;
+  /* Centrerad på kulan, som sitter lite under rutans mitt. */
+  inset: -26% -34% -42%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--halo) 0%, var(--halo-mid) 45%, transparent 100%);
+  opacity: 0.55;
+}
+.tree__bauble--red .tree__halo {
+  --halo: var(--tree-glow-red);
+  --halo-mid: rgba(255, 92, 92, 0.3);
+}
+.tree__bauble--gold .tree__halo {
+  --halo: var(--tree-glow-gold);
+  --halo-mid: rgba(255, 210, 80, 0.32);
+}
+.tree__bauble--white .tree__halo {
+  --halo: var(--tree-glow-white);
+  --halo-mid: rgba(255, 246, 214, 0.3);
+}
+/* Ringen som slår ut när en kula tänds medan granen visas. */
+.tree__ring {
+  position: absolute;
+  inset: 6% 12% 0;
+  border-radius: 50%;
+  border: 2px solid var(--tree-white);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Stjärnan i toppen */
+.tree__star {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: 4;
+}
+.tree__star-off,
+.tree__star-on {
+  position: absolute;
+  max-width: none;
+}
+.tree__star-off {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tree--all-lit .tree__star-off {
+  opacity: 0;
+  visibility: hidden;
+}
+.tree__star-on {
+  width: 110.5%;
+  height: 110.5%;
+  left: -5.2%;
+  top: -0.9%;
+}
+.tree__rays {
+  position: absolute;
+  inset: -72%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 214, 90, 0.5) 0deg 7deg,
+    rgba(255, 214, 90, 0) 7deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+  pointer-events: none;
+}
+.tree__sparks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.tree__spark {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--tree-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  visibility: hidden;
+}
+.tree__spark--white {
+  background: var(--tree-white);
+}
+
+/* Varmt sken bakom hela granen när alla ljus lyser */
+.tree__aura {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 118%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 90, 0.5),
+    rgba(255, 214, 90, 0.18) 55%,
+    rgba(255, 214, 90, 0) 100%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Tomten som jublar bredvid granen när alla ljus lyser */
+.tree__mascot {
+  position: absolute;
+  right: -3%;
+  bottom: 0.5%;
+  width: 30%;
+  height: auto;
+  aspect-ratio: 262 / 320;
+  z-index: 3;
+}
+
+.tree-status__sub--done {
+  color: var(--color-text);
+  font-weight: var(--fw-semibold);
+}
+
+/* --------------------------------------------------------------------------
+   Dagens lucka
+   -------------------------------------------------------------------------- */
+.today-card__avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.today-card__avatar {
+  display: inline-flex;
+}
+.today-card__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.today-card__empty .section-sub {
+  margin: 0;
+}
+.today-card__empty-art {
+  display: block;
+  width: min(200px, 64%);
+  height: auto;
+  aspect-ratio: 667 / 513;
+}
+
+/* --------------------------------------------------------------------------
+   Topplistorna (lagets topplista och Ledartoppen)
+   -------------------------------------------------------------------------- */
+.leader-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.leader-list .leader__rank {
+  width: 30px;
+  display: grid;
+  place-items: center;
+}
+.leader--me {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.leader__me-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: 0.62rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.leader__crown-wrap {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+.leader__crown {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+/* Stapeln ritas i full bredd och skalas, så att den kan växa med transform. */
+.leader__bar-fill--scaled {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--fill, 0));
+}
+.leader__score {
+  transform-origin: right center;
+}
+.leader-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.leader-empty .section-sub {
+  margin: 0;
+}
+.leader-empty__art {
+  display: block;
+  width: min(220px, 70%);
+  height: auto;
+  aspect-ratio: 720 / 458;
+}
+
+/* --------------------------------------------------------------------------
+   Åldersvalet
+   -------------------------------------------------------------------------- */
+.band-picker__mascot {
+  display: block;
+  width: auto;
+  height: 116px;
+  aspect-ratio: 237 / 420;
+  margin: 0 auto var(--space-2);
+}
+/* GSAP sköter knapparnas in- och tryckrörelser; CSS-övergången på .btn
+   (transform och opacity) skulle släpa efter och krocka med dem. */
+.band-picker__btn,
+.band-picker__cancel {
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.band-picker__btn {
+  touch-action: manipulation;
+}
+.band-picker__btn:active {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-picker__btn:active {
+    transform: scale(0.97);
+  }
+}

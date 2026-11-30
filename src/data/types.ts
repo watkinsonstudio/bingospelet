@@ -2,6 +2,8 @@
 // Modellen speglar spec:en (avsnitt 3) och är medvetet enkel så att den kan
 // mappas rakt av mot en Supabase-databas (se /supabase/schema.sql).
 
+import type { AgeBandId } from '../domain/ageBands';
+
 /** Svårighetsnivå per ruta. L = Lätt (1p), M = Medel (2p), S = Svår (3p). */
 export type Level = 'L' | 'M' | 'S';
 
@@ -31,6 +33,11 @@ export interface Player {
   /** Färg för avatar-/bidragsmärken (CSS-färg). */
   color: string;
   role: Role;
+  /**
+   * Julkalenderns åldersindelning (styr bara texten på utmaningarna, inte poängen).
+   * null = inte vald än. Inget födelseår eller datum lagras.
+   */
+  ageBand?: AgeBandId | null;
 }
 
 export interface Week {
@@ -108,6 +115,12 @@ export interface AdventDoor {
   /** Kort julig ingress som visas när luckan öppnas. */
   intro: string;
   place: AdventPlace;
+  /** Så gör du: korta steg och förklaringar av ord som inte är självklara. */
+  howTo: string[];
+  /** Ett extra tips (t.ex. säkerhet inomhus), eller null. */
+  tip: string | null;
+  /** Nyckel till en övningsillustration (samma som i bingon), eller null. */
+  art: string | null;
   levelEasyText: string;
   levelMediumText: string;
   levelHardText: string;

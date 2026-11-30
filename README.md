@@ -26,16 +26,15 @@ npm run typecheck  # endast typkontroll
 
 ### Testa appen
 
-På inloggningssidan finns tre demokoder. Ange en och välj ett namn – inga lösenord.
+Ange en lag-kod på inloggningssidan och välj ett namn – inga lösenord. Koderna visas
+inte i appen; de står som `joinCode` i `src/data/roster.ts` och delas ut till lagen
+separat. I december (och fram till trettondedag jul) har inloggningen jultext.
 
-| Lag            | Kod       | Roll att testa                          |
-| -------------- | --------- | --------------------------------------- |
-| Flickor 11     | `F11-SOL` | `Alva` (spelare) eller `Daniel` (coach) |
-| Flickor 17/18  | `F17-RÖD` | `Karin` (coach)                         |
-| Pojkar 13      | `P13-BLÅ` | `Peter` (coach)                         |
+Den som inte hittar sitt namn kan trycka **Hittar du inte ditt namn?** under namnlistan
+och lägga till sig själv (se _Trupplistan_ nedan).
 
-All data lagras lokalt i webbläsaren (localStorage). Coach-vyn har en knapp för att
-**nollställa demodatan**.
+Utan Supabase lagras all data lokalt i webbläsaren (demoläge) och coach-vyn har en knapp
+för att **nollställa demodatan**; med gemensam databas (se nedan) är den knappen borta.
 
 ## Teknik & arkitektur
 
@@ -56,7 +55,10 @@ src/
   domain/        board, scoring, selectors  + scoring.test.ts
   state/         BingoProvider (React-context: inloggning, val, åtgärder)
   components/    AppBar, BottomNav, BingoBoard, Sheet, TaskSheet, m.fl.
-  screens/       Login, MinBricka, Lag, Topplista, Final, Coach
+  screens/       Login, MinBricka, Lag, Topplista, Final, Coach, Advent (Jul)
+  motion/        gsap.ts: gemensam GSAP-grund (kurvor, minska rörelse)
+  styles/        julkalenderns och rörelsernas stilmallar
+  assets/advent/ grafik/ (källbilder) → ui/ (frilagda, används i appen)
 supabase/        schema.sql + seed.sql (redo att koppla på)
 ```
 
@@ -76,54 +78,160 @@ supabase/        schema.sql + seed.sql (redo att koppla på)
   vilket gör ännu icke-tända rutor (även i arkiverade veckor) möjliga att klara
   gemensamt.
 
-Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts` (plus 10 för julkalendern).
+Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts`, plus tester för
+julkalendern, åldersindelningarna, seed-datan, självregistreringen och migreringen av
+sparad data.
 
 ## Julkalendern 🎄
 
 Samma idé som sommarbingon, fast för december: fliken **Jul** är en adventskalender
 med 24 luckor. Bakom varje lucka finns en fotbollsutmaning i tre nivåer, anpassad för
 vintern (det mesta går att göra inomhus med en mjuk boll, några ute i snön och några
-handlar om att vara en bra lagkompis). Utmaningarna ligger i `src/data/adventSeed.ts`.
+handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts`.
+
+- **Åldersanpassade texter.** Varje lucka har ingress och nivåtexter för sex
+  åldersindelningar: 7 år och yngre, 8–9, 10–11, 12–13, 14–15 och 16 år och äldre
+  (`src/domain/ageBands.ts`, texterna i `src/data/adventBands/`). Bara texten byts,
+  poängen är samma för alla. Varje spelare får sin indelning direkt från trupplistan
+  (uträknad från det verkliga födelseåret när listan byggs, coacher får 16 år och
+  äldre), så ingen behöver välja. Indelningen kan bytas via raden ovanför luckorna och
+  coachen kan ändra den under _Coach → Julkalendern → Åldersindelning_.
+- **Vad som lagras:** bara indelningen per spelare (`Player.ageBand`, `null` = inte
+  vald). Inget födelseår eller datum sparas, och texterna slås upp i koden i stället
+  för att lagras i localStorage.
 
 - **En lucka om dagen.** Lucka _n_ öppnas _n_ december. Låsta luckor visar bara en
   nedräkning, ingen tjuvkikning. Missade luckor går att klara i efterhand fram till
   trettondedag jul; därefter är kalendern skrivskyddad.
+- **Så gör du:** varje lucka har korta steg som förklarar ord som inte är självklara
+  (sula, tå-touch, sidoplanka …), ibland ett tips, och en animerad illustration.
+  "I rad" betyder alltid utan att bollen nuddar marken, och delar som görs efter
+  varandra skrivs ut med "sedan".
+- **Rörelse (GSAP):** luckor som svänger upp, låsta luckor som skakar, konfetti och
+  poäng när en lucka klaras, julgransljus som tänds ett i taget, inloggningens entré
+  och mjuka flikbyten. Gemensam grund i `src/motion/gsap.ts`: importera alltid `gsap`,
+  `useGSAP`, `EASE` och `prefersReducedMotion` därifrån (inte direkt från `gsap`), så
+  registreras tilläggen en gång och kurvorna blir desamma överallt. Använd `useGSAP`
+  med `scope`, `contextSafe` i klickhändelser, och animera bara transform och
+  `autoAlpha`. Har användaren valt "minska rörelse" visas lägena direkt.
+- **Grafik:** källbilderna (gjorda i Gemini, se `docs/bildpromptar-julkalender.md`)
+  ligger i `src/assets/advent/grafik/`. `python3 scripts/prep-advent-grafik.py`
+  (kräver `pip install pillow numpy scipy`) friläggar dem och sparar färdiga WebP i
+  `src/assets/advent/ui/`. I koden slås de upp med namn via `src/data/adventImages.ts`
+  (`graphic('mascot-kick')`, `doorImage(7)`). Bilderna är frilagda med genomskinlig
+  bakgrund; dekorativa bilder får `alt=""`.
 - **Poäng:** Lätt 1p, Medel 2p, Svår 3p, plus **⭐ +1p** om luckan klaras samma dag som
   den öppnas. Det belönar att vara med varje dag.
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
   spelare klarat luckan (samma tröskel som lagbrickan). När alla 24 lyser tänds
   stjärnan. Under granen visas vilka som klarat dagens lucka och en egen topplista.
-- **Coach:** under _Coach → Julkalendern_ kan man öppna alla luckor direkt för ett lag
-  (för att provköra eller låta laget komma ikapp).
-- **Provköra före december:** lägg till `?datum=2026-12-07` i adressen så beter sig
-  appen som om det vore 7 december. `?datum=idag` återgår till riktigt datum.
+- **Ledartoppen:** ledarna klarar samma luckor och tävlar i en egen topplista för hela
+  föreningen (fliken _Ledartoppen_ i Jul). Ledarnas luckor räknas inte i lagens granar
+  eller topplistor.
+- **I december** (till och med trettondedag jul) öppnas appen direkt på julkalendern i
+  stället för sommarbingons bricka. Inloggningen får tomten och julmönstret, och
+  _Jul_ står först i menyn längst ner.
+- **Coach:** under _Coach → Julkalendern_ finns brytaren _Öppna alla_ per lag (för att
+  provköra eller låta laget komma ikapp). Slås den av igen gäller en lucka om dagen;
+  det spelarna redan klarat ligger kvar.
+- **Testa ett datum:** lägg till `?datum=2026-12-07` i adressen så beter sig appen som
+  om det vore 7 december (julläge), `?datum=2026-07-10` ger sommarbingon och
+  `?datum=idag` återgår till riktigt datum. Valet sparas i fliken (sessionStorage)
+  tills du byter eller stänger den. I betan väljs testdatum i kalenderns huvud.
 
 Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
-`src/domain/advent.test.ts`. Befintlig sommardata i webbläsaren migreras automatiskt
-(schemaversion 3 → 4); inget raderas.
+`src/domain/advent.test.ts`.
 
-## Koppla mot Supabase
+### Betaversion att dela med testare
 
-Din vanliga stack (React + Supabase + Vercel) stöds direkt:
+```bash
+npm run build:beta   # → dist/julkalender-beta.html
+```
 
-1. Skapa ett Supabase-projekt och kör `supabase/schema.sql` och därefter
-   `supabase/seed.sql` i SQL Editor.
-2. `npm install @supabase/supabase-js` och lägg projekt-URL + anon-nyckel i `.env`:
+En fristående testversion av julkalendern (en enda HTML-sida) att skicka till
+tränarkollegor:
+
+- **Påhittat testlag.** Den riktiga medlemslistan byggs inte med alls.
+- **Snabbstart** som spelare eller tränare, utan lag-kod.
+- **Testdatum:** en väljare i kalenderns huvud låter testaren hoppa mellan
+  30 november, 1–24 december, mellandagarna och efter trettondedagen. Före
+  december är 7 december förvalt.
+- **Tyck till:** en flik med några korta frågor, plus snabbomdömen
+  (Bra / För lätt / För svår / Byt ut) längst ner i varje lucka. Svaret kopieras
+  som text och skickas tillbaka via sms, WhatsApp eller mejl.
+- Allt sparas bara i testarens egen webbläsare, separat från riktig data.
+
+## Trupplistan
+
+Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
+föreningens medlemsexport. Redigera den inte för hand. Så uppdateras den:
+
+```bash
+python3 scripts/build-roster.py <export.xlsx>
+```
+
+Exporten innehåller personnummer och får **aldrig** checkas in (`*.xlsx` ligger i
+`.gitignore`). Bara förnamn, efternamnets första bokstav, roll och åldersindelning
+hamnar i `roster.ts`; själva födelseåret lagras inte.
+
+- **Stabila id:n.** Spelar-id byggs av lag och namn, inte av placeringen i listan:
+  `p-<lag>-<namn>` med namnet i gemener, å/ä → a, ö → o och övriga tecken → `-`
+  (`Stella Lö` i F17-18 blir `p-f1718-stella-lo`). Namnen är unika inom ett lag.
+- **Schemaversion 6.** Sparad data i webbläsaren migreras automatiskt
+  (v3 → v4 → v5 → v6, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
+  från trupplistan och gamla spelare matchas på lag + namn. Resultat flyttas till
+  det nya id:t, en spelare som försvunnit ur listan behålls om hen har resultat och
+  en sparad inloggning följer med till det nya id:t. Inget resultat försvinner.
+  När listan byggs om igen: höj `SEED_VERSION` i `src/data/seed.ts` och kör samma
+  avstämning (`syncRosterWithSeed`) i ett nytt migreringssteg.
+- **Självregistrering.** Saknas någon i listan kan hen lägga till sig själv på
+  inloggningen (förnamn, första bokstaven i efternamnet och födelseåret bland lagets
+  år, som blir indelningen; lagens år finns i `src/data/teamAges.ts`, seniorlag får
+  16 år och äldre utan fråga). Sådana spelare får id `p-<lag>-ny-<slumpid>`, behålls
+  alltid vid migreringar och markeras med _(tillagd själv)_ under
+  _Coach → Julkalendern → Åldersindelning_. Coachen ser då vem som ska läggas in i
+  föreningens register.
+
+## Gemensam databas (Supabase)
+
+Utan inställningar sparar appen allt lokalt i webbläsaren (bra för demo, men då ser
+varje telefon bara sina egna resultat). Med Supabase delar alla samma databas, så
+lagets julgran och topplistor visar allas resultat.
+
+1. Skapa ett Supabase-projekt (region **eu-north-1, Stockholm**).
+2. I **SQL Editor**: kör hela `supabase/schema.sql`, sedan hela `supabase/seed.sql`.
+   Båda går att köra om utan att resultat försvinner.
+3. Hämta **Project URL** och **anon/publishable key** (Project Settings → API) och lägg in
+   dem som miljövariabler – i Vercel under _Settings → Environment Variables_, lokalt i
+   `.env.local` (se `.env.example`):
    ```
    VITE_SUPABASE_URL=...
    VITE_SUPABASE_ANON_KEY=...
    ```
-3. Skapa en `SupabaseRepository` som implementerar `BingoRepository` (samma metoder,
-   mot SQL i stället för localStorage) och exportera den som `repository` i
-   `src/data/repository.ts`. Fältnamn mappas snake_case ↔ camelCase.
+   Lägg aldrig in `service_role`-/secret-nyckeln i appen.
+4. Gör en ny deploy (Vite bakar in variablerna vid bygget).
 
-Domänlogiken och alla vyer fungerar oförändrat – bara datalagret byts ut.
+Ändrar du trupper eller luckor i `src/data/roster.ts` / `src/data/adventSeed.ts`:
+kör `npm run gen:seed-sql` och kör sedan den nya `supabase/seed.sql` i SQL Editor.
+
+**Så fungerar det:** `src/data/supabaseRepository.ts` implementerar samma
+`BingoRepository`-interface som den lokala varianten. Vid start hämtas allt en gång;
+därefter hämtas bara det visade lagets resultat när appen kommer fram igen och varje
+minut medan den är öppen (håller trafiken inom gratisplanen). Misslyckas en sparning
+får spelaren ett meddelande. Nollställ-knappen är avstängd mot den delade databasen.
+
+**Behörigheter (RLS):** appen pratar med databasen som `anon`. Den får läsa allt,
+spara/ändra/ångra resultat och göra coach-inställningar, men inte ändra klubb, lag,
+trupper eller luckor – det görs bara i Supabase. Coach-rollen är inte serverskyddad.
 
 ## GDPR
 
 Spelarna är minderåriga, så appen är medvetet snål: ingen e-post, inga lösenord,
-inga kontaktuppgifter. Endast förnamn (och en färg) lagras. Inloggning sker med en
-lag-kod + namnval.
+inga kontaktuppgifter. Endast förnamn och efternamnets första bokstav (plus en färg
+och åldersindelning) lagras. Inloggning sker med en lag-kod + namnval och sparas i
+webbläsaren, så man förblir inloggad på samma enhet. Observera att namnlistan går att
+läsa för den som har appens adress, och att den som har en lagkod kan välja vilket
+namn som helst i laget.
 
 ## Öppna frågor från spec (avsnitt 8) – så här är de lösta i v1
 

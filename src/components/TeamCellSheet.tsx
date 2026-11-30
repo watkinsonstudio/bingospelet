@@ -2,24 +2,31 @@ import { LEVEL_LABELS, type Task } from '../data/types';
 import { isFreeCell } from '../domain/board';
 import type { TeamCellInfo } from '../domain/selectors';
 import { Avatar } from './Avatar';
-import { Sheet } from './Sheet';
+import { Sheet, useSheetClose } from './Sheet';
 import { IconCheck, IconClose } from './icons';
 
-export function TeamCellSheet({
-  task,
-  info,
-  weekTheme,
-  onClose,
-}: {
+interface TeamCellSheetProps {
   task: Task;
   info: TeamCellInfo;
   weekTheme: string;
   onClose: () => void;
-}) {
+}
+
+export function TeamCellSheet(props: TeamCellSheetProps) {
+  return (
+    <Sheet onClose={props.onClose} label={props.task.title}>
+      <TeamCellSheetBody {...props} />
+    </Sheet>
+  );
+}
+
+/** Innehållet. Ligger inuti Sheet så att X-knappen kan stänga bladet animerat. */
+function TeamCellSheetBody({ task, info, weekTheme }: TeamCellSheetProps) {
+  const close = useSheetClose();
   const free = isFreeCell(task.cellIndex);
 
   return (
-    <Sheet onClose={onClose} label={task.title}>
+    <>
       <div className="sheet__head">
         <div className="grow">
           <div className="sheet__eyebrow">
@@ -27,7 +34,7 @@ export function TeamCellSheet({
           </div>
           <div className="sheet__title">{task.title}</div>
         </div>
-        <button className="btn btn--ghost btn--sm" onClick={onClose} aria-label="Stäng">
+        <button className="btn btn--ghost btn--sm" onClick={() => close()} aria-label="Stäng">
           <IconClose width={18} height={18} />
         </button>
       </div>
@@ -66,6 +73,6 @@ export function TeamCellSheet({
           )}
         </>
       )}
-    </Sheet>
+    </>
   );
 }
