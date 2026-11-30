@@ -83,3 +83,31 @@ export const BAND_A10_11: BandDoorTexts = {
     '20 jongleringar + två fintor i rad + 60 sekunder planka',
   ],
 };
+
+// Luckornas ingresser för 10–11 år.
+export const BAND_A10_11_INTROS: BandIntros = {
+  1: 'Tomten har övat jonglering hela året i verkstaden. Hinner du ikapp honom?',
+  2: 'Ta av skorna och kör i strumplästen. Tå-touch på bollen, växla fot varje gång.',
+  3: 'Ligg still som en snöängel, fast på armbågarna. Raka i ryggen!',
+  4: 'Den bästa julklappen är den man ger. Lär någon hemma något du kan.',
+  5: 'Den svaga foten vill också ha julklappar. Passa mot en vägg (fråga först!) eller en vält soffa.',
+  6: 'Ställ upp en skog av "granar": flaskor, skor eller koner. Dribbla dig igenom utan att fälla någon.',
+  7: 'Nissarna springer tyst och snabbt. Sula bollen fram och tillbaka, eller växla fötter ovanpå den.',
+  8: 'Renarna måste vara starka i benen för att dra släden. Hopprep eller hoppa på stället.',
+  9: 'Bryt av som en pepparkaka! Lär dig en finta, till exempel en överstegsfinta eller en Cruyff-vändning.',
+  10: 'Inkast med vantar och vinterjacka är svårare än det låter. Båda fötterna i marken!',
+  11: 'Ställ upp en kartong som mål. Varje träff är ett paket under granen.',
+  12: 'Inga mål görs på tom mage. Den här luckan handlar om mat, vatten och sömn, kroppens bränsle.',
+  13: 'Luciadagen! Sätt på reflexen och ge dig ut i vintermörkret. Ta gärna med en vuxen eller en kompis.',
+  14: 'Dags för film i soffan, fast med fotboll. Plocka en idé från proffsen.',
+  15: 'En snögubbe står stadigt. Det ska du också göra efter de här benövningarna.',
+  16: 'Bollen är en klocka och huvudet är kläppen. Nicka bara med ballong eller mjuk boll inomhus.',
+  17: 'En bra lagkompis hjälper till. Gör något för någon annan utan att bli tillfrågad.',
+  18: 'Variation är kryddan i julmaten. Blanda fot, lår och huvud. Ta en mjuk boll när du nickar.',
+  19: 'Laget är ett lag även på jullovet. Peppa någon!',
+  20: 'Rudolf leder släden och är snabbast av alla. Korta, explosiva ruscher.',
+  21: 'Vintersolståndet: minst dagsljus på hela året. Passa på att vara ute medan det är ljust!',
+  22: 'Fotboll i snö är ren glädje. Klä dig varmt och kör!',
+  23: 'Lillejulafton. Nu är det din tur att vara tränare. Hitta på en egen övning med jultema.',
+  24: 'God jul! Sista luckan är en kombination av allt du övat på i december. Ge dig själv en julklapp.',
+};

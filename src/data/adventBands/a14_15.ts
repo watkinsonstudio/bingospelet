@@ -1,4 +1,4 @@
-import type { BandDoorTexts } from '../../domain/ageBands';
+import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 
 // Julkalenderns nivåtexter för 14–15 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A14_15: BandDoorTexts = {
@@ -94,4 +94,32 @@ export const BAND_A14_15: BandDoorTexts = {
     '40 jongleringar + en finta per fot + 90 sekunder planka',
     '75 jongleringar + två fintor i rad + 120 sekunder planka',
   ],
+};
+
+// Luckornas ingresser för 14–15 år.
+export const BAND_A14_15_INTROS: BandIntros = {
+  1: 'Tomten har tränat jonglering i verkstaden hela året. Rimligt att du kan matcha honom i december.',
+  2: 'Skorna av, kör i strumplästen. Tå-touch på bollen, växla fot varje gång. Snabba fötter, lätta tillslag.',
+  3: 'Snöängel, fast på armbågarna. Rak linje från huvud till hälar, rumpan varken i taket eller i golvet.',
+  4: 'Bästa julklappen är den man ger, och bästa sättet att kunna något är att lära ut det. Coacha någon hemma.',
+  5: 'Svaga foten har klarat sig utan julklappar länge nog. Passa mot en vägg (fråga först!) eller en vält soffa.',
+  6: 'Bygg en skog av granar med flaskor, skor eller koner. Nära bollföring, huvudet uppe och inga fällda träd.',
+  7: 'Nissarna rör sig tyst och snabbt. Sula bollen fram och tillbaka eller växla fötter ovanpå den. Tempo i fötterna.',
+  8: 'Renarna drar en släde runt hela jorden på en natt. Det kräver ben. Hopprep eller hopp på stället.',
+  9: 'Bryt av som en pepparkaka. Överstegsfinta, Cruyff-vändning eller något eget, så länge försvararen köper den.',
+  10: 'Inkast med vantar och vinterjacka är svårare än det låter. Båda fötterna i marken, bollen bakom huvudet.',
+  11: 'Ställ upp en kartong som mål. Varje träff är ett paket under granen, varje miss ännu ett par strumpor.',
+  12: 'Ingen gör mål på tom mage, och ingen orkar en hel match på fyra timmars sömn. Dagens lucka handlar om bränsle och vila.',
+  13: 'Luciadagen. Reflexen på och ut i vintermörkret. Ta gärna med någon, det är både roligare och tryggare.',
+  14: 'Film i soffan, fast fotboll. Proffsen visar hur det ska se ut och din uppgift är att sno något från dem.',
+  15: 'En snögubbe står stadigt oavsett väder. Starka ben ger samma sak på planen, i närkamper och landningar.',
+  16: 'Bollen är klockan och huvudet är kläppen. Inomhus gäller mjuk boll eller ballong. Pannan, inte hjässan.',
+  17: 'En bra lagkompis gör saker utan att någon behöver be om det. Samma sak gäller hemma. Hjälp till oombedd.',
+  18: 'Variation är kryddan i julmaten och i jongleringen. Fot, lår och huvud i valfri ordning.',
+  19: 'Laget är ett lag även på jullovet. Peppa någon, eller ännu bättre, få ihop några till en boll.',
+  20: 'Rudolf leder släden för att han är snabbast. Korta, explosiva ruscher. Full fart på varje, annars är det jogging.',
+  21: 'Vintersolståndet, årets kortaste dag. Dagsljus är en bristvara nu, så var ute medan det är ljust.',
+  22: 'Fotboll i snö är ren glädje, även när passningarna fastnar i en driva. Klä dig varmt och kör.',
+  23: 'Lillejulafton. Nu byter du sida och blir tränare. Hitta på en övning med jultema som du själv vill köra.',
+  24: 'God jul! Sista luckan är en kombination av allt du nött på i december. Klara den och ge dig själv en julklapp.',
 };
