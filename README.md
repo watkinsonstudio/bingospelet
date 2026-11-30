@@ -134,6 +134,13 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **Coach:** under _Coach → Julkalendern_ finns brytaren _Öppna alla_ per lag (för att
   provköra eller låta laget komma ikapp). Slås den av igen gäller en lucka om dagen;
   det spelarna redan klarat ligger kvar.
+- **Guiden _Så funkar julkalendern_:** knappen under luckorna (och i _Coach →
+  Julkalendern_) öppnar ett blad som förklarar hur man gör varje dag, poängen,
+  stjärnan för samma dag, lagets julgran som slutmål, topplistorna och viktiga datum.
+  Ledare får dessutom avsnittet _För dig som ledare_: vad man gör före 1 december,
+  under december och efter jul, och när _Öppna alla_ passar. Siffrorna (poäng, datum,
+  hur många som tänder ett ljus i laget) hämtas från reglerna i koden. Texten ligger i
+  `src/components/advent/AdventGuide.tsx`.
 - **Testa ett datum:** lägg till `?datum=2026-12-07` i adressen så beter sig appen som
   om det vore 7 december (julläge), `?datum=2026-07-10` ger sommarbingon och
   `?datum=idag` återgår till riktigt datum. Valet sparas i fliken (sessionStorage)
