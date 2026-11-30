@@ -2,7 +2,7 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 
 // Julkalenderns nivåtexter för 14–15 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A14_15: BandDoorTexts = {
-  1: ['15 jongleringar i rad', '40 jongleringar i rad', '75 jongleringar i rad'],
+  1: ['10 jongleringar i rad', '40 jongleringar i rad', '75 jongleringar i rad'],
   2: ['100 tå-touchar', '100 tå-touchar på under 1 minut', '200 tå-touchar på under 90 sekunder'],
   3: ['Planka i 45 sekunder', 'Planka i 90 sekunder', 'Planka i 120 sekunder'],
   4: [
@@ -10,7 +10,7 @@ export const BAND_A14_15: BandDoorTexts = {
     'Håll ett 10-minuterspass för syskon eller kompisar',
     'Planera och håll ett 20-minuterspass med 3 övningar för yngre barn',
   ],
-  5: ['40 pass med svaga foten', '60 pass med svaga foten på 2 minuter', '30 direktpass i rad med svaga foten'],
+  5: ['40 pass med svaga foten', '60 pass med svaga foten på 2 minuter', '20 direktpass i rad med svaga foten'],
   6: [
     'Slalom genom 8 granar, båda fötter',
     '8 granar på under 12 sekunder',
@@ -27,11 +27,11 @@ export const BAND_A14_15: BandDoorTexts = {
     'Lär dig en ny finta och gör den 10 gånger per fot i fart',
     'Kombinera två fintor i fart förbi en stol, 5 gånger per fot',
   ],
-  10: ['10 korrekta inkast', 'Kasta 15 meter med rätt teknik', 'Kasta 20 meter eller längre, korrekt'],
+  10: ['5 korrekta inkast', 'Kasta 13 meter med rätt teknik', 'Kasta 17 meter eller längre, korrekt'],
   11: [
-    '5 av 10 i kartongen från 7 meter',
+    '5 av 10 i kartongen från 6 meter',
+    '6 av 10 i kartongen från 8 meter',
     '7 av 10 i kartongen från 9 meter',
-    '8 av 10 i kartongen från 11 meter',
   ],
   12: [
     'Ät frukost 5 dagar i rad',
@@ -67,7 +67,7 @@ export const BAND_A14_15: BandDoorTexts = {
   19: [
     'Skicka en peppig julhälsning till en lagkompis',
     'Träffa en lagkompis och träna ihop i 30 minuter',
-    'Ordna en snöfotbollsmatch med minst 6 spelare',
+    'Ordna en fotbollsmatch ute med minst 6 spelare',
   ],
   20: [
     '6 sprintstarter på 10 meter',
@@ -90,7 +90,7 @@ export const BAND_A14_15: BandDoorTexts = {
     'Skriv ner övningen med regler och nivåer så att du kan leda laget',
   ],
   24: [
-    '15 jongleringar + 50 tå-touchar + 45 sekunder planka',
+    '10 jongleringar + 50 tå-touchar + 45 sekunder planka',
     '40 jongleringar + en finta per fot + 90 sekunder planka',
     '75 jongleringar + två fintor i rad + 120 sekunder planka',
   ],

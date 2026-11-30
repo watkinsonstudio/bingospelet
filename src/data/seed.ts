@@ -1,6 +1,8 @@
 import { FREE_CELL_INDEX, type DataStore, type Player, type Task, type Week } from './types';
 import { ROSTER } from './roster';
-import { adventCalendar, buildAdventDoors } from './adventSeed';
+import { ADVENT_YEAR, adventCalendar, buildAdventDoors } from './adventSeed';
+import { birthYearsForSlug } from './teamAges';
+import { defaultAgeBand } from '../domain/ageBands';
 
 // ---------------------------------------------------------------------------
 // Klubb, lag och trupper – byggs från föreningens riktiga medlemslista
@@ -39,6 +41,8 @@ const players: Player[] = ROSTER.flatMap((team) => {
     firstName: m.name,
     color: m.role === 'coach' ? COACH_COLOR : PLAYER_COLORS[colorIndex++ % PLAYER_COLORS.length],
     role: m.role,
+    // Julkalenderns åldersindelning: förvald om lagets födelseår avgör, annars null (spelaren väljer).
+    ageBand: defaultAgeBand(m.role, birthYearsForSlug(team.slug), ADVENT_YEAR),
   }));
 });
 
@@ -190,7 +194,8 @@ function freeTask(weekId: string): Task {
 
 // v3: riktiga trupper (namnkrockar disambiguerade, Fotbollskul Damer borttagen).
 // v4: adventskalendern. v3-data migreras (se localStore.ts) så att inget försvinner.
-export const SEED_VERSION = 4;
+// v5: åldersindelning per spelare (Player.ageBand) och laget Fotbollskul 18/19 heter P19.
+export const SEED_VERSION = 5;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {

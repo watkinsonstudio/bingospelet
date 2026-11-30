@@ -2,9 +2,9 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 
 // Julkalenderns nivåtexter för 16 år och äldre. [Lätt, Medel, Svår] per dag.
 export const BAND_A16: BandDoorTexts = {
-  1: ['20 jongleringar i rad', '50 jongleringar i rad', '100 jongleringar i rad'],
+  1: ['15 jongleringar i rad', '50 jongleringar i rad', '100 jongleringar i rad'],
   2: ['100 tå-touchar', '150 tå-touchar på under 1 minut', '300 tå-touchar på under 2 minuter'],
-  3: ['Planka i 60 sekunder', 'Planka i 120 sekunder', 'Planka 120 sekunder + sidoplanka 45 sekunder per sida'],
+  3: ['Planka i 60 sekunder', 'Planka i 90 sekunder', 'Planka 120 sekunder + sidoplanka 45 sekunder per sida'],
   4: [
     'Visa en övning för någon hemma och gör den ihop',
     'Lär någon en finta eller ett tillslag på 10 minuter',
@@ -13,7 +13,7 @@ export const BAND_A16: BandDoorTexts = {
   5: [
     '50 pass med svaga foten',
     '100 pass med svaga foten på under 3 minuter',
-    '50 direktpass i rad med svaga foten utan att tappa bollen',
+    '30 direktpass i rad med svaga foten utan att tappa bollen',
   ],
   6: [
     'Slalom genom 8 granar, fram och tillbaka',
@@ -34,8 +34,8 @@ export const BAND_A16: BandDoorTexts = {
   10: ['10 korrekta inkast', 'Kasta 15 meter med rätt teknik', 'Kasta 20 meter eller längre, korrekt'],
   11: [
     '5 av 10 i kartongen från 7 meter',
-    '7 av 10 i kartongen från 10 meter',
-    '7 av 10 i kartongen från 10 meter med svaga foten',
+    '7 av 10 i kartongen från 9 meter',
+    '6 av 10 i kartongen från 9 meter med svaga foten',
   ],
   12: [
     'Ät frukost och drick 6 glas vatten om dagen, 3 dagar i rad',
@@ -64,14 +64,14 @@ export const BAND_A16: BandDoorTexts = {
     'Gör något snällt för en granne eller någon äldre, till exempel skotta',
   ],
   18: [
-    'Fot, lår, fot 10 gånger',
+    'Fot, lår, fot 5 gånger',
     'Fot, lår, huvud i en serie, 15 träffar',
     'Fot, lår, axel, huvud i en serie, 25 träffar utan att tappa',
   ],
   19: [
     'Skicka en peppig julhälsning till en lagkompis',
     'Träffa en lagkompis och träna ihop i 30 minuter',
-    'Ordna en snöfotbollsmatch eller löprunda med minst 4 från laget',
+    'Ordna en fotbollsmatch ute eller löprunda med minst 4 från laget',
   ],
   20: [
     '6 sprintstarter på 20 meter',
@@ -94,8 +94,8 @@ export const BAND_A16: BandDoorTexts = {
     'Skriv ner övningen med syfte och regler så att laget kan köra den',
   ],
   24: [
-    '20 jongleringar + 50 tå-touchar + 60 sekunder planka',
-    '50 jongleringar + en finta per fot i fart + 120 sekunder planka',
+    '15 jongleringar + 50 tå-touchar + 60 sekunder planka',
+    '50 jongleringar + en finta per fot i fart + 90 sekunder planka',
     '100 jongleringar + två fintor i rad + 120 s planka + 45 s sidoplanka/sida',
   ],
 };

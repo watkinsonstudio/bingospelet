@@ -18,6 +18,9 @@ create extension if not exists "pgcrypto";
 -- Tabeller
 -- ---------------------------------------------------------------------------
 
+-- Befintlig databas (före julkalenderns åldersindelning):
+--   alter table players add column if not exists age_band text;
+
 create table if not exists clubs (
   id   uuid primary key default gen_random_uuid(),
   name text not null
@@ -35,7 +38,10 @@ create table if not exists players (
   team_id    uuid not null references teams (id) on delete cascade,
   first_name text not null,
   color      text not null default '#2563eb',
-  role       text not null default 'player' check (role in ('player', 'coach'))
+  role       text not null default 'player' check (role in ('player', 'coach')),
+  -- Julkalenderns åldersindelning (styr bara utmaningarnas text, inte poängen).
+  -- null = inte vald än. Inget födelseår eller datum lagras, bara indelningen.
+  age_band   text check (age_band in ('a7', 'a8_9', 'a10_11', 'a12_13', 'a14_15', 'a16'))
   -- Medvetet inga person-/kontaktuppgifter (GDPR-snålt, spec avsnitt 2).
 );
 

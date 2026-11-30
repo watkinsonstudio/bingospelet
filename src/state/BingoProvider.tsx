@@ -6,6 +6,7 @@ import type { DataStore, Level, Task, Week } from '../data/types';
 import { FREE_CELL_INDEX } from '../data/types';
 import { getActiveWeek, getAdventCalendar, getClubWeeks, getPlayer } from '../domain/selectors';
 import { getNow } from '../lib/today';
+import type { AgeBandId } from '../domain/ageBands';
 
 const AUTH_KEY = 'sommarbingo:auth';
 export const CLUB_ID = 'club-skultuna';
@@ -34,6 +35,8 @@ interface BingoContextValue {
   completeDoor: (day: number, level: Level) => Promise<void>;
   clearDoor: (day: number) => Promise<void>;
   setAdventAllOpen: (teamId: string, open: boolean) => Promise<void>;
+  /** Julkalenderns åldersindelning. Spelaren väljer sin egen, coachen kan ändra för laget. */
+  setPlayerAgeBand: (playerId: string, band: AgeBandId | null) => Promise<void>;
   resetDemo: () => Promise<void>;
 }
 
@@ -177,6 +180,10 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     setDb(await repository.setAdventAllOpen(teamId, open));
   }, []);
 
+  const setPlayerAgeBand = useCallback(async (playerId: string, band: AgeBandId | null) => {
+    setDb(await repository.setPlayerAgeBand(playerId, band));
+  }, []);
+
   const resetDemo = useCallback(async () => {
     const next = await repository.reset();
     setDb(next);
@@ -210,6 +217,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       completeDoor,
       clearDoor,
       setAdventAllOpen,
+      setPlayerAgeBand,
       resetDemo,
     };
   }, [
@@ -231,6 +239,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     completeDoor,
     clearDoor,
     setAdventAllOpen,
+    setPlayerAgeBand,
     resetDemo,
   ]);
 

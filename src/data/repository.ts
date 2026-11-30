@@ -1,5 +1,6 @@
 import { uid } from '../lib/uid';
 import { loadStore, resetStore, saveStore } from './localStore';
+import type { AgeBandId } from '../domain/ageBands';
 import {
   FREE_CELL_INDEX,
   type AdventEntry,
@@ -39,6 +40,8 @@ export interface BingoRepository {
   clearDoor(calendarId: string, playerId: string, day: number): Promise<DataStore>;
   /** Öppnar alla adventsluckor direkt för ett lag (eller återgår till en om dagen). */
   setAdventAllOpen(teamId: string, open: boolean): Promise<DataStore>;
+  /** Sätter en spelares åldersindelning för julkalendern (null = inte vald). */
+  setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore>;
   /** Nollställer till seed-data (demo). */
   reset(): Promise<DataStore>;
 }
@@ -166,6 +169,11 @@ export class LocalRepository implements BingoRepository {
       ? this.db.teamSettings.map((s) => (s.teamId === teamId ? { ...s, adventAllOpenAt: stamp } : s))
       : [...this.db.teamSettings, { teamId, finalUnlockedAt: null, adventAllOpenAt: stamp }];
     return this.commit({ ...this.db, teamSettings });
+  }
+
+  async setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore> {
+    const players = this.db.players.map((p) => (p.id === playerId ? { ...p, ageBand: band } : p));
+    return this.commit({ ...this.db, players });
   }
 
   async reset(): Promise<DataStore> {

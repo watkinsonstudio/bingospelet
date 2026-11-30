@@ -15,7 +15,10 @@ export const formatDoorDate = (year: number, day: number): string =>
   new Date(year, 11, day).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
 
 interface DoorSheetProps {
+  /** Luckan med texterna för spelarens åldersindelning redan uppslagna (doorForBand). */
   door: AdventDoor;
+  /** Indelningens etikett, t.ex. "8–9 år". null = luckans standardtexter. */
+  bandLabel: string | null;
   year: number;
   /** Luckan är inte öppnad än – visa bara nedräkning, inte utmaningen. */
   locked: boolean;
@@ -34,6 +37,7 @@ interface DoorSheetProps {
 
 export function DoorSheet({
   door,
+  bandLabel,
   year,
   locked,
   daysLeft,
@@ -115,8 +119,9 @@ export function DoorSheet({
             </div>
           )}
 
-          <div className="sheet__eyebrow" style={{ marginBottom: 'var(--space-2)' }}>
-            Välj nivå
+          <div className="row row--between" style={{ marginBottom: 'var(--space-2)', gap: 'var(--space-2)' }}>
+            <span className="sheet__eyebrow">Välj nivå</span>
+            {bandLabel && <span className="door-band">Anpassad för {bandLabel}</span>}
           </div>
           <div className="levels">
             {levels.map(([level, text]) => {

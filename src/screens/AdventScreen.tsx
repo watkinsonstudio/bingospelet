@@ -17,6 +17,8 @@ import {
   todaysDoor,
 } from '../domain/advent';
 import { teamThreshold } from '../domain/scoring';
+import { AGE_BANDS, ageBandForBirthYear, ageBandLabel, doorForBand, type AgeBandId } from '../domain/ageBands';
+import { birthYearsForTeam } from '../data/teamAges';
 import {
   adventAllOpenFor,
   getAdventCalendar,
@@ -40,8 +42,9 @@ const DOOR_ORDER = [9, 3, 17, 12, 21, 5, 14, 1, 19, 8, 16, 24, 6, 11, 22, 10, 2,
 type Tab = 'mine' | 'team';
 
 export function AdventScreen() {
-  const { db, currentPlayerId, selectedTeamId, completeDoor, clearDoor } = useBingo();
+  const { db, currentPlayerId, selectedTeamId, completeDoor, clearDoor, setPlayerAgeBand } = useBingo();
   const [tab, setTab] = useState<Tab>('mine');
+  const [choosingBand, setChoosingBand] = useState(false);
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [openingDay, setOpeningDay] = useState<number | null>(null);
   const openTimer = useRef<number>();
@@ -67,7 +70,9 @@ export function AdventScreen() {
   if (!calendar || !player || !team) return null;
 
   const year = calendar.year;
-  const doors = getAdventDoors(db, calendar.id);
+  // Åldersindelningen byter bara texterna på luckorna. Poäng och granen är desamma för alla.
+  const band: AgeBandId | null = player.ageBand ?? null;
+  const doors = getAdventDoors(db, calendar.id).map((d) => doorForBand(d, band));
   const doorByDay = new Map(doors.map((d) => [d.day, d]));
   const myByDay = new Map<number, AdventEntry>(myEntries.map((e) => [e.day, e]));
   const score = adventScore(myEntries, year);
@@ -84,6 +89,14 @@ export function AdventScreen() {
   const playerTeamEntries = calendar ? getTeamAdventEntries(db, calendar.id, player.teamId) : [];
 
   const openDoor = openDay !== null ? doorByDay.get(openDay) ?? null : null;
+
+  // Födelseåren visas bara för spelare i lag med flera årskullar. Annars väljer man bland indelningarna.
+  const pickYears = player.role === 'player' ? birthYearsForTeam(player.teamId) : [];
+  const showPicker = band === null || choosingBand;
+  const pickBand = (next: AgeBandId) => {
+    void setPlayerAgeBand(player.id, next);
+    setChoosingBand(false);
+  };
 
   const handleDoor = (day: number) => {
     const opened = isDoorOpen(year, day, todayKey, allOpen);
@@ -132,7 +145,15 @@ export function AdventScreen() {
         </button>
       </div>
 
-      {tab === 'mine' ? (
+      {tab === 'mine' && showPicker ? (
+        <AgeBandPicker
+          years={pickYears.length > 1 ? pickYears : []}
+          calendarYear={year}
+          current={band}
+          onPick={pickBand}
+          onCancel={band !== null ? () => setChoosingBand(false) : undefined}
+        />
+      ) : tab === 'mine' ? (
         <>
           <div className="stat-row">
             <div className="stat">
@@ -150,6 +171,16 @@ export function AdventScreen() {
               <div className="stat__label">I tid</div>
             </div>
           </div>
+
+          {band && (
+            <div className="band-line">
+              <span>Utmaningar för {ageBandLabel(band)}</span>
+              <span aria-hidden>·</span>
+              <button className="link-btn" onClick={() => setChoosingBand(true)}>
+                Byt
+              </button>
+            </div>
+          )}
 
           <div className="advent-grid" role="group" aria-label="Adventskalender">
             {DOOR_ORDER.map((day) => {
@@ -228,6 +259,7 @@ export function AdventScreen() {
         <DoorSheet
           key={openDoor.day}
           door={openDoor}
+          bandLabel={band ? ageBandLabel(band) : null}
           year={year}
           locked={!isDoorOpen(year, openDoor.day, todayKey, allOpen)}
           daysLeft={daysUntilDoor(year, openDoor.day, now)}
@@ -250,6 +282,66 @@ export function AdventScreen() {
           }}
           onClose={() => setOpenDay(null)}
         />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Val av åldersindelning. Lag med flera årskullar: en knapp per födelseår.
+ * Annars (seniorlag, lag med ett år eller coach): de sex indelningarna.
+ */
+function AgeBandPicker({
+  years,
+  calendarYear,
+  current,
+  onPick,
+  onCancel,
+}: {
+  years: readonly number[];
+  calendarYear: number;
+  current: AgeBandId | null;
+  onPick: (band: AgeBandId) => void;
+  onCancel?: () => void;
+}) {
+  const byYear = years.length > 0;
+  return (
+    <div className="card stack band-picker">
+      <div className="text-center">
+        <div className="band-picker__icon" aria-hidden>
+          🎁
+        </div>
+        <div className="section-title" style={{ justifyContent: 'center' }}>
+          {byYear ? 'Vilket år är du född?' : 'Hur gammal är du?'}
+        </div>
+        <p className="section-sub">Då får du utmaningar som passar din ålder. Poängen är samma för alla.</p>
+      </div>
+      <div className={`band-picker__options ${byYear ? '' : 'band-picker__options--labels'}`}>
+        {byYear
+          ? years.map((y) => (
+              <button
+                key={y}
+                className="btn btn--ghost band-picker__btn"
+                onClick={() => onPick(ageBandForBirthYear(y, calendarYear))}
+              >
+                {y}
+              </button>
+            ))
+          : AGE_BANDS.map((b) => (
+              <button
+                key={b.id}
+                className={`btn band-picker__btn band-picker__btn--label ${current === b.id ? 'btn--primary' : 'btn--ghost'}`}
+                aria-pressed={current === b.id}
+                onClick={() => onPick(b.id)}
+              >
+                {b.label}
+              </button>
+            ))}
+      </div>
+      {onCancel && (
+        <button className="btn btn--ghost btn--sm" style={{ alignSelf: 'center' }} onClick={onCancel}>
+          Avbryt
+        </button>
       )}
     </div>
   );

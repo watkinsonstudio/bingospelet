@@ -1567,6 +1567,103 @@ textarea.input {
   font-weight: var(--fw-black);
   margin: var(--space-2) 0 var(--space-1);
 }
+.door-band {
+  font-size: 0.72rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-faint);
+  text-align: right;
+}
+
+/* Åldersindelning: val av födelseår/ålder och raden i kalendervyn */
+.band-picker__icon {
+  font-size: 2.2rem;
+  margin-bottom: var(--space-1);
+}
+.band-picker__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+.band-picker__options--labels {
+  grid-template-columns: repeat(2, 1fr);
+}
+.band-picker__btn {
+  min-height: 60px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 1.25rem;
+  font-weight: var(--fw-black);
+}
+.band-picker__btn--label {
+  font-size: 0.95rem;
+  font-weight: var(--fw-bold);
+}
+.band-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+.link-btn {
+  min-height: 32px;
+  padding: 0 var(--space-1);
+  color: var(--color-primary);
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Coach: lagets åldersindelning */
+.team-advent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.band-list summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  font-size: 0.85rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  list-style: none;
+}
+.band-list summary::-webkit-details-marker {
+  display: none;
+}
+.band-list summary::after {
+  content: '▾';
+  transition: transform 0.15s ease;
+}
+.band-list[open] summary::after {
+  transform: rotate(180deg);
+}
+.band-list__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+.band-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+}
+.band-list__select {
+  width: auto;
+  min-width: 150px;
+  min-height: 38px;
+  padding: 0 var(--space-2);
+  font-size: 0.85rem;
+}
 
 /* Lagets julgran */
 .tree {

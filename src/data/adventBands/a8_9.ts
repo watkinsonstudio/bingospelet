@@ -2,7 +2,7 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 
 // Julkalenderns nivåtexter för 8–9 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A8_9: BandDoorTexts = {
-  1: ['3 jongleringar i rad', '6 jongleringar i rad', '10 jongleringar i rad'],
+  1: ['3 jongleringar. Bollen får studsa emellan', '6 jongleringar i rad', '10 jongleringar i rad'],
   2: ['25 tå-touchar', '50 tå-touchar på under 1 minut', '100 tå-touchar på under 2 minuter'],
   3: ['Planka i 15 sekunder', 'Planka i 30 sekunder', 'Planka i 45 sekunder'],
   4: [
@@ -98,7 +98,7 @@ export const BAND_A8_9: BandDoorTexts = {
     'Rita eller skriv ner övningen så du kan visa laget',
   ],
   24: [
-    '3 jongleringar + 10 tå-touchar + 15 sekunder planka',
+    '3 jongleringar (studs okej) + 10 tå-touchar + 15 sekunder planka',
     '6 jongleringar + en finta per fot + 30 sekunder planka',
     '10 jongleringar + fintan förbi en stol + 45 sekunder planka',
   ],

@@ -239,9 +239,9 @@ export const ROSTER: RosterTeam[] = [
     ],
   },
   {
-    name: "Fotbollskul 18/19",
-    slug: "fkul1819",
-    joinCode: "FKUL1819",
+    name: "P19",
+    slug: "fkul1819", // slug behålls så att alla id:n är oförändrade
+    joinCode: "P19",
     members: [
       { name: "Abdiwaasac M", role: "player" },
       { name: "Abukar A", role: "player" },

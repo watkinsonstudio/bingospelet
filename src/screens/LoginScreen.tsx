@@ -52,7 +52,7 @@ export function LoginScreen() {
               <input
                 id="code"
                 className="input input--code"
-                placeholder="T.EX. F11-SOL"
+                placeholder="T.EX. F1113"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 autoCapitalize="characters"

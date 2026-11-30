@@ -26,13 +26,17 @@ npm run typecheck  # endast typkontroll
 
 ### Testa appen
 
-På inloggningssidan finns tre demokoder. Ange en och välj ett namn – inga lösenord.
+På inloggningssidan listas lagkoderna (från `src/data/roster.ts`). Ange en och välj ett
+namn – inga lösenord. Några att börja med:
 
-| Lag            | Kod       | Roll att testa                          |
-| -------------- | --------- | --------------------------------------- |
-| Flickor 11     | `F11-SOL` | `Alva` (spelare) eller `Daniel` (coach) |
-| Flickor 17/18  | `F17-RÖD` | `Karin` (coach)                         |
-| Pojkar 13      | `P13-BLÅ` | `Peter` (coach)                         |
+| Lag     | Kod     | Roll att testa                                                         |
+| ------- | ------- | ---------------------------------------------------------------------- |
+| F11-13  | `F1113` | `Alva H` (spelare, väljer födelseår i julkalendern) eller `Adnan B` (coach) |
+| P18     | `P18`   | `Alfred W` (spelare, julkalender för 8–9 år)                           |
+| P19     | `P19`   | `Abdiwaasac M` (spelare, 7 år och yngre) eller `Peter K` (coach)       |
+| Herrlag | `HERR`  | `Adam H` (spelare, 16 år och äldre)                                    |
+
+Övriga koder: `F1415`, `F1718`, `P1213`, `P1415`, `P1617`, `DIV8`.
 
 All data lagras lokalt i webbläsaren (localStorage). Coach-vyn har en knapp för att
 **nollställa demodatan**.
@@ -76,14 +80,27 @@ supabase/        schema.sql + seed.sql (redo att koppla på)
   vilket gör ännu icke-tända rutor (även i arkiverade veckor) möjliga att klara
   gemensamt.
 
-Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts` (plus 10 för julkalendern).
+Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts`, plus tester för
+julkalendern, åldersindelningarna, seed-datan och migreringen av sparad data.
 
 ## Julkalendern 🎄
 
 Samma idé som sommarbingon, fast för december: fliken **Jul** är en adventskalender
 med 24 luckor. Bakom varje lucka finns en fotbollsutmaning i tre nivåer, anpassad för
 vintern (det mesta går att göra inomhus med en mjuk boll, några ute i snön och några
-handlar om att vara en bra lagkompis). Utmaningarna ligger i `src/data/adventSeed.ts`.
+handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts`.
+
+- **Åldersanpassade texter.** Varje lucka har ingress och nivåtexter för sex
+  åldersindelningar: 7 år och yngre, 8–9, 10–11, 12–13, 14–15 och 16 år och äldre
+  (`src/domain/ageBands.ts`, texterna i `src/data/adventBands/`). Bara texten byts,
+  poängen är samma för alla. Spelare i lag med flera årskullar väljer sitt födelseår
+  första gången de öppnar kalendern; lag med ett födelseår (`src/data/teamAges.ts`)
+  och seniorlag får indelningen förvald, coacher får 16 år och äldre. Indelningen kan
+  bytas via raden ovanför luckorna och coachen kan ändra den under
+  _Coach → Julkalendern → Åldersindelning_.
+- **Vad som lagras:** bara indelningen per spelare (`Player.ageBand`, `null` = inte
+  vald). Inget födelseår eller datum sparas, och texterna slås upp i koden i stället
+  för att lagras i localStorage.
 
 - **En lucka om dagen.** Lucka _n_ öppnas _n_ december. Låsta luckor visar bara en
   nedräkning, ingen tjuvkikning. Missade luckor går att klara i efterhand fram till
@@ -99,8 +116,10 @@ handlar om att vara en bra lagkompis). Utmaningarna ligger i `src/data/adventSee
   appen som om det vore 7 december. `?datum=idag` återgår till riktigt datum.
 
 Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
-`src/domain/advent.test.ts`. Befintlig sommardata i webbläsaren migreras automatiskt
-(schemaversion 3 → 4); inget raderas.
+`src/domain/advent.test.ts`. Befintlig data i webbläsaren migreras automatiskt
+(schemaversion 3 → 4 → 5, se `migrate()` i `src/data/localStore.ts`); inget raderas.
+I v5 får befintliga spelare sin indelning och laget Fotbollskul 18/19 heter P19
+(kod `P19`).
 
 ## Koppla mot Supabase
 

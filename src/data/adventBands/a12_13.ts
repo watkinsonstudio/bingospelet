@@ -2,7 +2,7 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 
 // Julkalenderns nivåtexter för 12–13 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A12_13: BandDoorTexts = {
-  1: ['10 jongleringar i rad', '25 jongleringar i rad', '50 jongleringar i rad'],
+  1: ['5 jongleringar i rad', '25 jongleringar i rad', '50 jongleringar i rad'],
   2: ['50 tå-touchar', '100 tå-touchar på under 1 minut', '200 tå-touchar på under 2 minuter'],
   3: ['Planka i 30 sekunder', 'Planka i 60 sekunder', 'Planka 90 sekunder + sidoplanka 30 sekunder per sida'],
   4: [
@@ -44,14 +44,14 @@ export const BAND_A12_13: BandDoorTexts = {
     'Gör något snällt för en granne eller någon äldre',
   ],
   18: [
-    '10 jongleringar med fot och lår, valfri ordning',
+    '5 jongleringar med fot och lår, valfri ordning',
     'Växla fot och lår varannan gång, 20 träffar i rad',
     'Fot, lår och huvud i en serie, 15 träffar (mjuk boll)',
   ],
   19: [
     'Skicka en peppig julhälsning till en lagkompis',
     'Träffa en lagkompis och passa i 15 minuter',
-    'Ordna en snöfotbollsmatch med minst 4 spelare',
+    'Ordna en fotbollsmatch ute med minst 4 spelare',
   ],
   20: ['5 sprintstarter på 10 meter', '10 sprintstarter på 10 meter', '8 × 20 meter sprint med kort vila'],
   21: [
@@ -70,7 +70,7 @@ export const BAND_A12_13: BandDoorTexts = {
     'Skriv ner den så att du kan lära ut den till laget efter jul',
   ],
   24: [
-    '10 jongleringar + 20 tå-touchar + 30 sekunder planka',
+    '5 jongleringar + 20 tå-touchar + 30 sekunder planka',
     '25 jongleringar + en finta per fot + 60 sekunder planka',
     '50 jongleringar + två fintor i rad + 90 sekunder planka',
   ],
