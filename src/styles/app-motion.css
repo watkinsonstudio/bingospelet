@@ -356,7 +356,7 @@
   flex-shrink: 0;
   display: inline-flex;
   margin-left: auto;
-  color: var(--color-text-faint);
+  color: var(--color-text-muted);
 }
 
 .pin-step__who {
@@ -513,6 +513,9 @@
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   font-size: 0.85rem;
+}
+.pin-list__confirm > .grow {
+  flex-basis: 100%;
 }
 .pin-list__feedback {
   font-size: 0.82rem;

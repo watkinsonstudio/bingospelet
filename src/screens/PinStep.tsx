@@ -78,6 +78,15 @@ export function PinStep({
   useEffect(() => {
     focusInput();
   }, [stage]);
+  // Under entrén är steget dolt (autoAlpha) och kan då inte få fokus. Försök
+  // igen när det syns, om inget annat har fått fokus under tiden.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) focusInput();
+    }, 1700);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const count = hold ? PIN_LENGTH : digits.length;
 
