@@ -16,6 +16,8 @@ import { BetaWelcome } from './beta/BetaWelcome';
 import { FeedbackScreen } from './beta/FeedbackScreen';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from './motion/gsap';
 
+import { seasonNow, surfaceFor } from './lib/surface';
+
 export default function App() {
   const { currentPlayerId, isCoach } = useBingo();
   const navigate = useNavigate();
@@ -39,6 +41,18 @@ export default function App() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  const surface = surfaceFor(pathname, Boolean(currentPlayerId));
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const season = seasonNow();
+    root.dataset.theme = surface;
+    if (season) root.dataset.season = season;
+    else delete root.dataset.season;
+    // Webbläsarens list får ytans grundton (papper, julnatt eller Arena-svart).
+    const bar = surface === 'bruk' ? '#f3f0eb' : season ? '#0d1713' : '#131313';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
+  }, [surface, pathname]);
 
   // Kort, diskret övergång när fliken byts (och när appen öppnas efter
   // inloggningen). Inline-stilen städas bort efteråt, eftersom en kvarlämnad

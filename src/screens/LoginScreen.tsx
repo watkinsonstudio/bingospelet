@@ -8,6 +8,7 @@ import { Avatar } from '../components/Avatar';
 import { IconBall } from '../components/icons';
 import { getNow, isChristmasSeason } from '../lib/today';
 import { graphic } from '../data/adventImages';
+import { clubLogoWhite } from '../data/brand';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 /** Julens bakgrund till inloggningen: det svaga mönstret som CSS-variabel. */
@@ -66,7 +67,7 @@ export function useLoginEntrance(root: RefObject<HTMLElement>) {
           0.05,
         )
         .fromTo('.login__title', { autoAlpha: 0, y: 14 }, shown(), '-=0.4')
-        .fromTo('.login__tag, .login__brand .beta-pill', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.08 }), '-=0.3')
+        .fromTo('.login__club, .login__tag, .login__brand .beta-pill', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.08 }), '-=0.3')
         .fromTo('.login__card', { autoAlpha: 0, y: 36 }, shown({ duration: 0.55 }), '-=0.3')
         .fromTo('.login__step > *', { autoAlpha: 0, y: 12 }, shown({ stagger: 0.07, duration: 0.4 }), '-=0.3');
 
@@ -178,15 +179,14 @@ export function LoginScreen() {
     <div className={`login${christmas ? ' login--xmas' : ''}`} ref={root} style={christmas ? xmasLoginStyle() : undefined}>
       {christmas && <div className="login__backdrop" aria-hidden />}
       <div className="login__brand">
-        {christmas ? (
-          <LoginMascot />
-        ) : (
-          <div className="login__crest">
-            <IconBall width={40} height={40} />
-          </div>
-        )}
+        {/* I julen tomten; resten av året räcker klubbens logga på raden under. */}
+        {christmas && <LoginMascot />}
+        <div className="login__club">
+          <img className="login__logo" src={clubLogoWhite} width={34} height={34} alt="" aria-hidden />
+          {club?.name ?? 'Föreningen'}
+        </div>
         <div className="login__title">{christmas ? 'Julkalendern' : 'Sommarbingo'}</div>
-        <div className="login__tag">{club?.name ?? 'Föreningen'} · {christmas ? 'en lucka om dagen fram till jul' : 'håll igång i sommar'}</div>
+        <div className="login__tag">{christmas ? 'En lucka om dagen fram till jul.' : 'Håll igång i sommar.'}</div>
       </div>
 
       <div className="login__card">

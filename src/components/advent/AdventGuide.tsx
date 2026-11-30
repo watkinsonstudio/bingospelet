@@ -102,7 +102,7 @@ function GuideBody({ leader, teamSize, threshold }: GuideProps) {
             <strong role="cell">{LEVEL_POINTS.S} p</strong>
           </div>
           <div role="row" className="advent-guide__points-bonus">
-            <span role="cell">⭐ Klarad samma dag som luckan öppnas</span>
+            <span role="cell">Klarad samma dag som luckan öppnas</span>
             <strong role="cell">+{ON_TIME_BONUS} p</strong>
           </div>
         </div>
