@@ -356,7 +356,7 @@ export const ROSTER: RosterTeam[] = [
       { name: "Erik S", role: "player", ageBand: "a16" },
       { name: "Henrik R", role: "player", ageBand: "a16" },
       { name: "Joachim H", role: "player", ageBand: "a16" },
-      { name: "Joacim S", role: "player", ageBand: "a16" },
+      { name: "Joacim S", role: "player", ageBand: "a16", person: "joacim-s" },
       { name: "Johan E", role: "player", ageBand: "a16" },
       { name: "Jonas L", role: "player", ageBand: "a16" },
       { name: "Juha K", role: "player", ageBand: "a16" },

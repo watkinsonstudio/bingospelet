@@ -97,6 +97,12 @@ EXTRA_TEAMS = [
     ),
 ]
 
+# Samma person i ett extra lag och i exporten, när namnet inte räcker för att avgöra
+# det: (extra lag, namn) -> (grupp i exporten, namn).
+SAME_PERSON = {
+    ("Hockey Oldboys", "Joacim S"): ("F11-13", "Joacim S"),  # tränare i fotbollen, spelar hockey
+}
+
 BANDS = [(7, "a7"), (9, "a8_9"), (11, "a10_11"), (13, "a12_13"), (15, "a14_15")]
 
 
@@ -185,6 +191,11 @@ def main(path: str) -> None:
             same = {k for *_, rs in teams for shown, role, _, k in rs if shown == n and role == "coach"} if link else set()
             rows.append((n, "coach", "a16", same.pop() if len(same) == 1 else ("extra", slug, n)))
         rows += [(n, "player", "a16", ("extra", slug, n)) for n in players]
+        for i, (n, role, band, _) in enumerate(rows):
+            if (name, n) in SAME_PERSON:
+                group, shown = SAME_PERSON[(name, n)]
+                key = next(k for g, _, _, rs in teams if g == group for s_, _, _, k in rs if s_ == shown)
+                rows[i] = (n, role, band, key)
         rows.sort(key=lambda r: r[0].lower())
         teams.append((name, slug, code, rows))
 

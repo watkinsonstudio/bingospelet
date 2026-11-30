@@ -459,8 +459,8 @@ on conflict (id) do update set
 
 insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
 select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
-from advent_entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s')) as t(pid)
-where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s')
+from advent_entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s'), ('p-hockey-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s')
 group by e.calendar_id, e.day, t.pid
 on conflict (calendar_id, player_id, day) do update set
   level = greatest(advent_entries.level, excluded.level),
@@ -468,8 +468,8 @@ on conflict (calendar_id, player_id, day) do update set
 
 insert into entries (id, week_id, cell_index, player_id, level, completed_at)
 select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
-from entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s')) as t(pid)
-where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s')
+from entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s'), ('p-hockey-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s')
 group by e.week_id, e.cell_index, t.pid
 on conflict (week_id, player_id, cell_index) do update set
   level = greatest(entries.level, excluded.level),
