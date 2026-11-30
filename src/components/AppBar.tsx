@@ -3,7 +3,7 @@ import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
-import { isChristmasSeason } from '../lib/today';
+import { isChristmasSeason, SUMMER_BINGO } from '../lib/today';
 import { graphic } from '../data/adventImages';
 
 export function AppBar() {
@@ -18,7 +18,7 @@ export function AppBar() {
   // Veckoväljaren hör till bingon – julkalendern har sina egna luckor.
   // Betan har ingen sommarbingo, så där behövs den aldrig.
   const { pathname } = useLocation();
-  const showWeeks = !BETA && pathname !== '/advent';
+  const showWeeks = SUMMER_BINGO && !BETA && pathname !== '/advent' && (isCoach || !isChristmasSeason());
   const role = BETA ? 'Tränare' : 'Coach';
   // I julsäsongen (och i betan) bär märket kalenderns tomte.
   const mascot = BETA || isChristmasSeason() ? graphic('mascot-front') : null;

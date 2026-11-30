@@ -13,7 +13,7 @@ import {
 } from '../domain/selectors';
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
 import { BETA } from '../beta/config';
-import { isChristmasSeason } from '../lib/today';
+import { isChristmasSeason, SUMMER_BINGO } from '../lib/today';
 import { graphic } from '../data/adventImages';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
@@ -78,13 +78,16 @@ export function CoachScreen() {
           <IconWhistle width={22} height={22} /> Coach
         </div>
         <p className="section-sub">
-          Lägg upp veckans uppgifter, arkivera och se alla lag. Använd veckoväljaren högst upp för att välja vilken
-          vecka du redigerar.
+          {SUMMER_BINGO
+            ? 'Lägg upp veckans uppgifter, arkivera och se alla lag. Använd veckoväljaren högst upp för att välja vilken vecka du redigerar.'
+            : 'Här styr du julkalendern för dina lag och ser alla lag och lagkoder.'}
         </p>
       </div>
 
       {christmas && adventSection}
 
+      {SUMMER_BINGO && (
+        <>
       {/* Skapa ny vecka */}
       <div className="card stack">
         <div className="section-title" style={{ fontSize: '1rem' }}>
@@ -151,6 +154,9 @@ export function CoachScreen() {
         </div>
       )}
 
+        </>
+      )}
+
       {!christmas && adventSection}
 
       {/* Alla lag */}
@@ -173,7 +179,7 @@ export function CoachScreen() {
             </div>
           );
         })}
-        <p className="section-sub">Sommarfinalen låses upp per lag under fliken Final.</p>
+        {SUMMER_BINGO && <p className="section-sub">Sommarfinalen låses upp per lag under fliken Final.</p>}
       </div>
 
       {/* Data */}
@@ -195,10 +201,12 @@ export function CoachScreen() {
             </button>
           </>
         )}
-        <div className="row" style={{ gap: 'var(--space-2)', color: 'var(--color-text-faint)', fontSize: '0.75rem' }}>
-          <IconUnlock width={14} height={14} />
-          <span>{weeks.length} veckor i biblioteket.</span>
-        </div>
+        {SUMMER_BINGO && (
+          <div className="row" style={{ gap: 'var(--space-2)', color: 'var(--color-text-faint)', fontSize: '0.75rem' }}>
+            <IconUnlock width={14} height={14} />
+            <span>{weeks.length} veckor i biblioteket.</span>
+          </div>
+        )}
       </div>
     </div>
   );

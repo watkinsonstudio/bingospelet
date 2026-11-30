@@ -54,8 +54,24 @@ export function isSimulatedDate(): boolean {
   return typeof window !== 'undefined' && readOverride() !== null;
 }
 
-/** Julsäsong: hela december och fram till trettondedag jul. */
+/**
+ * Appen är just nu Julkalendern året om: inloggning, startsida och meny är
+ * kalenderns. Sätt till false för att låta sommarbingon ta över utanför julen.
+ */
+export const ADVENT_ALWAYS = true;
+
+/**
+ * Sommarbingons flikar, veckor och verktyg. Spelare ser dem aldrig under
+ * julkalendern; coacher har dem kvar så länge detta är true.
+ */
+export const SUMMER_BINGO = true;
+
+/**
+ * Julsäsong: hela december och fram till trettondedag jul, eller alltid
+ * när ADVENT_ALWAYS är satt.
+ */
 export function isChristmasSeason(now: Date = getNow()): boolean {
+  if (ADVENT_ALWAYS) return true;
   return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
 }
 

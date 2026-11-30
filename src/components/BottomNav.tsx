@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useBingo } from '../state/BingoProvider';
 import { BETA } from '../beta/config';
-import { isChristmasSeason } from '../lib/today';
+import { isChristmasSeason, SUMMER_BINGO } from '../lib/today';
 import { graphic } from '../data/adventImages';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 import { IconCard, IconFinal, IconInfo, IconStar, IconTeam, IconTrophy, IconWhistle } from './icons';
@@ -32,10 +32,11 @@ export function BottomNav() {
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);
 
-  // I julsäsongen visas bara kalendern (och coachvyn): sommarbingons flikar
-  // är dolda tills säsongen är över.
+  // I julsäsongen ser spelare bara kalendern. Coacher har sommarbingons
+  // flikar kvar, efter kalendern.
   const christmas = isChristmasSeason();
-  const base = BETA ? betaItems : christmas ? [ADVENT] : items;
+  const bingo = items.filter((i) => i !== ADVENT);
+  const base = BETA ? betaItems : christmas ? (isCoach && SUMMER_BINGO ? [ADVENT, ...bingo] : [ADVENT]) : items;
   const navItems: NavItem[] = isCoach
     ? [...base, { to: '/coach', label: BETA ? 'Tränare' : 'Coach', icon: IconWhistle, end: false }]
     : base;

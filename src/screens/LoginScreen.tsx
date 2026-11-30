@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
-import { getClub, getTeamByCode, getTeamMembers } from '../domain/selectors';
+import { getAdventCalendar, getClub, getTeamByCode, getTeamMembers } from '../domain/selectors';
 import { FIRST_NAME_MAX_LENGTH, formatSelfAddedName, nameTaken, sortForLogin } from '../domain/players';
 import { birthYearsForTeam } from '../data/teamAges';
 import type { Player, Team } from '../data/types';
@@ -185,8 +185,8 @@ export function LoginScreen() {
             <IconBall width={40} height={40} />
           </div>
         )}
-        <div className="login__title">{christmas ? 'Julkalendern' : 'Sommarbingo'}</div>
-        <div className="login__tag">{club?.name ?? 'Föreningen'} · {christmas ? 'en lucka om dagen fram till jul' : 'håll igång i sommar'}</div>
+        <div className="login__title">{christmas ? `Julkalendern ${getAdventCalendar(db, CLUB_ID)?.year ?? getNow().getFullYear()}` : 'Sommarbingo'}</div>
+        <div className="login__tag">{club?.name ?? 'Föreningen'}{christmas ? '' : ' · håll igång i sommar'}</div>
       </div>
 
       <div className="login__card">
