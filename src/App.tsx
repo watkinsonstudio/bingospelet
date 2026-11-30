@@ -86,6 +86,24 @@ export default function App() {
     );
   }
 
+  if (isChristmasSeason()) {
+    // I julsäsongen visas bara julkalendern och coachvyn. Sommarbingons vyer
+    // är dolda och deras adresser leder till kalendern.
+    return (
+      <div className="app-shell">
+        <AppBar />
+        <main className="app-main" ref={mainRef}>
+          <Routes>
+            <Route path="/advent" element={<AdventScreen />} />
+            <Route path="/coach" element={isCoach ? <CoachScreen /> : <Navigate to="/advent" replace />} />
+            <Route path="*" element={<Navigate to="/advent" replace />} />
+          </Routes>
+        </main>
+        <BottomNav />
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
       <AppBar />

@@ -32,9 +32,10 @@ export function BottomNav() {
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);
 
-  // I julsäsongen leder kalendern: den står först och syns mest.
+  // I julsäsongen visas bara kalendern (och coachvyn): sommarbingons flikar
+  // är dolda tills säsongen är över.
   const christmas = isChristmasSeason();
-  const base = BETA ? betaItems : christmas ? [ADVENT, ...items.filter((i) => i !== ADVENT)] : items;
+  const base = BETA ? betaItems : christmas ? [ADVENT] : items;
   const navItems: NavItem[] = isCoach
     ? [...base, { to: '/coach', label: BETA ? 'Tränare' : 'Coach', icon: IconWhistle, end: false }]
     : base;
@@ -67,6 +68,9 @@ export function BottomNav() {
     },
     { dependencies: [activeIndex, navItems.length], scope: navRef },
   );
+
+  // En ensam flik behöver ingen meny.
+  if (navItems.length < 2) return null;
 
   return (
     <nav
