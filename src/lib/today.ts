@@ -64,7 +64,7 @@ export const ADVENT_ALWAYS = true;
  * Sommarbingons flikar, veckor och verktyg. Spelare ser dem aldrig under
  * julkalendern; coacher har dem kvar så länge detta är true.
  */
-export const SUMMER_BINGO = true;
+export const SUMMER_BINGO = false;  // sommarbingon är helt dold
 
 /**
  * Julsäsong: hela december och fram till trettondedag jul, eller alltid
