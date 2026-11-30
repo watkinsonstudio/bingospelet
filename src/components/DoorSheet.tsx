@@ -191,6 +191,7 @@ function DoorSheetBody({
       from('.door-banner', { y: 10, autoAlpha: 0 }, 0.34);
       from('.door-levels-head, .level-option', { y: 14, autoAlpha: 0, stagger: 0.045 }, 0.36);
       from('.sheet__actions, .banner--archived', { y: 16, autoAlpha: 0 }, 0.44);
+      from('.door-fb', { y: 16, autoAlpha: 0 }, 0.5);
       // Klarad lucka: stämpeln slås i scenen.
       from('.door-stage__stamp img', { scale: 2.4, rotation: -25, autoAlpha: 0, duration: 0.42, ease: 'back.out(2.2)' }, 0.42);
       from('.door-stage__stamp-label', { autoAlpha: 0, y: 6, duration: 0.25 }, 0.62);

@@ -277,12 +277,14 @@ export function ChristmasTree({ lit }: { lit: ReadonlySet<number> }) {
             0,
           )
           .to(
+            // Kulorna gungar lite i sina krokar (genomskinliga kulor såg grå ut).
             '.tree__bauble--lit .tree__bulb--on',
             {
-              autoAlpha: 0.84,
-              duration: 2.3,
-              ease: 'sine.inOut',
-              stagger: { each: 0.45, from: 'random', repeat: -1, yoyo: true },
+              keyframes: { rotation: [0, 5, 0, -5, 0], easeEach: 'sine.inOut' },
+              duration: 4.6,
+              ease: 'none',
+              transformOrigin: '50% 14%',
+              stagger: { each: 0.4, from: 'random', repeat: -1 },
             },
             0,
           );
