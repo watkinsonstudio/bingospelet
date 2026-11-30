@@ -6,6 +6,12 @@ import { birthYearsForTeam } from '../data/teamAges';
 import type { Player, Team } from '../data/types';
 import { Avatar } from '../components/Avatar';
 import { IconBall } from '../components/icons';
+import { getNow } from '../lib/today';
+
+/** Julsäsong på inloggningen: hela december och fram till trettondedag jul. */
+function isChristmasSeason(now: Date): boolean {
+  return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
+}
 
 export function LoginScreen() {
   const { db, login } = useBingo();
@@ -22,7 +28,7 @@ export function LoginScreen() {
   );
   const members = useMemo(() => (team ? sortForLogin(getTeamMembers(db, team.id)) : []), [db, team]);
 
-  const demoCodes = db.teams.filter((t) => t.clubId === CLUB_ID).map((t) => t.joinCode);
+  const christmas = isChristmasSeason(getNow());
 
   function handleSubmitCode(e: React.FormEvent) {
     e.preventDefault();
@@ -42,8 +48,8 @@ export function LoginScreen() {
         <div className="login__crest">
           <IconBall width={40} height={40} />
         </div>
-        <div className="login__title">Sommarbingo</div>
-        <div className="login__tag">{club?.name ?? 'Föreningen'} · håll igång i sommar</div>
+        <div className="login__title">{christmas ? 'Julkalendern' : 'Sommarbingo'}</div>
+        <div className="login__tag">{club?.name ?? 'Föreningen'} · {christmas ? 'en lucka om dagen fram till jul' : 'håll igång i sommar'}</div>
       </div>
 
       <div className="login__card">
@@ -56,7 +62,7 @@ export function LoginScreen() {
               <input
                 id="code"
                 className="input input--code"
-                placeholder="T.EX. F1113"
+                placeholder="DIN LAG-KOD"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 autoCapitalize="characters"
@@ -112,18 +118,6 @@ export function LoginScreen() {
         )}
       </div>
 
-      {!team && (
-        <div className="login__hint">
-          <p style={{ marginBottom: 'var(--space-2)' }}>Demokoder att testa:</p>
-          <div className="login__codes">
-            {demoCodes.map((c) => (
-              <button key={c} className="code-chip" onClick={() => setCode(c)}>
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

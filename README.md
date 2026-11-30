@@ -26,17 +26,9 @@ npm run typecheck  # endast typkontroll
 
 ### Testa appen
 
-På inloggningssidan listas lagkoderna (från `src/data/roster.ts`). Ange en och välj ett
-namn – inga lösenord. Några att börja med:
-
-| Lag     | Kod     | Roll att testa                                                    |
-| ------- | ------- | ----------------------------------------------------------------- |
-| F11-13  | `F1113` | `Alva H` (spelare, 14–15 år) eller `Adnan B` (coach)              |
-| P18     | `P18`   | `Alfred W` (spelare, julkalender för 8–9 år)                      |
-| P19     | `P19`   | `Abdiwaasac M` (spelare, 7 år och yngre) eller `Peter K` (coach)  |
-| Herrlag | `HERR`  | `Adam H` (spelare, 16 år och äldre)                               |
-
-Övriga koder: `F1415`, `F1718`, `P1213`, `P1415`, `P1617`, `DIV8`.
+Ange en lag-kod på inloggningssidan och välj ett namn – inga lösenord. Koderna visas
+inte i appen; de står som `joinCode` i `src/data/roster.ts` och delas ut till lagen
+separat. I december (och fram till trettondedag jul) har inloggningen jultext.
 
 Den som inte hittar sitt namn kan trycka **Hittar du inte ditt namn?** under namnlistan
 och lägga till sig själv (se _Trupplistan_ nedan).
