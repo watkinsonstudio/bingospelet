@@ -24,7 +24,7 @@ def load(name):
     return Image.open(SRC / f'{name}.webp').convert('RGB')
 
 
-def cutout(img, lo=10.0, hi=46.0):
+def cutout(img, lo=10.0, hi=46.0, holes=False):
     """Skillnadsmaskning mot kantens bakgrundsfärg. Bara ytor som hänger ihop med
     bildkanten blir genomskinliga, så ljusa ytor inne i motivet lämnas orörda."""
     a = np.asarray(img).astype(np.float32)
@@ -37,6 +37,10 @@ def cutout(img, lo=10.0, hi=46.0):
     labels, _ = ndimage.label(soft)
     edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
     region = np.isin(labels, edge[edge > 0])
+    if holes:
+        # Även större instängda bakgrundsytor (t.ex. innanför ett hopprep) tas bort.
+        sizes = ndimage.sum(soft, labels, range(1, labels.max() + 1))
+        region |= np.isin(labels, [i + 1 for i, n in enumerate(sizes) if n > soft.size * 0.01])
     local = np.where(region[..., None] & (dist0[..., None] < lo * 1.6), a, np.nan)
     # lokal bakgrund = bg där vi saknar prov
     filled = np.where(np.isnan(local), bg, local)
@@ -57,7 +61,7 @@ def cutout(img, lo=10.0, hi=46.0):
     return Image.fromarray(out, 'RGBA')
 
 
-def clean(img, grow=0.05):
+def clean(img, grow=0.05, main_only=False):
     """Tar bort lösa rester av bakgrunden: bara det som ligger nära motivets
     större sammanhängande delar behålls."""
     a = np.asarray(img).copy()
@@ -67,6 +71,9 @@ def clean(img, grow=0.05):
         return img
     sizes = ndimage.sum(solid, labels, range(1, count + 1))
     big = np.isin(labels, [i + 1 for i in range(count) if sizes[i] > solid.size * 0.0004])
+    if main_only:
+        # Bara det största motivet: lösa ränder i bakgrunden ryker.
+        big = labels == int(np.argmax(sizes)) + 1
     near = ndimage.binary_dilation(big, iterations=max(3, int(img.width * grow)))
     a[..., 3] = np.where(near, a[..., 3], 0)
     return Image.fromarray(a, 'RGBA')
@@ -113,10 +120,11 @@ def components(img, n, min_frac=0.004):
 
 # Luckornas motiv: frilagda, kvadratiska.
 # Några bilder har en fläckig pappersbakgrund och behöver hårdare gränser.
-MOTTLED = {8: (26, 62), 10: (22, 56), 11: (26, 62), 12: (30, 66), 13: (34, 70), 14: (30, 66), 15: (30, 66), 16: (34, 70)}
+MOTTLED = {8: (12, 40), 10: (22, 56), 11: (26, 62), 12: (30, 66), 13: (34, 70), 14: (30, 66), 15: (30, 66), 16: (34, 70)}
 for d in range(1, 25):
     lo, hi = MOTTLED.get(d, (12, 46))
-    save(trim(clean(cutout(load(f'door-{d:02d}'), lo=lo, hi=hi), grow=0.03), square=True), f'door-{d:02d}', 384)
+    # Lucka 8: bakgrunden syns också innanför hopprepet.
+    save(trim(clean(cutout(load(f'door-{d:02d}'), lo=lo, hi=hi, holes=d == 8), grow=0.03, main_only=d == 8), square=True), f'door-{d:02d}', 384)
 save(trim(cutout(load('door-24-wide'))), 'door-24-wide', 900)
 
 # Småikoner.
