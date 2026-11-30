@@ -162,6 +162,40 @@ describe('migrering av sparad data till aktuell version', () => {
     expect(after.adventEntries).toEqual([]);
   });
 
+  it('v7 → v8: rättad trupplista och Styrelsen, inget resultat försvinner', () => {
+    const v7 = createSeedData();
+    const charlie = byId(v7, 'p-p1213-charlie-m')!;
+    const janina: Player = { ...charlie, id: 'p-p1415-janina-w', teamId: 'team-p1415', firstName: 'Janina W', role: 'coach' };
+    const noela: Player = { ...janina, id: 'p-p1415-noela-b', firstName: 'Noela B' };
+    const old: DataStore = {
+      ...v7,
+      version: 7,
+      teams: v7.teams.filter((t) => t.id !== 'team-styrelsen'),
+      players: [
+        ...v7.players.filter((p) => p.teamId !== 'team-styrelsen').map((p) => (p.id === charlie.id ? { ...p, role: 'coach' as const } : p)),
+        janina,
+        noela,
+      ],
+      adventEntries: [
+        { id: 'ae-j', calendarId: v7.adventCalendars[0].id, playerId: janina.id, day: 1, level: 'L', completedAt: '2026-12-01T10:00:00Z' },
+      ],
+    };
+    const after = migrate(old)!;
+    expect(after.version).toBe(SEED_VERSION);
+    expect(byId(after, charlie.id)?.role).toBe('player');
+    expect(byId(after, noela.id)).toBeUndefined();
+    // Har resultat: behålls så att inget försvinner.
+    expect(byId(after, janina.id)).toBeDefined();
+    expect(after.adventEntries.map((e) => e.playerId)).toEqual([janina.id]);
+    expect(after.teams.find((t) => t.id === 'team-styrelsen')?.joinCode).toBe('STYRELSEN');
+    expect(after.players.filter((p) => p.teamId === 'team-styrelsen').map((p) => p.firstName)).toEqual([
+      'Daniel G',
+      'Daniel W',
+      'Emil N',
+      'Frida L',
+    ]);
+  });
+
   it('rör inte data som redan är aktuell', () => {
     const current = createSeedData();
     expect(migrate(current)).toBe(current);

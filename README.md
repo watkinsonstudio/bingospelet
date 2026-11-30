@@ -184,13 +184,19 @@ hamnar i `roster.ts`; själva födelseåret lagras inte.
 - **Stabila id:n.** Spelar-id byggs av lag och namn, inte av placeringen i listan:
   `p-<lag>-<namn>` med namnet i gemener, å/ä → a, ö → o och övriga tecken → `-`
   (`Stella Lö` i F17-18 blir `p-f1718-stella-lo`). Namnen är unika inom ett lag.
-- **Schemaversion 6.** Sparad data i webbläsaren migreras automatiskt
-  (v3 → v4 → v5 → v6, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
+- **Schemaversion 8.** Sparad data i webbläsaren migreras automatiskt
+  (v3 → v4 → v5 → v6 → v7 → v8, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
   från trupplistan och gamla spelare matchas på lag + namn. Resultat flyttas till
   det nya id:t, en spelare som försvunnit ur listan behålls om hen har resultat och
   en sparad inloggning följer med till det nya id:t. Inget resultat försvinner.
   När listan byggs om igen: höj `SEED_VERSION` i `src/data/seed.ts` och kör samma
   avstämning (`syncRosterWithSeed`) i ett nytt migreringssteg.
+- **Rättelser och extra lag.** Exporten gör alla som inte är _Aktiv_ till ledare, även
+  lagledare och liknande. I `scripts/build-roster.py` finns därför `ROLE_OVERRIDES`
+  (t.ex. en spelare som är felinlagd som ledare), `EXCLUDE` (personer som inte ska vara
+  med) och `EXTRA_TEAMS` (grupper som inte finns i exporten, t.ex. **Styrelsen** med
+  lag-koden `STYRELSEN`, där alla är ledare). De gäller varje gång listan byggs om.
+  Den som tas bort finns kvar i databasen tills raden tas bort där (se nedan).
 - **Självregistrering.** Saknas någon i listan kan hen lägga till sig själv på
   inloggningen (förnamn, första bokstaven i efternamnet och födelseåret bland lagets
   år, som blir indelningen; lagens år finns i `src/data/teamAges.ts`, seniorlag får

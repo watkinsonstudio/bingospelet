@@ -41,7 +41,7 @@ export function loadStore(): DataStore {
 
 /**
  * Ren migrering av sparad data till aktuell schemaversion, steg för steg
- * (v3 → v4 → v5 → v6 → v7). Returnerar samma objekt om datan redan är aktuell och
+ * (v3 → v4 → v5 → v6 → v7 → v8). Returnerar samma objekt om datan redan är aktuell och
  * null om den inte går att migrera (då seedas en ny uppsättning).
  */
 export function migrateStore(input: unknown): MigrationResult | null {
@@ -61,6 +61,14 @@ export function migrateStore(input: unknown): MigrationResult | null {
   if (db.version === 6) {
     // v6 → v7: nya lucktexter ("Så gör du", tips, illustrationer), behåll alla resultat.
     db = { ...db, adventDoors: buildAdventDoors(), version: 7 };
+  }
+  if (db.version === 7) {
+    // v7 → v8: rättad trupplista och laget Styrelsen. Stäms av som i steget till v6.
+    const synced = syncRosterWithSeed(db, 8);
+    db = synced.db;
+    const merged: Record<string, string> = {};
+    for (const [from, to] of Object.entries(playerIdMap)) merged[from] = synced.playerIdMap[to] ?? to;
+    playerIdMap = { ...synced.playerIdMap, ...merged };
   }
   return db.version === SEED_VERSION ? { db, playerIdMap } : null;
 }
