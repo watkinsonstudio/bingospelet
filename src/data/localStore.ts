@@ -1,9 +1,12 @@
+import { BETA } from '../beta/config';
 import type { DataStore, Player } from './types';
 import { SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
+import { buildAdventDoors } from './adventSeed';
 
-const STORAGE_KEY = 'sommarbingo:db';
+// Betan sparar separat så att den aldrig blandas ihop med riktig data.
+const STORAGE_KEY = BETA ? 'julkalender-beta:db' : 'sommarbingo:db';
 /** Sparad inloggning: spelar-id för den som är inloggad på enheten. */
-const AUTH_KEY = 'sommarbingo:auth';
+const AUTH_KEY = BETA ? 'julkalender-beta:auth' : 'sommarbingo:auth';
 
 /** Resultatet av en migrering: datan och vilka spelar-id:n som bytts. */
 export interface MigrationResult {
@@ -38,7 +41,7 @@ export function loadStore(): DataStore {
 
 /**
  * Ren migrering av sparad data till aktuell schemaversion, steg för steg
- * (v3 → v4 → v5 → v6). Returnerar samma objekt om datan redan är aktuell och
+ * (v3 → v4 → v5 → v6 → v7). Returnerar samma objekt om datan redan är aktuell och
  * null om den inte går att migrera (då seedas en ny uppsättning).
  */
 export function migrateStore(input: unknown): MigrationResult | null {
@@ -54,6 +57,10 @@ export function migrateStore(input: unknown): MigrationResult | null {
   }
   if (db.version === 5) {
     ({ db, playerIdMap } = syncRosterWithSeed(db, 6));
+  }
+  if (db.version === 6) {
+    // v6 → v7: nya lucktexter ("Så gör du", tips, illustrationer), behåll alla resultat.
+    db = { ...db, adventDoors: buildAdventDoors(), version: 7 };
   }
   return db.version === SEED_VERSION ? { db, playerIdMap } : null;
 }

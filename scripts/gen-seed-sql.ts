@@ -12,12 +12,15 @@ import { createSeedData } from '../src/data/seed';
 
 const db = createSeedData();
 
-type Value = string | number | null | undefined;
+type Value = string | number | null | undefined | { json: unknown };
+
+const quote = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
 function lit(v: Value): string {
   if (v === null || v === undefined) return 'null';
   if (typeof v === 'number') return String(v);
-  return `'${v.replace(/'/g, "''")}'`;
+  if (typeof v === 'object') return `${quote(JSON.stringify(v.json))}::jsonb`;
+  return quote(v);
 }
 
 function insert(
@@ -132,7 +135,7 @@ parts.push(
 parts.push(
   insert(
     'advent_doors',
-    ['id', 'calendar_id', 'day', 'title', 'emoji', 'intro', 'place', 'level_easy_text', 'level_medium_text', 'level_hard_text'],
+    ['id', 'calendar_id', 'day', 'title', 'emoji', 'intro', 'place', 'how_to', 'tip', 'art', 'level_easy_text', 'level_medium_text', 'level_hard_text'],
     db.adventDoors.map((d) => [
       d.id,
       d.calendarId,
@@ -141,12 +144,15 @@ parts.push(
       d.emoji,
       d.intro,
       d.place,
+      { json: d.howTo },
+      d.tip,
+      d.art,
       d.levelEasyText,
       d.levelMediumText,
       d.levelHardText,
     ]),
     'id',
-    ['title', 'emoji', 'intro', 'place', 'level_easy_text', 'level_medium_text', 'level_hard_text'],
+    ['title', 'emoji', 'intro', 'place', 'how_to', 'tip', 'art', 'level_easy_text', 'level_medium_text', 'level_hard_text'],
   ),
 );
 

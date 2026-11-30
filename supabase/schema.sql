@@ -119,6 +119,11 @@ create table if not exists advent_doors (
   unique (calendar_id, day)
 );
 
+-- "Så gör du"-steg, extra tips och illustration per lucka.
+alter table advent_doors add column if not exists how_to jsonb not null default '[]'::jsonb;
+alter table advent_doors add column if not exists tip text;
+alter table advent_doors add column if not exists art text;
+
 create table if not exists advent_entries (
   id           text primary key default gen_random_uuid()::text,
   calendar_id  text not null references advent_calendars (id) on delete cascade,

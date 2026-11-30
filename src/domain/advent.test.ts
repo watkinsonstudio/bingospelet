@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdventEntry, Player } from '../data/types';
 import { buildAdventDoors } from '../data/adventSeed';
+import { hasExerciseArt } from '../components/exerciseArt';
 import {
   adventScore,
   buildAdventLeaderboard,
@@ -28,6 +29,8 @@ describe('luckorna', () => {
     expect(doors.map((d) => d.day)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
     for (const d of doors) {
       expect(d.levelEasyText && d.levelMediumText && d.levelHardText).toBeTruthy();
+      expect(d.howTo.length).toBeGreaterThan(0);
+      if (d.art) expect(hasExerciseArt(d.art), `illustration för lucka ${d.day}`).toBe(true);
     }
   });
 

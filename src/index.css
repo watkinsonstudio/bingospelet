@@ -1515,12 +1515,20 @@ textarea.input {
 }
 
 .door--opening {
-  animation: door-open 0.42s ease-in forwards;
+  z-index: 2;
+  animation: door-open 0.52s cubic-bezier(0.55, 0, 0.6, 1) forwards;
 }
 @keyframes door-open {
-  to {
-    transform: rotateY(-75deg);
-    opacity: 0.6;
+  0% {
+    transform: rotateY(0deg);
+  }
+  25% {
+    transform: rotateY(12deg) scale(1.04);
+  }
+  100% {
+    transform: rotateY(-100deg) scale(1.04);
+    opacity: 0.4;
+    box-shadow: -12px 0 24px rgba(242, 194, 48, 0.8);
   }
 }
 
@@ -1721,7 +1729,24 @@ textarea.input {
 .tree__bulb--lit {
   stroke: rgba(255, 255, 255, 0.6);
   filter: drop-shadow(0 0 4px rgba(255, 214, 90, 0.9));
-  animation: twinkle 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    bulb-on 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) both,
+    twinkle 2.4s ease-in-out calc(var(--d, 0s) + 0.6s) infinite;
+}
+@keyframes bulb-on {
+  0% {
+    transform: scale(0.4);
+    fill: var(--tree-green-2);
+    filter: none;
+  }
+  60% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 @keyframes twinkle {
   0%,
@@ -1741,4 +1766,577 @@ textarea.input {
 .tree__star--lit {
   fill: var(--tree-gold);
   filter: drop-shadow(0 0 6px rgba(255, 214, 90, 0.95));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-glow 2.6s ease-in-out 2.4s infinite;
+}
+@keyframes star-glow {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.15) rotate(8deg);
+  }
+}
+.tree {
+  transform-origin: 50% 95%;
+  animation: tree-sway 6s ease-in-out infinite;
+}
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.6deg);
+  }
+}
+
+/* ==========================================================================
+   Betaversionen
+   ========================================================================== */
+.beta-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-gold-bright);
+  color: #3a2a00;
+  font-size: 0.72rem;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.beta-pill--sm {
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.6rem;
+  vertical-align: 2px;
+}
+.advent-hero__datebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: 0.78rem;
+  font-weight: var(--fw-semibold);
+}
+.advent-hero__select {
+  min-height: 34px;
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: var(--fw-semibold);
+}
+.advent-hero__select option {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.fb-group {
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.fb-chip {
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-weight: var(--fw-semibold);
+  font-size: 0.86rem;
+}
+.fb-chip--sm {
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  font-size: 0.8rem;
+}
+.fb-chip[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-accent-contrast);
+}
+.fb-stars {
+  display: flex;
+  gap: var(--space-1);
+}
+.fb-star {
+  width: 44px;
+  height: 44px;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--color-border-strong);
+}
+.fb-star--on {
+  color: var(--color-gold-bright);
+}
+.fb-text {
+  min-height: 84px;
+  padding-block: var(--space-2);
+  resize: vertical;
+  line-height: 1.4;
+}
+.fb-out {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  padding-block: var(--space-2);
+  background: var(--color-surface-2);
+  resize: vertical;
+}
+.fb-door {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.door-fb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+/* ==========================================================================
+   Rörelse i julkalendern
+   ========================================================================== */
+
+/* Luckorna dyker upp en i taget när kalendern visas */
+.advent-grid .door {
+  animation: door-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 22ms) backwards;
+}
+@keyframes door-in {
+  from {
+    transform: translateY(10px) scale(0.85);
+    opacity: 0;
+  }
+}
+/* Dagens lucka: lyser och skakar till ibland, som ett paket man vill öppna */
+.advent-grid .door--today {
+  animation:
+    door-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 22ms) backwards,
+    door-glow 1.8s ease-in-out infinite,
+    gift-wiggle 4s ease-in-out 1.2s infinite;
+}
+@keyframes gift-wiggle {
+  0%,
+  82%,
+  100% {
+    transform: rotate(0deg);
+  }
+  85% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  88% {
+    transform: rotate(5deg) scale(1.05);
+  }
+  91% {
+    transform: rotate(-3deg);
+  }
+  94% {
+    transform: rotate(2deg);
+  }
+}
+.advent-grid .door--opening {
+  animation: door-open 0.52s cubic-bezier(0.55, 0, 0.6, 1) forwards;
+}
+/* Låst lucka skakar "nej" */
+.advent-grid .door--shake {
+  animation: door-shake 0.45s ease-in-out;
+}
+@keyframes door-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px) rotate(-2deg);
+  }
+  40%,
+  80% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+/* Nyss klarad lucka studsar fram */
+.advent-grid .door--just-done {
+  animation: door-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes door-pop {
+  0% {
+    transform: scale(0.6) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.18) rotate(3deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.door--just-done .door__emoji {
+  animation: emoji-hop 0.8s ease-out 0.2s;
+}
+@keyframes emoji-hop {
+  30% {
+    transform: translateY(-6px) scale(1.25);
+  }
+}
+
+/* Snöfall i rubriken */
+.advent-hero > :not(.snowfall) {
+  position: relative;
+}
+.snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowfall__flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  to {
+    transform: translate(var(--drift, 0), 260px);
+  }
+}
+
+/* Firande när en lucka klaras */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.celebrate__burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.celebrate__piece {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti 1.6s cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+}
+.celebrate__piece--round {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 160px)) rotate(var(--r)) scale(1);
+  }
+}
+.celebrate__card {
+  position: relative;
+  text-align: center;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  border: 2px solid var(--color-gold-bright);
+  animation: celebrate-card 2.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes celebrate-card {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  26%,
+  82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30px) scale(0.9);
+    opacity: 0;
+  }
+}
+.celebrate__points {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: var(--fw-black);
+  line-height: 1;
+  color: var(--color-primary);
+}
+.celebrate__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+}
+.celebrate__title {
+  margin-top: var(--space-2);
+  font-weight: var(--fw-bold);
+}
+.celebrate__star {
+  margin-top: var(--space-1);
+  font-size: 0.85rem;
+  color: var(--color-gold-contrast);
+  font-weight: var(--fw-semibold);
+}
+
+/* Luckbladet: illustration, "Så gör du" */
+.door-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.door-top .door-intro {
+  margin: 0;
+}
+.door-art {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  display: grid;
+  place-items: center;
+  color: var(--color-text);
+  overflow: hidden;
+}
+.door-art .exercise-art {
+  width: 76px;
+  height: 76px;
+  animation: figure-breathe 2.8s ease-in-out infinite;
+}
+.door-art .exercise-art .accent {
+  color: var(--color-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.door-art--bounce .exercise-art .accent {
+  animation: ball-bounce 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+}
+.door-art--roll .exercise-art .accent {
+  animation: ball-roll 1.6s ease-in-out infinite alternate;
+}
+.door-art--pulse .exercise-art .accent {
+  animation: accent-pulse 1.4s ease-in-out infinite;
+}
+.door-art__emoji {
+  font-size: 2.6rem;
+  animation: emoji-wobble 2.4s ease-in-out infinite;
+}
+@keyframes figure-breathe {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes ball-bounce {
+  from {
+    transform: translateY(-7px) rotate(0deg);
+  }
+  to {
+    transform: translateY(4px) rotate(140deg);
+  }
+}
+@keyframes ball-roll {
+  from {
+    transform: translateX(-5px) rotate(-120deg);
+  }
+  to {
+    transform: translateX(5px) rotate(120deg);
+  }
+}
+@keyframes accent-pulse {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.55;
+  }
+}
+@keyframes emoji-wobble {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg) translateY(-3px);
+  }
+}
+
+.howto {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.howto__title {
+  font-size: 0.72rem;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.howto__list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.howto__list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  animation: step-in 0.35s ease-out backwards;
+}
+.howto__list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+.howto__tip {
+  margin-top: var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* Vald nivå: bocken studsar in */
+.level-option[aria-pressed='true'] .level-option__check {
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Segmentkontroll: mjuk övergång */
+.segmented button {
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Illustrationer från Canva: i luckbladet och på öppnade luckor */
+.door-art--photo {
+  width: 132px;
+  height: 132px;
+  background: #fbf8ea;
+  border-color: var(--color-border);
+}
+.door-art--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation:
+    photo-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    photo-float 3.4s ease-in-out 0.6s infinite;
+}
+@keyframes photo-in {
+  from {
+    transform: scale(0.6) rotate(-6deg);
+    opacity: 0;
+  }
+}
+@keyframes photo-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+.door__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fbf8ea;
+}
+.door--wide .door__img {
+  object-fit: contain;
+}
+.door__img ~ .door__title {
+  display: none;
+}
+.door--done .door__img ~ .door__day {
+  z-index: 1;
+  top: 2px;
+  left: 2px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1b1815;
+}
+.door--done .door__star {
+  z-index: 1;
+}
+.door--just-done .door__img {
+  animation: emoji-hop 0.8s ease-out 0.2s;
+}
+
+/* Förklaringsfilm (HyperFrames) överst i luckbladet */
+.door-video {
+  margin: 0 auto var(--space-3);
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #fbf8ea;
+  border: 1px solid var(--color-border);
+  animation: photo-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.door-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.door-top--text-only {
+  display: block;
 }

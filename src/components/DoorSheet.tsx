@@ -3,12 +3,34 @@ import { LEVEL_LABELS, LEVEL_POINTS, type AdventDoor, type AdventPlace, type Lev
 import { ON_TIME_BONUS } from '../domain/advent';
 import { Sheet } from './Sheet';
 import { IconCheck, IconClose, IconLock, IconUndo } from './icons';
+import { BETA } from '../beta/config';
+import { DoorFeedback } from '../beta/DoorFeedback';
+import { getExerciseArt } from './exerciseArt';
+import { doorImage, doorVideo } from '../data/adventImages';
 
 const PLACE_LABEL: Record<AdventPlace, string> = {
   inne: '🏠 Inne',
   ute: '🌲 Ute',
   hemma: '❤️ Hemma',
   överallt: '⚽ Inne eller ute',
+};
+
+// Hur illustrationens boll/accent rör sig: studsar, rullar eller pulserar.
+const ART_MOTION: Record<string, 'bounce' | 'roll' | 'pulse'> = {
+  Jonglering: 'bounce',
+  Nick: 'bounce',
+  'Allround-jong': 'bounce',
+  Inkast: 'bounce',
+  Dribbling: 'roll',
+  'Svagfot pass': 'roll',
+  Skott: 'roll',
+  'Svaga foten': 'roll',
+  Barfota: 'roll',
+  'Med lagkompis': 'roll',
+  'Nya fintor': 'roll',
+  'VM-finta': 'roll',
+  'Lär ut': 'roll',
+  'Spela & lek': 'roll',
 };
 
 export const formatDoorDate = (year: number, day: number): string =>
@@ -92,13 +114,56 @@ export function DoorSheet({
         </div>
       ) : (
         <>
-          <p className="door-intro">{door.intro}</p>
+          {doorVideo(door.day) && (
+            <div className="door-video">
+              <video
+                src={doorVideo(door.day)!}
+                poster={doorImage(door.day) ?? undefined}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-label={`Film som visar hur man gör ${door.title}`}
+              />
+            </div>
+          )}
+          <div className={`door-top${doorVideo(door.day) ? ' door-top--text-only' : ''}`}>
+            {doorVideo(door.day) ? null : doorImage(door.day) ? (
+              <div className="door-art door-art--photo" aria-hidden>
+                <img src={doorImage(door.day)!} alt="" width={200} height={200} />
+              </div>
+            ) : (
+              <div
+                className={`door-art door-art--${door.art ? ART_MOTION[door.art] ?? 'pulse' : 'emoji'}`}
+                aria-hidden
+              >
+                {(door.art && getExerciseArt(door.art)) || <span className="door-art__emoji">{door.emoji}</span>}
+              </div>
+            )}
+            <p className="door-intro">{door.intro}</p>
+          </div>
           <div className="row" style={{ flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
             <span className="chip">{PLACE_LABEL[door.place]}</span>
             {teamSize > 0 && (
               <span className="chip">
                 {teamDone} av {teamSize} i laget klara
               </span>
+            )}
+          </div>
+
+          <div className="howto">
+            <div className="howto__title">Så gör du</div>
+            <ul className="howto__list">
+              {door.howTo.map((step, i) => (
+                <li key={i} style={{ animationDelay: `${120 + i * 70}ms` }}>
+                  {step}
+                </li>
+              ))}
+            </ul>
+            {door.tip && (
+              <p className="howto__tip">
+                <span aria-hidden>💡</span> {door.tip}
+              </p>
             )}
           </div>
 
@@ -171,6 +236,7 @@ export function DoorSheet({
               </button>
             </div>
           )}
+          {BETA && <DoorFeedback day={door.day} />}
         </>
       )}
     </Sheet>

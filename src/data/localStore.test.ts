@@ -77,13 +77,14 @@ function v4Store() {
 
 const byId = (db: DataStore, id: string) => db.players.find((p) => p.id === id);
 
-describe('migrering av sparad data till v6', () => {
+describe('migrering av sparad data till aktuell version', () => {
   it('skriver om spelar-id i entries och adventEntries till de stabila id:na', () => {
     const { db: before, oldId } = v5Store();
     const { db: after, playerIdMap } = migrateStore(before)!;
 
     expect(after.version).toBe(SEED_VERSION);
-    expect(after.version).toBe(6);
+    // v7: luckorna har fått "Så gör du".
+    expect(after.adventDoors.every((d) => d.howTo.length > 0)).toBe(true);
     expect(after.entries.map((e) => e.playerId)).toEqual([alva.id, p19kid.id, goneWithResults.id]);
     expect(after.adventEntries.map((e) => e.playerId)).toEqual([p18kid.id, coach.id]);
     // Allt utom playerId är orört.
@@ -144,7 +145,7 @@ describe('migrering av sparad data till v6', () => {
   it('v4 → v6 i ett svep', () => {
     const { db: v4 } = v4Store();
     const after = migrate(v4)!;
-    expect(after.version).toBe(6);
+    expect(after.version).toBe(SEED_VERSION);
     expect(after.entries.map((e) => e.playerId)).toEqual([alva.id, p19kid.id, goneWithResults.id]);
     expect(after.adventEntries.map((e) => e.playerId)).toEqual([p18kid.id, coach.id]);
     expect(byId(after, p19kid.id)?.ageBand).toBe(p19kid.ageBand);
@@ -155,7 +156,7 @@ describe('migrering av sparad data till v6', () => {
   it('v3 → v6 i ett svep', () => {
     const { adventCalendars: _c, adventDoors: _d, adventEntries: _e, ...rest } = v4Store().db;
     const after = migrate({ ...rest, version: 3 })!;
-    expect(after.version).toBe(6);
+    expect(after.version).toBe(SEED_VERSION);
     expect(after.entries.map((e) => e.playerId)).toEqual([alva.id, p19kid.id, goneWithResults.id]);
     expect(after.adventDoors).toHaveLength(24);
     expect(after.adventEntries).toEqual([]);
@@ -196,10 +197,10 @@ describe('inläsning från localStorage', () => {
     const data = stubStorage({ 'sommarbingo:db': JSON.stringify(db), 'sommarbingo:auth': oldId(alva) });
 
     const loaded = loadStore();
-    expect(loaded.version).toBe(6);
+    expect(loaded.version).toBe(SEED_VERSION);
     expect(readAuth()).toBe(alva.id);
     expect(byId(loaded, readAuth()!)?.firstName).toBe(alva.firstName);
-    expect(JSON.parse(data.get('sommarbingo:db')!).version).toBe(6);
+    expect(JSON.parse(data.get('sommarbingo:db')!).version).toBe(SEED_VERSION);
 
     // Andra inläsningen ändrar ingenting.
     loadStore();

@@ -50,6 +50,8 @@ export function ChristmasTree({ lit }: { lit: ReadonlySet<number> }) {
       ))}
       {BULBS.map(({ day, x, y }) => {
         const on = lit.has(day);
+        // Ljusen tänds ett i taget uppifrån när granen visas.
+        const order = [...lit].filter((d) => d < day).length;
         return (
           <circle
             key={day}
@@ -57,7 +59,11 @@ export function ChristmasTree({ lit }: { lit: ReadonlySet<number> }) {
             cy={y}
             r={7}
             className={`tree__bulb${on ? ' tree__bulb--lit' : ''}`}
-            style={on ? { fill: COLORS[day % COLORS.length], animationDelay: `${(day % 6) * 0.35}s` } : undefined}
+            style={
+              on
+                ? ({ fill: COLORS[day % COLORS.length], '--d': `${200 + order * 90}ms` } as React.CSSProperties)
+                : undefined
+            }
           >
             <title>{`Lucka ${day}${on ? ' – tänd' : ''}`}</title>
           </circle>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import type { AdventEntry, Player } from '../data/types';
 import {
@@ -28,11 +28,15 @@ import {
   getTeamAdventEntries,
   getTeamMembers,
 } from '../domain/selectors';
-import { getNow, isSimulatedDate } from '../lib/today';
+import { getNow, isSimulatedDate, setSimulatedDate } from '../lib/today';
+import { BETA } from '../beta/config';
 import { Avatar } from '../components/Avatar';
 import { ChristmasTree } from '../components/ChristmasTree';
 import { DoorSheet } from '../components/DoorSheet';
 import { IconCrown, IconLock } from '../components/icons';
+import { Celebration, CountUp, Snowfall, type CelebrationInfo } from '../components/motion';
+import { LEVEL_POINTS } from '../data/types';
+import { doorImage } from '../data/adventImages';
 
 // Luckornas placering i ett 5 × 5-rutnät (som bingobrickan). Lucka 24 är dubbelt
 // så bred, så 23 + 2 = 25 rutor. Ordningen är blandad, som i en riktig kalender.
@@ -43,12 +47,28 @@ type Tab = 'mine' | 'team' | 'leaders';
 /** Hur ofta Ledartoppen hämtar nytt medan den visas (gemensam databas). */
 const LEADERS_REFRESH_MS = 60_000;
 
+/** Testdatum att välja mellan i betaversionen. */
+const BETA_DATES: Array<[string, string]> = [
+  ['2026-11-30', '30 november (innan start)'],
+  ...Array.from({ length: 24 }, (_, i): [string, string] => [
+    `2026-12-${String(i + 1).padStart(2, '0')}`,
+    i === 23 ? '24 december (julafton)' : `${i + 1} december`,
+  ]),
+  ['2026-12-28', '28 december (mellandagarna)'],
+  ['2027-01-07', '7 januari (kalendern stängd)'],
+];
+
 export function AdventScreen() {
   const { db, currentPlayerId, selectedTeamId, completeDoor, clearDoor, setPlayerAgeBand, refreshLeaders } = useBingo();
   const [tab, setTab] = useState<Tab>('mine');
   const [choosingBand, setChoosingBand] = useState(false);
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [openingDay, setOpeningDay] = useState<number | null>(null);
+  const [shakingDay, setShakingDay] = useState<number | null>(null);
+  const [justDone, setJustDone] = useState<number | null>(null);
+  const [celebration, setCelebration] = useState<CelebrationInfo | null>(null);
+  const endCelebration = useCallback(() => setCelebration(null), []);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
   const openTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(openTimer.current), []);
 
@@ -101,22 +121,32 @@ export function AdventScreen() {
 
   const handleDoor = (day: number) => {
     const opened = isDoorOpen(year, day, todayKey, allOpen);
-    if (!opened || myByDay.has(day)) {
+    window.clearTimeout(openTimer.current);
+    if (myByDay.has(day)) {
       setOpenDay(day);
       return;
     }
-    // Liten "lucköppning" innan utmaningen visas.
+    if (!opened) {
+      // Låst lucka: den skakar till innan nedräkningen visas.
+      setShakingDay(day);
+      openTimer.current = window.setTimeout(() => {
+        setShakingDay(null);
+        setOpenDay(day);
+      }, 450);
+      return;
+    }
+    // Luckan svänger upp på sina gångjärn innan utmaningen visas.
     setOpeningDay(day);
-    window.clearTimeout(openTimer.current);
     openTimer.current = window.setTimeout(() => {
       setOpeningDay(null);
       setOpenDay(day);
-    }, 420);
+    }, 520);
   };
 
   return (
     <div className="stack">
       <div className="advent-hero">
+        <Snowfall />
         <div className="advent-hero__eyebrow">{team.name}</div>
         <div className="advent-hero__title">
           {calendar.title} {year}
@@ -134,7 +164,31 @@ export function AdventScreen() {
                     ? 'Första luckan öppnas i morgon!'
                     : `Första luckan öppnas 1 december, om ${daysToStart} dagar.`}
         </p>
-        {simulated && <span className="advent-hero__sim">Låtsasdatum: {todayKey}</span>}
+        {BETA ? (
+          <label className="advent-hero__datebar">
+            <span>Testa som om det vore</span>
+            <select
+              id="beta-date"
+              className="advent-hero__select"
+              value={simulated ? todayKey : 'idag'}
+              onChange={(e) => {
+                setSimulatedDate(e.target.value === 'idag' ? null : e.target.value);
+                setOpenDay(null);
+                rerender();
+              }}
+            >
+              <option value="idag">idag ({dateKey(new Date())})</option>
+              {BETA_DATES.map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+              {simulated && !BETA_DATES.some(([k]) => k === todayKey) && <option value={todayKey}>{todayKey}</option>}
+            </select>
+          </label>
+        ) : (
+          simulated && <span className="advent-hero__sim">Låtsasdatum: {todayKey}</span>
+        )}
       </div>
 
       <div className="segmented" role="tablist" aria-label="Visa">
@@ -160,16 +214,20 @@ export function AdventScreen() {
           <div className="stat-row">
             <div className="stat">
               <div className="stat__value">
-                {score.doors}/{ADVENT_DAYS}
+                <CountUp value={score.doors} />/{ADVENT_DAYS}
               </div>
               <div className="stat__label">Luckor</div>
             </div>
             <div className="stat">
-              <div className="stat__value">{score.points}</div>
+              <div className="stat__value">
+                <CountUp value={score.points} />
+              </div>
               <div className="stat__label">Poäng</div>
             </div>
             <div className="stat">
-              <div className="stat__value">⭐ {score.onTime}</div>
+              <div className="stat__value">
+                ⭐ <CountUp value={score.onTime} />
+              </div>
               <div className="stat__label">I tid</div>
             </div>
           </div>
@@ -192,7 +250,7 @@ export function AdventScreen() {
           )}
 
           <div className="advent-grid" role="group" aria-label="Adventskalender">
-            {DOOR_ORDER.map((day) => {
+            {DOOR_ORDER.map((day, index) => {
               const door = doorByDay.get(day);
               if (!door) return null;
               const entry = myByDay.get(day);
@@ -205,6 +263,8 @@ export function AdventScreen() {
                 entry ? `door--done door--${entry.level}` : '',
                 day === today ? 'door--today' : '',
                 openingDay === day ? 'door--opening' : '',
+                shakingDay === day ? 'door--shake' : '',
+                justDone === day ? 'door--just-done' : '',
               ]
                 .filter(Boolean)
                 .join(' ');
@@ -212,15 +272,20 @@ export function AdventScreen() {
                 <button
                   key={day}
                   className={classes}
+                  style={{ '--i': index } as React.CSSProperties}
                   onClick={() => handleDoor(day)}
                   aria-label={`Lucka ${day}${!opened ? ', inte öppnad än' : entry ? `, ${door.title}, klarad` : ', öppna'}`}
                 >
                   {entry ? (
                     <>
+                      {doorImage(day) ? (
+                        <img className="door__img" src={doorImage(day)!} alt="" aria-hidden />
+                      ) : (
+                        <span className="door__emoji" aria-hidden>
+                          {door.emoji}
+                        </span>
+                      )}
                       <span className="door__day">{day}</span>
-                      <span className="door__emoji" aria-hidden>
-                        {door.emoji}
-                      </span>
                       {day === ADVENT_DAYS && <span className="door__title">{door.title}</span>}
                       {isOnTime(entry, year) && (
                         <span className="door__star" aria-hidden>
@@ -293,8 +358,21 @@ export function AdventScreen() {
           teamDone={doorCompletionCount(playerTeamEntries, playerTeamMembers, openDoor.day)}
           teamSize={playerTeamMembers.filter((p) => p.role === 'player').length}
           onComplete={(level) => {
+            const before = myByDay.get(openDoor.day);
             void completeDoor(openDoor.day, level);
             setOpenDay(null);
+            if (!before) {
+              // Första gången luckan klaras: fira!
+              const star = openDoor.day === today;
+              setCelebration({
+                id: Date.now(),
+                points: LEVEL_POINTS[level] + (star ? 1 : 0),
+                star,
+                title: openDoor.title,
+              });
+              setJustDone(openDoor.day);
+              window.setTimeout(() => setJustDone((d) => (d === openDoor.day ? null : d)), 1200);
+            }
           }}
           onClear={() => {
             void clearDoor(openDoor.day);
@@ -303,6 +381,8 @@ export function AdventScreen() {
           onClose={() => setOpenDay(null)}
         />
       )}
+
+      {celebration && <Celebration key={celebration.id} info={celebration} onDone={endCelebration} />}
     </div>
   );
 }

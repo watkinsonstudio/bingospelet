@@ -115,6 +115,12 @@ export interface AdventDoor {
   /** Kort julig ingress som visas när luckan öppnas. */
   intro: string;
   place: AdventPlace;
+  /** Så gör du: korta steg och förklaringar av ord som inte är självklara. */
+  howTo: string[];
+  /** Ett extra tips (t.ex. säkerhet inomhus), eller null. */
+  tip: string | null;
+  /** Nyckel till en övningsillustration (samma som i bingon), eller null. */
+  art: string | null;
   levelEasyText: string;
   levelMediumText: string;
   levelHardText: string;

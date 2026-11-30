@@ -12,6 +12,7 @@ import {
   getWeek,
 } from '../domain/selectors';
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
+import { BETA } from '../beta/config';
 
 export function CoachScreen() {
   const {
@@ -29,6 +30,7 @@ export function CoachScreen() {
   const [newTheme, setNewTheme] = useState('');
 
   if (!isCoach) return null;
+  if (BETA) return <BetaCoach />;
 
   const week = getWeek(db, selectedWeekId) ?? getActiveWeek(db, CLUB_ID);
   const activeWeek = getActiveWeek(db, CLUB_ID);
@@ -329,3 +331,81 @@ function LevelField({
 }
 
 const emptyToNull = (s: string): string | null => (s.trim() ? s.trim() : null);
+
+/** Tränarvyn i betaversionen: bara julkalenderns inställningar. */
+function BetaCoach() {
+  const { db, setAdventAllOpen, resetDemo } = useBingo();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const team = db.teams.find((t) => t.clubId === CLUB_ID);
+  if (!team) return null;
+  const open = adventAllOpenFor(db, team.id);
+  const players = getTeamMembers(db, team.id).filter((m) => m.role === 'player').length;
+
+  return (
+    <div className="stack">
+      <div className="card stack">
+        <div className="section-title">
+          <IconWhistle width={22} height={22} /> Tränare
+        </div>
+        <p className="section-sub">
+          Som tränare ser du samma kalender som spelarna, plus lagets julgran och topplista. Här styr du hur luckorna
+          öppnas för laget. Tränare räknas inte in i julgranen eller topplistan.
+        </p>
+      </div>
+
+      <div className="card stack">
+        <div className="section-title" style={{ fontSize: '1rem' }}>
+          🎄 Luckorna
+        </div>
+        <div className="team-manage">
+          <div className="grow">
+            <div style={{ fontWeight: 700 }}>{team.name}</div>
+            <div className="leader__meta">
+              {players} spelare · {open ? 'Alla luckor öppna' : 'En lucka om dagen'}
+            </div>
+          </div>
+          <button
+            className={`btn btn--sm ${open ? 'btn--ghost' : 'btn--primary'}`}
+            onClick={() => void setAdventAllOpen(team.id, !open)}
+          >
+            {open ? 'Stäng igen' : 'Öppna alla'}
+          </button>
+        </div>
+        <p className="section-sub">
+          Normalt öppnas lucka 1 den 1 december och så vidare. Öppna alla om laget ska komma ikapp, eller för att se
+          alla utmaningar på en gång.
+        </p>
+      </div>
+
+      <div className="card stack">
+        <div className="section-title" style={{ fontSize: '1rem' }}>
+          Testdata
+        </div>
+        <p className="section-sub">
+          Laget är påhittat och resten av spelarna har redan klarat några luckor. Allt sparas bara på den här enheten.
+        </p>
+        {confirmReset ? (
+          <div className="row" style={{ gap: 'var(--space-2)' }}>
+            <span className="section-sub grow">Börja om från början?</span>
+            <button
+              className="btn btn--danger btn--sm"
+              onClick={() => {
+                void resetDemo();
+                setConfirmReset(false);
+              }}
+            >
+              Börja om
+            </button>
+            <button className="btn btn--ghost btn--sm" onClick={() => setConfirmReset(false)}>
+              Avbryt
+            </button>
+          </div>
+        ) : (
+          <button className="btn btn--ghost btn--block" onClick={() => setConfirmReset(true)}>
+            Nollställ testdatan
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

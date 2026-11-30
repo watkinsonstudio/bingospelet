@@ -33,6 +33,9 @@ const ART: Record<string, string> = {
   "Återhämtning": "<svg viewBox='0 0 120 120' class='exercise-art' role='img' aria-label='Återhämtning'><path d='M20 104 L96 104' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' opacity='.3'/><g fill='none' stroke='currentColor' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><circle cx='40' cy='34' r='9'/><path d='M40 43 C42 54 46 60 56 64'/><path d='M40 48 C50 52 62 58 74 60'/><path d='M56 64 L86 66'/><path d='M56 64 L44 92 L52 104'/><path d='M86 66 L92 92'/></g><g fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.7' class='accent'><path d='M74 30 L86 30 L74 42 L86 42'/><path d='M92 18 L100 18 L92 26 L100 26'/></g></svg>",
 };
 
+/** Finns det en illustration med den här nyckeln? */
+export const hasExerciseArt = (title: string): boolean => title.trim() in ART;
+
 /** Illustration för en övning, eller null om ingen finns för titeln. */
 export function getExerciseArt(title: string): ReactNode | null {
   const svg = ART[title.trim()];

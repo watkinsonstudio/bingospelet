@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fbf8ea; }
+    #lv-head { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font-size: 30px; font-weight: 800;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #6c6157; }
+    .lv-card { position: absolute; left: 90px; right: 90px; height: 108px; border-radius: 28px; background: #ffffff;
+      border: 5px solid #1a1613; display: flex; align-items: center; gap: 24px; padding: 0 28px; }
+    .lv-tag { flex: 0 0 auto; padding: 8px 20px; border-radius: 999px; color: #ffffff; font-size: 28px; font-weight: 900; }
+    .lv-text { font-size: 34px; font-weight: 800; color: #1a1613; line-height: 1.1; }
+    #lv-l { top: 150px; } #lv-m { top: 282px; } #lv-s { top: 414px; }
+    #lv-end { position: absolute; left: 0; right: 0; top: 566px; text-align: center; font-size: 50px; font-weight: 900; color: #c1121f; }
+  </style>
+  <div id="root" data-composition-id="levels" data-width="720" data-height="720">
+    <div id="lv-head" class="clip" data-start="0" data-duration="3" data-track-index="1">Välj nivå</div>
+    <div id="lv-l" class="lv-card clip" data-start="0" data-duration="3" data-track-index="2">
+      <span class="lv-tag" style="background:#237a49">Lätt</span><span class="lv-text">50 tå-touchar</span>
+    </div>
+    <div id="lv-m" class="lv-card clip" data-start="0" data-duration="3" data-track-index="3">
+      <span class="lv-tag" style="background:#c97d1f">Medel</span><span class="lv-text">100 på 1 minut</span>
+    </div>
+    <div id="lv-s" class="lv-card clip" data-start="0" data-duration="3" data-track-index="4">
+      <span class="lv-tag" style="background:#b01722">Svår</span><span class="lv-text">200 på 2 minuter</span>
+    </div>
+    <div id="lv-end" class="clip" data-start="0" data-duration="3" data-track-index="5">Kör i strumplästen!</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#lv-head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.05);
+    tl.fromTo(["#lv-l .lv-tag", "#lv-m .lv-tag", "#lv-s .lv-tag"], { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)", stagger: 0.09 }, 0.15);
+    tl.fromTo(["#lv-l .lv-text", "#lv-m .lv-text", "#lv-s .lv-text"], { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out", stagger: 0.09 }, 0.22);
+    tl.fromTo("#lv-end", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.75);
+    window.__timelines["levels"] = tl;
+  </script>
+</template>

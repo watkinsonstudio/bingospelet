@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=720" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Julkalendern, lucka 2: Strumptouchen. Kvadratisk film för luckbladet i appen. */
+      :root {
+        --cream: #fbf8ea;
+        --ink: #1a1613;
+        --red: #c1121f;
+        --green: #237a49;
+        --gold: #e8b730;
+        --muted: #6c6157;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 720px; height: 720px; overflow: hidden; background: var(--cream); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Nunito", sans-serif; color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.4" data-width="720" data-height="720">
+      <div id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html"
+        data-start="0" data-duration="2.6" data-track-index="0" data-track-kind="graphics"
+        data-width="720" data-height="720"></div>
+      <div id="demo" data-composition-id="demo" data-composition-src="compositions/demo.html"
+        data-start="2.6" data-duration="5.8" data-track-index="0" data-track-kind="graphics"
+        data-width="720" data-height="720"></div>
+      <div id="levels" data-composition-id="levels" data-composition-src="compositions/levels.html"
+        data-start="8.4" data-duration="3" data-track-index="0" data-track-kind="graphics"
+        data-width="720" data-height="720"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

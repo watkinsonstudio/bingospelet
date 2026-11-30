@@ -11,6 +11,9 @@ import { LeaderboardScreen } from './screens/LeaderboardScreen';
 import { FinalScreen } from './screens/FinalScreen';
 import { CoachScreen } from './screens/CoachScreen';
 import { AdventScreen } from './screens/AdventScreen';
+import { BETA } from './beta/config';
+import { BetaWelcome } from './beta/BetaWelcome';
+import { FeedbackScreen } from './beta/FeedbackScreen';
 
 export default function App() {
   const { currentPlayerId, isCoach } = useBingo();
@@ -32,7 +35,25 @@ export default function App() {
   }, [currentPlayerId]);
 
   if (!currentPlayerId) {
-    return <LoginScreen />;
+    return BETA ? <BetaWelcome /> : <LoginScreen />;
+  }
+
+  if (BETA) {
+    // Testversionen visar bara julkalendern, feedback och tränarvyn.
+    return (
+      <div className="app-shell">
+        <AppBar />
+        <main className="app-main">
+          <Routes>
+            <Route path="/advent" element={<AdventScreen />} />
+            <Route path="/tyck-till" element={<FeedbackScreen />} />
+            <Route path="/coach" element={isCoach ? <CoachScreen /> : <Navigate to="/advent" replace />} />
+            <Route path="*" element={<Navigate to="/advent" replace />} />
+          </Routes>
+        </main>
+        <BottomNav />
+      </div>
+    );
   }
 
   return (

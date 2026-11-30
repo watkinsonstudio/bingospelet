@@ -100,6 +100,13 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **En lucka om dagen.** Lucka _n_ öppnas _n_ december. Låsta luckor visar bara en
   nedräkning, ingen tjuvkikning. Missade luckor går att klara i efterhand fram till
   trettondedag jul; därefter är kalendern skrivskyddad.
+- **Så gör du:** varje lucka har korta steg som förklarar ord som inte är självklara
+  (sula, tå-touch, sidoplanka …), ibland ett tips, och en animerad illustration.
+  "I rad" betyder alltid utan att bollen nuddar marken, och delar som görs efter
+  varandra skrivs ut med "sedan".
+- **Rörelse:** luckor som svänger upp, låsta luckor som skakar, konfetti och poäng
+  när en lucka klaras, snöfall och julgransljus som tänds ett i taget. Ren CSS utan
+  bibliotek, och avstängt för den som valt "minska rörelse" i sitt system.
 - **Poäng:** Lätt 1p, Medel 2p, Svår 3p, plus **⭐ +1p** om luckan klaras samma dag som
   den öppnas. Det belönar att vara med varje dag.
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
@@ -117,7 +124,30 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
 `src/domain/advent.test.ts`.
 
+<<<<<<< HEAD
 ## Trupplistan
+=======
+### Betaversion att dela med testare
+
+```bash
+npm run build:beta   # → dist/julkalender-beta.html
+```
+
+En fristående testversion av julkalendern (en enda HTML-sida) att skicka till
+tränarkollegor:
+
+- **Påhittat testlag.** Den riktiga medlemslistan byggs inte med alls.
+- **Snabbstart** som spelare eller tränare, utan lag-kod.
+- **Testdatum:** en väljare i kalenderns huvud låter testaren hoppa mellan
+  30 november, 1–24 december, mellandagarna och efter trettondedagen. Före
+  december är 7 december förvalt.
+- **Tyck till:** en flik med några korta frågor, plus snabbomdömen
+  (Bra / För lätt / För svår / Byt ut) längst ner i varje lucka. Svaret kopieras
+  som text och skickas tillbaka via sms, WhatsApp eller mejl.
+- Allt sparas bara i testarens egen webbläsare, separat från riktig data.
+
+## Koppla mot Supabase
+>>>>>>> origin/claude/bold-cray-srfksr
 
 Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
 föreningens medlemsexport. Redigera den inte för hand. Så uppdateras den:

@@ -1,5 +1,7 @@
 import { FREE_CELL_INDEX, type DataStore, type Player, type Task, type Week } from './types';
-import { ROSTER } from './roster';
+import { ROSTER as CLUB_ROSTER } from './roster';
+import { BETA } from '../beta/config';
+import { BETA_PLAYER_ID, BETA_ROSTER } from '../beta/betaRoster';
 import { adventCalendar, buildAdventDoors } from './adventSeed';
 
 // ---------------------------------------------------------------------------
@@ -8,6 +10,10 @@ import { adventCalendar, buildAdventDoors } from './adventSeed';
 // ---------------------------------------------------------------------------
 
 const CLUB_ID = 'club-skultuna';
+
+// Betabygget använder ett påhittat testlag så att inga riktiga namn delas.
+// (env-variabeln direkt, så att byggverktyget kan ta bort den riktiga listan helt.)
+const ROSTER = import.meta.env.VITE_BETA ? BETA_ROSTER : CLUB_ROSTER;
 
 const club = { id: CLUB_ID, name: 'Skultuna IS' };
 
@@ -224,15 +230,40 @@ function freeTask(weekId: string): Task {
 // v4: adventskalendern. v3-data migreras (se localStore.ts) så att inget försvinner.
 // v5: åldersindelning per spelare (Player.ageBand) och laget Fotbollskul 18/19 heter P19.
 // v6: ny trupplista, stabila spelar-id:n (lag + namn) och indelningen direkt från listan.
-export const SEED_VERSION = 6;
+// v7: luckorna fick "Så gör du", tips och illustrationer. Luckornas texter byts ut,
+//     klarade luckor och allt annat behålls.
+export const SEED_VERSION = 7;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {
   return {
     adventCalendars: [adventCalendar(CLUB_ID)],
     adventDoors: buildAdventDoors(),
-    adventEntries: [],
+    adventEntries: BETA ? betaDemoEntries() : [],
   };
+}
+
+/**
+ * Betaversionen: resten av testlaget har redan klarat de första luckorna, så att
+ * julgranen och topplistan har något att visa. Den egna kalendern är tom.
+ */
+function betaDemoEntries(): DataStore['adventEntries'] {
+  const levels = ['L', 'M', 'S'] as const;
+  return players
+    .filter((p) => p.role === 'player' && p.id !== BETA_PLAYER_ID)
+    .flatMap((p, i) =>
+      [1, 2, 3, 4, 5, 6]
+        .filter((day) => (i * 7 + day * 3) % 5 !== 0 && day <= 6 - (i % 3))
+        .map((day) => ({
+          id: `beta-${p.id}-${day}`,
+          calendarId: 'advent-2026',
+          playerId: p.id,
+          day,
+          level: levels[(i + day) % 3],
+          // Varannan spelare klarade luckan samma dag (⭐), de andra dagen efter.
+          completedAt: new Date(2026, 11, day + (i % 2), 18).toISOString(),
+        })),
+    );
 }
 
 export function createSeedData(): DataStore {
