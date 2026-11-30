@@ -1,18 +1,22 @@
 <!doctype html>
-<html lang="sv">
+<html lang="sv" data-theme="arena">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Julkalendern 2026 · Skultuna IS</title>
     <meta name="description" content="Skultuna IS julkalender – en fotbollsutmaning om dagen tillsammans med laget." />
 
-    <!-- Färg på webbläsarens list: samma mörka ton som appens toppbar. -->
-    <meta name="theme-color" content="#1a1613" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
+    <!-- Färg på webbläsarens list: Arena-ytans svart (Skultuna IS). -->
+    <meta name="theme-color" content="#131313" />
+    <meta name="color-scheme" content="dark light" />
 
-    <!-- Ikoner: julgran på Skultuna-rött. Inbakade, så att inga filer behövs. -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%23c1121f'/%3E%3Cpath%20d='M16%207.5%2022.5%2015.5H19.5L24.5%2023H7.5L12.5%2015.5H9.5Z'%20fill='%231f6b40'%20stroke='%23fff6dc'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3Crect%20x='14.6'%20y='23'%20width='2.8'%20height='3.4'%20rx='.6'%20fill='%23fff6dc'/%3E%3Ccircle%20cx='13.5'%20cy='19.5'%20r='1.1'%20fill='%23f2c230'/%3E%3Ccircle%20cx='18.6'%20cy='17.6'%20r='1'%20fill='%23fff6dc'/%3E%3Ccircle%20cx='19.2'%20cy='21'%20r='1.1'%20fill='%23e0313d'/%3E%3Cpath%20d='M16%202.6l1.25%202.55%202.8.4-2.03%201.98.48%202.79L16%209l-2.5%201.32.48-2.79-2.03-1.98%202.8-.4z'%20fill='%23f2c230'%20stroke='%238f5a00'%20stroke-width='.5'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <!-- Typsnitten i designsystemet Skultuna IS: Lexend (rubriker, tal) och Inter (text). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;700;800&family=Inter:wght@400;500;600;700&display=swap" />
+
+    <!-- Ikoner: julgran i tallgrönt och mässing på Skultuna-svart. Inbakade, så att inga filer behövs. -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='3'%20fill='%23131313'/%3E%3Cpath%20d='M16%207.5%2022.5%2015.5H19.5L24.5%2023H7.5L12.5%2015.5H9.5Z'%20fill='%23005534'%20stroke='%23f3f0eb'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3Crect%20x='14.6'%20y='23'%20width='2.8'%20height='3.4'%20rx='.6'%20fill='%23f3f0eb'/%3E%3Ccircle%20cx='13.5'%20cy='19.5'%20r='1.1'%20fill='%23e9c176'/%3E%3Ccircle%20cx='18.6'%20cy='17.6'%20r='1'%20fill='%23f3f0eb'/%3E%3Ccircle%20cx='19.2'%20cy='21'%20r='1.1'%20fill='%23e30613'/%3E%3Cpath%20d='M16%202.6l1.25%202.55%202.8.4-2.03%201.98.48%202.79L16%209l-2.5%201.32.48-2.79-2.03-1.98%202.8-.4z'%20fill='%23e9c176'%20stroke='%2390702e'%20stroke-width='.5'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="apple-touch-icon" href="data:image/png;base64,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" />
 
     <!-- Hemskärmen på iPhone och Android -->

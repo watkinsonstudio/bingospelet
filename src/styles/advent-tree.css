@@ -5,19 +5,12 @@
    även utan rörelse (minska rörelse) eller innan animationerna startat.
    ========================================================================== */
 
-/* Krämvit scen för illustrationer (samma kräm som luckbladets scen). I mörkt
-   läge dämpas den lite, precis som luckbladets, så att den inte bländar. */
+/* Papperet för illustrationer (samma papper som luckbladets scen). Bilderna är
+   gjorda för ljus botten, så scenen är papper även på den mörka Arena-ytan. */
 :root {
-  --tree-stage: #fbf6e6;
-  --tree-stage-border: #eadfc4;
-  --tree-stage-glow: rgba(255, 255, 255, 0.95);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tree-stage: #e7e2d4;
-    --tree-stage-border: #3a3125;
-    --tree-stage-glow: rgba(235, 235, 235, 0.95);
-  }
+  --tree-stage: var(--paper);
+  --tree-stage-border: transparent;
+  --tree-stage-glow: rgba(255, 255, 255, 0.9);
 }
 .today-card__stage,
 .leader-empty__stage {

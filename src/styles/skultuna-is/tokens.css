@@ -1,0 +1,123 @@
+/* Skultuna IS — tokens.css från designsystemet "Skultuna IS" (claude.ai, Design System).
+   Kopierad orörd, men bara variablerna: systemets textklasser (.body, .meta, .link …)
+   är utelämnade så att de inte krockar med appens egna klassnamn.
+   Uppdatera genom att kopiera in en ny tokens.css från designsystemet. */
+:root, [data-theme="arena"] {
+  --surface: #131313; /* Skärmens grund. Arena: Heritages svart. Bruk: ljust papper (eget förslag, finns inte i källorna). Växla per skärm via data-theme, aldrig inne i en vy. */
+  --surface-sunken: #0e0e0e; /* Nedsänkta fält: kritscener på Arena, bildgrund på Bruk. Fliklisten på Arena. */
+  --surface-container: #20201f; /* Listrader och innehållsblock på Arena. Fliklisten på Bruk. */
+  --surface-raised: #353535; /* Kort som ska lyftas: StatCard, valda nivåer. Lyft sker med ton, aldrig skugga. */
+  --ink: #e5e2e1; /* All text och alla ikoner på surface, surface-sunken, surface-container och surface-raised (≥ 9,5:1 i båda teman). */
+  --ink-muted: rgba(229, 226, 225, 0.68); /* Ingresser, beskrivningar och etiketter på alla ytor (≥ 5,3:1 Arena, ≥ 7,2:1 Bruk). */
+  --ink-faint: rgba(229, 226, 225, 0.55); /* Metadata, inaktiva flikar och mellanrubriker i listor. Klarar 4,5:1 på surface och surface-container; på surface-raised (Arena) och surface-sunken (Bruk) bara text 24px+. */
+  --sis-red: #e30613; /* Loggans röda och tröjans röda ränder. Ränder, linjer och ytor – aldrig liten text: 3,8:1 på svart, 4,3:1 på papper. */
+  --sis-black: #131313; /* Tröjans svarta ränder och Heritages svart. (Loggans svart är #000000; i gränssnittet används #131313.) */
+  --sis-green: #005534; /* Loggans tall och mark. Bekräftelser (hel-toast) med on-success. Bär inte varumärkesytor i övrigt. */
+  --sis-white: #ffffff; /* Loggans vita ring. Text på sis-green. */
+  --on-photo: #f3f0eb; /* Text, jättebokstäver och spårlinjer på foto i Poster. Kräver mörk toning under liten text (≥ 4,5:1). */
+  --brass: #e9c176; /* Mässing från Heritage – lånad accent, finns inte i loggan. Fyllning på knappar, siffror och rubrikord på Arena (10,9:1 på surface). */
+  --brass-deep: #90702e; /* Mässingens skuggsida: gradientens slut, hårlinjer och kritans accent på Bruk. Aldrig text (4,1:1 på papper). */
+  --sheen: #fff1cf; /* Ljuset som glider över mässing och tröjränder. Endast i rörelse, aldrig vilande färg. */
+  --bronze: #c08457; /* Brons-sigillets ljusa sida (TierCard). Bara som metallfyllning med #1a1a1a-bokstav, aldrig text. */
+  --bronze-deep: #7a4a2c; /* Brons-sigillets skuggsida, gradientens slut. */
+  --silver: #cdd0d4; /* Silver-sigillets ljusa sida (TierCard). */
+  --silver-deep: #7e858c; /* Silver-sigillets skuggsida, gradientens slut. */
+  --surface-featured: #2c2718; /* Toppen av det utvalda nivåkortet (Guld) på Arena – tonar ned mot surface-raised. På Bruk vitt som övriga kort. */
+  --accent: var(--brass); /* Primär handling: Arena-knappens fyllning, Bruk-knappens fyllning vid hover, aktiv flikmarkering på Arena. Text på den är on-accent. */
+  --on-accent: #131313; /* Text på accent (10,9:1). På gradientens mörka slut (brass-deep) bara 4,0:1 – håll knapptexten centrerad. */
+  --accent-text: var(--brass); /* Ord och siffror som ska bära mässing: rubrikens markerade ord, KPI, nedräkning. På Bruk blir det ink, eftersom mässing inte klarar text på papper. */
+  --link: var(--brass); /* Textlänkar. Bruk: en mörkare ton av loggans röda (5,6:1 på surface) eftersom #e30613 bara når 4,3:1. */
+  --rule: var(--brass); /* Signaturlinjen: 2px överkant på kort (Arena), 1px hårlinjer mellan fakta och kickers (Bruk). Den enda tillåtna linjen. */
+  --kicker-rule: var(--sis-red); /* Den korta linjen före en kicker: röd på Arena, mässing på Bruk. */
+  --control-border: rgba(229, 226, 225, 0.5); /* 1px ram på outline-knappar och ikonknappar (≥ 3:1). */
+  --focus-ring: var(--brass); /* 2px solid fokusring, 3px offset, på allt fokuserbart (≥ 7:1 på varje yta). */
+  --chalk: rgba(229, 226, 225, 0.42); /* Kritans linje i ChalkScene: krita på svart, grafit på papper. Dekorativ (≈ 3,4:1 / 4:1). */
+  --chalk-accent: rgba(233, 193, 118, 0.75); /* Kritans accent: passningspilar, bollen, etiketter i ChalkScene. */
+  --success: var(--sis-green); /* Hel-toast när något är klart. Alltid med bock och ord. */
+  --on-success: #ffffff; /* Text och ikon på success (8,9:1). */
+  --error: #ffb4aa; /* Fel och destruktiva handlingar som text på surface (10,9:1 / 5,6:1). Alltid med ikon och ord – skiljs aldrig från success bara med färg. */
+  --scrim: rgba(0, 0, 0, 0.64); /* Dimma bakom Drawer och modaler. Tonar in på duration-sheet. */
+  --glass: rgba(14, 14, 14, 0.8); /* Glasad sidhuvud vid scroll, med backdrop-filter: blur(12px). */
+  --shadow-modal: 0 20px 40px rgba(0, 0, 0, 0.4); /* Endast äkta modaler. */
+}
+[data-theme="bruk"] {
+  --surface: #f3f0eb;
+  --surface-sunken: #e5e2e1;
+  --surface-container: #fbfaf7;
+  --surface-raised: #ffffff;
+  --ink: #161310;
+  --ink-muted: #4a463f;
+  --ink-faint: #6b665d;
+  --surface-featured: #ffffff;
+  --accent: var(--brass);
+  --accent-text: #161310;
+  --link: #c00510;
+  --rule: var(--brass-deep);
+  --kicker-rule: var(--brass-deep);
+  --control-border: #161310;
+  --focus-ring: #161310;
+  --chalk: rgba(22, 19, 16, 0.55);
+  --chalk-accent: rgba(144, 112, 46, 0.95);
+  --success: var(--sis-green);
+  --error: #c00510;
+  --scrim: rgba(22, 19, 16, 0.48);
+  --glass: rgba(243, 240, 235, 0.86);
+}
+:root {
+  --space-1: 4px; /* Ikon–text i små etiketter. */
+  --space-2: 8px; /* Mellan rader i en lista, mellan knapp och toast. */
+  --space-3: 12px; /* Inre gap i listrader och kort. */
+  --space-4: 16px; /* Kortens inre padding. */
+  --space-5: 20px; /* Sidmarginal i mobil. */
+  --space-6: 24px; /* Mellan sektioner på en skärm. */
+  --space-8: 32px; /* Mellan större block. */
+  --space-12: 48px; /* Luft runt Bruk-rubriker på stora skärmar. */
+  --radius-sharp: 3px; /* Allt: knappar, rader, kort, toasts. Heritages regel: aldrig över 4px. */
+  --radius-max: 4px; /* Taket. Används inte självt – det är gränsen. */
+  --radius-round: 50%; /* Endast cirklar: logotypen och toastens ikon. */
+  --size-logo: 34px; /* Loggan i AppHeader. */
+  --size-icon-button: 38px; /* IconButton. */
+  --size-button: 50px; /* Knapphöjd. */
+  --size-row: 54px; /* Minsta höjd på ListRow. */
+  --size-tabbar: 66px; /* TabBar. */
+  --size-kit-stripe: 7px; /* Bredd på en rand i KitStripe-panelen; 12px i bandet. */
+  --size-seal: 38px; /* Metallsigillet i TierCard; 30px i kompakt nivåväljare. */
+  --size-handle: 36px; /* Bredd på Drawerns draghandtag (4px högt). */
+  --size-field: 48px; /* Höjd på Field. */
+  --duration-press: 150ms; /* Tryck: scale 0.96. */
+  --duration-sheet: 420ms; /* Toast och drawer glider in. */
+  --duration-roll: 700ms; /* Siffror rullar i RollingNumber. */
+  --duration-arena: 1100ms; /* Rubriker stiger fram på Arena. */
+  --duration-bruk: 1800ms; /* Rubriker stiger fram på Bruk – långsamt och en sak i taget. */
+  --duration-glint: 9s; /* Cykeln för ljus som går runt SponsorPlate och glimtar i namn: ljuset rör sig första 30 %, sedan vila. */
+  --duration-sheen-down: 7s; /* Cykeln för ljuset som glider nedför tröjränderna i StatCard. */
+  --ease-tactile: cubic-bezier(0.2, 0, 0, 1); /* Tryck och rullande siffror (Naturgrön). */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* Toast och drawer – mjuk inbromsning utan studs (Naturgrön). */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* Toastens ikon poppar in. Den enda överslängen. */
+  --ease-brass: cubic-bezier(0.22, 0.7, 0.2, 1); /* Allt mässingsljus och alla reveals (sponsorfoldern). */
+  --font-display: Lexend, "Arial Black", system-ui, sans-serif;
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-arena-hero: 800 48px/0.92 var(--font-display); /* Störst på Arena: matchdagens rubrik och kampanj. Alltid VERSALER (text-transform), ett ord i accent-text. */
+  --text-arena-title: 800 31px/1 var(--font-display); /* Skärmrubrik på Arena. VERSALER, två rader som mest; rad två bär accent-text. */
+  --text-arena-stat: 800 46px/1 var(--font-display); /* KPI i StatCard, i accent-text, tabular-nums. */
+  --text-arena-number: 800 40px/1 var(--font-display); /* Nedräkning och resultat i RollingNumber. */
+  --text-arena-label: 800 13px/1.1 var(--font-display); /* Rubrikrad i toast och små Arena-rubriker. VERSALER. */
+  --text-arena-price: 800 28px/1 var(--font-display); /* Pris i TierCard på Arena, i accent-text. Enheten (per år) under i card-label. */
+  --text-arena-sheet-title: 800 22px/1.05 var(--font-display); /* Rubrik i Drawer och namn i TierCard på Arena. VERSALER. */
+  --text-bruk-hero: 200 38px/1.04 var(--font-display); /* Skärmrubrik på Bruk. Gemener, kort och slutgiltig mening med punkt. Aldrig fetare än 300. */
+  --text-bruk-number: 200 30px/1 var(--font-display); /* Fakta på Bruk (Facts), tabular-nums. */
+  --text-bruk-price: 200 30px/1 var(--font-display); /* Pris i TierCard på Bruk. */
+  --text-bruk-sheet-title: 300 26px/1.1 var(--font-display); /* Rubrik i Drawer och namn i TierCard på Bruk. Gemener. */
+  --text-body: 400 14.5px/1.55 var(--font-ui); /* Brödtext och ingresser på båda ytorna, max 30–34 tecken per rad i mobil. */
+  --text-body-sm: 400 13.5px/1.35 var(--font-ui); /* Toast-text och korta beskrivningar. */
+  --text-row-title: 600 14px/1.3 var(--font-ui); /* Titel i ListRow. */
+  --text-meta: 400 12px/1.4 var(--font-ui); /* Undertext i listor, i ink-muted. */
+  --text-link: 600 13px/1.3 var(--font-ui); /* Textlänk i link-färg, understruken vid hover. */
+  --text-kicker: 700 10.5px/1 var(--font-ui); /* Arena-kicker över rubriken, i accent-text, VERSALER, efter en röd kicker-rule. */
+  --text-eyebrow: 600 10px/1 var(--font-ui); /* Bruk-kicker, i ink-muted, VERSALER, efter en kicker-rule i mässing. */
+  --text-club-name: 600 11px/1 var(--font-ui); /* Klubbnamnet bredvid loggan på Bruk. VERSALER. */
+  --text-card-label: 700 10px/1 var(--font-ui); /* Etikett överst i kort och kritscener, VERSALER. */
+  --text-button: 700 12.5px/1 var(--font-ui); /* Arena-knapp. VERSALER, ett till tre ord. */
+  --text-button-bruk: 500 11.5px/1 var(--font-ui); /* Bruk-knapp. VERSALER, tunnare och mer spärrad. */
+  --text-tab: 600 10.5px/1.2 var(--font-ui); /* Fliketiketter i TabBar. */
+}

@@ -14,7 +14,9 @@ export function FinalScreen() {
   return (
     <div className="stack">
       <div className="hero-final">
-        <div className="hero-final__trophy">🏆</div>
+        <div className="hero-final__trophy" aria-hidden>
+          <IconTrophy width={40} height={40} />
+        </div>
         <h2>Sommarfinal</h2>
         <p>
           Säsongens avslut för {team.name}. Här ser ni allt ni klarat tillsammans – och kan låsa upp resten för ett

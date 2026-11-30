@@ -830,11 +830,6 @@
   letter-spacing: 0.05em;
   color: var(--color-green-strong);
 }
-@media (prefers-color-scheme: dark) {
-  .advent-guide__subtitle {
-    color: var(--color-green-contrast);
-  }
-}
 .advent-guide__note {
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--color-gold);

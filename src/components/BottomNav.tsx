@@ -70,8 +70,8 @@ export function BottomNav() {
     { dependencies: [activeIndex, navItems.length], scope: navRef },
   );
 
-  // En ensam flik behöver ingen meny.
-  if (navItems.length < 2) return null;
+  // En ensam flik behöver ingen meny, men tröjränderna ligger kvar längst ner.
+  if (navItems.length < 2) return <div className="kit-band kit-band--foot" aria-hidden />;
 
   return (
     <nav
@@ -80,6 +80,8 @@ export function BottomNav() {
       ref={navRef}
       style={{ '--nav-count': navItems.length } as React.CSSProperties}
     >
+      {/* Tröjans ränder i ett band ovanför fliklisten (bara på Arena). */}
+      <span className="kit-band" aria-hidden />
       <span className="bottomnav__indicator" aria-hidden>
         <span />
       </span>

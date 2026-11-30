@@ -412,7 +412,7 @@ function DoorSheetBody({
             </ul>
             {door.tip && (
               <p className="howto__tip">
-                <span aria-hidden>💡</span> {door.tip}
+                <b>Tips.</b> {door.tip}
               </p>
             )}
           </div>

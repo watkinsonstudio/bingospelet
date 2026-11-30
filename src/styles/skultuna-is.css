@@ -1,0 +1,1608 @@
+/* ==========================================================================
+   Skultuna IS – appens komponenter i designsystemets form.
+   Laddas sist (main.tsx) och lägger systemets regler över appens grundstilar:
+   - två ytor, Arena och Bruk, som byts per vy med data-theme på <html>
+   - Lexend för rubriker och tal (800 på Arena, 200–300 på Bruk), Inter för text
+   - skarpa hörn (radius-sharp), ton i stället för skugga, mässingens 2px-linje
+     (rule) överst på kort, tröjränderna (KitStripe) ovanför fliklisten
+   - tryck skalar till 0,96 (ease-tactile), ark glider på ease-sheet
+   Julen finns kvar i bilderna, granen, luckornas paketpapper och snön.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Grund
+   -------------------------------------------------------------------------- */
+html {
+  background: var(--surface);
+}
+body {
+  font: 400 14.5px/1.55 var(--font-ui);
+  letter-spacing: -0.005em;
+  background: var(--surface);
+  color: var(--ink);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+[data-theme='bruk'] h1,
+[data-theme='bruk'] h2,
+[data-theme='bruk'] h3 {
+  font-weight: 300;
+}
+a {
+  color: var(--link);
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sharp);
+}
+.app-shell {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+/* Kicker: kort röd linje (mässing på Bruk) och VERSALER. */
+.kicker,
+.advent-hero__eyebrow,
+.cal-notice__eyebrow,
+.sheet__eyebrow,
+.howto__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 10.5px/1 var(--font-ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.kicker::before,
+.advent-hero__eyebrow::before,
+.cal-notice__eyebrow::before,
+.sheet__eyebrow::before,
+.howto__title::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 2px;
+  background: var(--kicker-rule);
+}
+[data-theme='bruk'] .kicker,
+[data-theme='bruk'] .sheet__eyebrow,
+[data-theme='bruk'] .howto__title {
+  font: 600 10px/1 var(--font-ui);
+  letter-spacing: 0.4em;
+  color: var(--ink-muted);
+}
+[data-theme='bruk'] .kicker::before,
+[data-theme='bruk'] .sheet__eyebrow::before,
+[data-theme='bruk'] .howto__title::before {
+  width: 28px;
+  height: 1.5px;
+}
+
+/* Mässingsord i en rubrik, med ett ljus som glider över en gång. */
+.glint {
+  color: var(--accent-text);
+}
+[data-theme='arena'] .glint {
+  background: linear-gradient(100deg, var(--brass) 0 40%, var(--sheen) 50%, var(--brass) 60% 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sis-glint 1.9s var(--ease-brass) 1.1s both;
+}
+@keyframes sis-glint {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   AppHeader: loggan, klubbens namn och en ikonknapp, glasad vid scroll
+   -------------------------------------------------------------------------- */
+.appbar {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  box-shadow: none;
+  padding: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-5) var(--space-2);
+}
+.appbar__club {
+  gap: 10px;
+}
+.appbar__logo {
+  display: block;
+  flex: none;
+  width: var(--size-logo);
+  height: var(--size-logo);
+  border-radius: var(--radius-round);
+}
+.appbar__club-name {
+  font: 800 14px/1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.appbar__subtitle {
+  margin-top: 3px;
+  font: 400 12px/1.3 var(--font-ui);
+  color: var(--ink-muted);
+  opacity: 1;
+}
+[data-theme='bruk'] .appbar__club-name {
+  font: 600 11px/1.1 var(--font-ui);
+  letter-spacing: 0.42em;
+}
+[data-theme='bruk'] .appbar__subtitle {
+  font: 500 9.5px/1.3 var(--font-ui);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.appbar__user {
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--ink-muted);
+  font: 600 12px/1 var(--font-ui);
+}
+.appbar .appbar__logout {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-button);
+  height: var(--size-icon-button);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  color: var(--ink);
+  transition: transform var(--duration-press) var(--ease-tactile);
+}
+.appbar .appbar__logout:hover {
+  background: var(--surface-raised);
+}
+.appbar .appbar__logout:active {
+  transform: scale(0.96);
+}
+[data-theme='bruk'] .appbar .appbar__logout {
+  background: var(--surface-sunken);
+}
+
+/* Lagväljaren (tränare) och veckorna */
+.team-select,
+.appbar .team-select {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background-color: var(--surface-container);
+  color: var(--ink);
+  font: 600 12.5px/1 var(--font-ui);
+  min-height: 36px;
+}
+[data-theme='bruk'] .team-select {
+  background-color: var(--surface-sunken);
+}
+.team-select option {
+  background: var(--surface-container);
+  color: var(--ink);
+}
+.weekpill {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  color: var(--ink-muted);
+  font: 600 12px/1 var(--font-ui);
+}
+.weekpill[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: inset 0 2px 0 var(--rule);
+}
+.weekpill--active .weekpill__dot {
+  background: var(--sis-red);
+}
+
+/* --------------------------------------------------------------------------
+   TabBar med tröjränderna ovanför
+   -------------------------------------------------------------------------- */
+.kit-band {
+  display: block;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--sis-red) 0 12px, var(--sis-black) 12px 24px);
+}
+.bottomnav > .kit-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+}
+.kit-band--foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+  height: calc(6px + env(safe-area-inset-bottom, 0px));
+  border-bottom: env(safe-area-inset-bottom, 0px) solid var(--surface-sunken);
+}
+[data-theme='bruk'] .kit-band {
+  display: none;
+}
+
+.bottomnav {
+  background: var(--surface-sunken);
+  border-top: 0;
+  box-shadow: none;
+}
+[data-theme='bruk'] .bottomnav {
+  background: var(--surface-container);
+  box-shadow: 0 -1px 0 rgba(22, 19, 16, 0.08);
+}
+.bottomnav__item {
+  gap: 4px;
+  padding: 6px 0 var(--space-2);
+  min-height: var(--size-tabbar);
+  font: 600 10.5px/1.2 var(--font-ui);
+  color: var(--ink-faint);
+}
+.bottomnav__item svg {
+  width: 22px;
+  height: 22px;
+}
+.bottomnav__item[aria-current='page'] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+[data-theme='bruk'] .bottomnav__item[aria-current='page'] {
+  color: var(--ink);
+}
+/* Markeringen: mässingens 2px-linje som glider mellan flikarna. */
+.bottomnav__indicator {
+  top: 4px;
+  height: 2px;
+}
+.bottomnav__indicator > span {
+  width: 22px;
+  height: 2px;
+  border-radius: 0;
+  background: var(--rule);
+}
+.bottomnav__icon {
+  border-radius: var(--radius-sharp);
+}
+.bottomnav__item--featured {
+  color: var(--ink-muted);
+}
+.bottomnav__item--featured .bottomnav__icon,
+.bottomnav__item--featured[aria-current='page'] .bottomnav__icon {
+  background: none;
+  box-shadow: none;
+}
+.bottomnav__item--featured[aria-current='page'] {
+  color: var(--accent-text);
+}
+
+/* --------------------------------------------------------------------------
+   Rubriker, kort och tal
+   -------------------------------------------------------------------------- */
+.section-title {
+  font: 800 17px/1.1 var(--font-display);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+[data-theme='bruk'] .section-title {
+  font: 300 22px/1.15 var(--font-display);
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+.section-sub {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* Kort: lyft med ton (surface-container), aldrig ram eller skugga. */
+.card {
+  background: var(--surface-container);
+  border: 0;
+  border-radius: var(--radius-sharp);
+  box-shadow: none;
+}
+
+/* StatCard: surface-raised med mässingens 2px-linje överst. */
+.stat,
+.advent-stats .stat {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-raised);
+  border: 0;
+  border-top: 2px solid var(--rule);
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+  box-shadow: none;
+  padding: 12px var(--space-2) 10px;
+}
+.stat::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  height: 2px;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, var(--sheen), transparent);
+  transform: translateX(-110%);
+  animation: sis-edge 7s var(--ease-brass) 2s infinite;
+}
+.stat-row .stat:nth-child(2)::before {
+  animation-delay: 4.3s;
+}
+.stat-row .stat:nth-child(3)::before {
+  animation-delay: 6.6s;
+}
+@keyframes sis-edge {
+  0% {
+    transform: translateX(-110%);
+  }
+  22%,
+  100% {
+    transform: translateX(380%);
+  }
+}
+.stat__value {
+  font: 800 30px/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.stat__of {
+  font: 800 14px/1 var(--font-display);
+  color: var(--ink-muted);
+}
+.stat__label {
+  margin-top: 6px;
+  font: 700 10px/1 var(--font-ui);
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+[data-theme='bruk'] .stat {
+  background: none;
+  border-top-width: 1px;
+}
+[data-theme='bruk'] .stat::before {
+  content: none;
+}
+[data-theme='bruk'] .stat__value {
+  font-weight: 200;
+}
+
+/* Banner: en rad på surface-container. Tillståndet bärs av ikon och ord. */
+.banner {
+  border-radius: var(--radius-sharp);
+  border: 0;
+  font: 500 13.5px/1.35 var(--font-ui);
+}
+.banner--archived {
+  background: var(--surface-container);
+  color: var(--ink-muted);
+  border: 0;
+}
+.banner--final {
+  background: var(--color-lit-soft);
+  color: var(--ink);
+  border: 0;
+  box-shadow: inset 2px 0 0 var(--sis-red);
+}
+.banner--star {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 0;
+  border-top: 2px solid var(--rule);
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+}
+[data-theme='bruk'] .banner--star {
+  background: var(--surface-raised);
+  border-top-width: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Knappar: 50 px, raka hörn, VERSALER. Arena fylls med mässing; Bruk är en
+   outline som långsamt fylls med mässing vid hover.
+   -------------------------------------------------------------------------- */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-sharp);
+  font: 700 12.5px/1 var(--font-ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    transform var(--duration-press) var(--ease-tactile),
+    background-color 0.3s var(--ease-brass),
+    color 0.6s var(--ease-brass),
+    box-shadow 0.3s var(--ease-brass);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn--block {
+  min-height: var(--size-button);
+}
+.btn--primary,
+.btn--accent {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.btn--primary::after,
+.btn--accent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 248, 230, 0.55) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 1s var(--ease-brass);
+}
+.btn--primary:hover::after,
+.btn--accent:hover::after {
+  transform: translateX(130%);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+.btn--ghost:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent-text);
+}
+.btn--danger {
+  background: transparent;
+  color: var(--error);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+.btn--sm {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+/* Avstängd: tydligt en knapp, tydligt avstängd. */
+.btn--primary:disabled,
+.btn--accent:disabled {
+  opacity: 1;
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+.btn--primary:disabled::after {
+  content: none;
+}
+
+[data-theme='bruk'] .btn {
+  font: 500 11.5px/1 var(--font-ui);
+  letter-spacing: 0.34em;
+}
+[data-theme='bruk'] .btn--sm {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+}
+[data-theme='bruk'] .btn--primary,
+[data-theme='bruk'] .btn--accent {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+[data-theme='bruk'] .btn--primary::after,
+[data-theme='bruk'] .btn--accent::after {
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-brass);
+}
+[data-theme='bruk'] .btn--primary:hover::after,
+[data-theme='bruk'] .btn--primary:focus-visible::after,
+[data-theme='bruk'] .btn--accent:hover::after {
+  transform: scaleX(1);
+}
+[data-theme='bruk'] .btn--primary:hover,
+[data-theme='bruk'] .btn--accent:hover {
+  color: var(--on-accent);
+}
+[data-theme='bruk'] .btn--primary:disabled {
+  background: transparent;
+  color: var(--ink-faint);
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 16, 0.2);
+}
+
+.link-btn {
+  color: var(--link);
+  font: 600 13px/1.3 var(--font-ui);
+  text-decoration: none;
+}
+.link-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Field: bara en bottenlinje, mässing vid fokus
+   -------------------------------------------------------------------------- */
+.field__label {
+  font: 700 10px/1.2 var(--font-ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+[data-theme='bruk'] .field__label {
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+.input {
+  min-height: var(--size-field);
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid var(--control-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 15px var(--font-ui);
+  transition: border-color 0.3s var(--ease-brass);
+}
+.input::placeholder {
+  color: var(--ink-faint);
+}
+.input:focus {
+  border-bottom-color: var(--accent);
+}
+[data-theme='bruk'] .input {
+  border-bottom-width: 1px;
+}
+[data-theme='bruk'] .input:focus {
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.input--code {
+  font: 700 17px var(--font-ui);
+  letter-spacing: 0.2em;
+}
+textarea.input,
+select.input {
+  padding-inline: var(--space-3);
+  background: var(--surface-container);
+  border-radius: var(--radius-sharp) var(--radius-sharp) 0 0;
+}
+[data-theme='bruk'] textarea.input,
+[data-theme='bruk'] select.input {
+  background: var(--surface-raised);
+}
+select.input option {
+  background: var(--surface-container);
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Inloggningen: Arena, tomten och fältet direkt på ytan
+   -------------------------------------------------------------------------- */
+.login {
+  align-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  padding: var(--space-6) var(--space-5);
+}
+/* På bred skärm står inloggningen i mobilbredd, mitt på ytan. */
+.login > .login__brand,
+.login > .login__card {
+  width: 100%;
+  max-width: 440px;
+}
+.login--xmas {
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgba(227, 6, 19, 0.2), transparent 70%),
+    radial-gradient(90% 40% at 50% 100%, rgba(0, 85, 52, 0.3), transparent 70%),
+    var(--surface);
+}
+.login__backdrop {
+  opacity: 0.32;
+}
+.login__club {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.login__logo {
+  display: block;
+  width: var(--size-logo);
+  height: var(--size-logo);
+  border-radius: var(--radius-round);
+}
+.login__title,
+.login--xmas .login__title {
+  margin-top: var(--space-2);
+  font: 800 clamp(32px, 10vw, 48px) / 0.92 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+.login__tag {
+  font: 400 14.5px/1.55 var(--font-ui);
+  color: var(--ink-muted);
+  opacity: 1;
+}
+.login__crest {
+  border-radius: var(--radius-round);
+  background: var(--sis-red);
+  color: #fff;
+  box-shadow: none;
+}
+.login__card,
+.login--xmas .login__card {
+  background: var(--surface-container);
+  color: var(--ink);
+  border-top: 2px solid var(--rule);
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+  box-shadow: none;
+}
+.login__mascot-wrap {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.login__error {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font: 600 12.5px/1.4 var(--font-ui);
+  color: var(--error);
+}
+.code-chip {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  border: 0;
+  color: var(--ink);
+}
+
+/* Namnvalet: kompakta nivåväljarens form */
+.name-chip {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-ui);
+  transition:
+    background-color 0.3s var(--ease-brass),
+    transform var(--duration-press) var(--ease-tactile);
+}
+.name-chip:active {
+  transform: scale(0.96);
+}
+.name-chip[aria-pressed='true'],
+.name-chip--chosen {
+  background: var(--surface-raised);
+  box-shadow: inset 0 2px 0 var(--rule), inset 0 0 0 1px rgba(233, 193, 118, 0.35);
+}
+.name-chip__role {
+  border-radius: var(--radius-sharp);
+  background: var(--brass);
+  color: var(--on-accent);
+  font: 700 9px/1.6 var(--font-ui);
+  letter-spacing: 0.14em;
+}
+.add-self {
+  border-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Drawer (bottenarket)
+   -------------------------------------------------------------------------- */
+.sheet-overlay__scrim {
+  background: var(--scrim);
+}
+.sheet {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-sharp) var(--radius-sharp) 0 0;
+  padding: 10px var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  box-shadow:
+    var(--shadow-modal),
+    0 56px 0 0 var(--surface);
+}
+[data-theme='arena'] .sheet {
+  border-top: 2px solid var(--rule);
+}
+.sheet__handle {
+  width: var(--size-handle);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-faint);
+}
+.sheet__head {
+  margin-inline: calc(-1 * var(--space-5));
+  padding: var(--space-2) var(--space-5);
+  background: var(--surface);
+}
+.sheet__title {
+  margin-top: 8px;
+  font: 800 22px/1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+[data-theme='bruk'] .sheet__title {
+  font: 300 26px/1.1 var(--font-display);
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+.sheet__head .btn--ghost {
+  width: var(--size-icon-button);
+  min-height: var(--size-icon-button);
+  padding: 0;
+  box-shadow: none;
+  background: var(--surface-container);
+}
+.sheet__actions {
+  margin-inline: calc(-1 * var(--space-5));
+  padding-inline: var(--space-5);
+  background: var(--surface);
+}
+.sheet__actions::before {
+  background: linear-gradient(to bottom, transparent, var(--surface));
+}
+
+/* "Så gör du" och nivåvalet */
+.howto {
+  background: var(--surface-container);
+  border: 0;
+  border-radius: var(--radius-sharp);
+  padding: var(--space-4);
+}
+.howto__title {
+  margin-bottom: var(--space-3);
+}
+.howto__list li {
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.howto__list li::before {
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--sis-red);
+}
+.howto__tip {
+  font-size: 13.5px;
+}
+.howto__tip b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.level-option {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  color: var(--ink);
+  transition:
+    background-color 0.3s var(--ease-brass),
+    box-shadow 0.3s var(--ease-brass),
+    transform var(--duration-press) var(--ease-tactile);
+}
+.level-option:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.level-option[aria-pressed='true'] {
+  background: var(--surface-raised);
+  box-shadow: inset 0 2px 0 var(--lvl-color, var(--rule));
+}
+[data-theme='bruk'] .level-option {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 16, 0.14);
+}
+[data-theme='bruk'] .level-option[aria-pressed='true'] {
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.level-option__tag {
+  border-radius: var(--radius-sharp);
+  background: var(--lvl-color, var(--accent));
+  color: var(--lvl-on, var(--on-accent));
+  font: 700 10.5px/1 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 7px 0;
+}
+.level-option__text {
+  font: 600 14px/1.3 var(--font-ui);
+}
+.level-option__pts {
+  font: 400 12px/1.4 var(--font-ui);
+  color: var(--ink-muted);
+}
+.level-option__check-slot::before {
+  border-radius: var(--radius-sharp);
+  border: 1.5px solid var(--control-border);
+}
+.lvl-L {
+  --lvl-on: var(--level-easy-on);
+}
+.lvl-M {
+  --lvl-on: var(--level-medium-on);
+}
+.lvl-S {
+  --lvl-on: var(--level-hard-on);
+}
+
+/* Chips */
+.chip {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  color: var(--ink-muted);
+  font: 600 12px/1.2 var(--font-ui);
+}
+.chip--place {
+  color: var(--ink);
+}
+.tag {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font: 700 10px/1.2 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tag--code {
+  background: var(--color-primary-soft);
+  color: var(--accent-text);
+}
+.legend {
+  font: 400 12px/1.4 var(--font-ui);
+}
+.legend__swatch {
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Bingobrickan
+   -------------------------------------------------------------------------- */
+.cell {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  transition:
+    transform var(--duration-press) var(--ease-tactile),
+    background-color 0.3s var(--ease-brass);
+}
+.cell__title {
+  font-weight: 600;
+}
+.cell__index {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.cell--done {
+  border: 0;
+}
+.cell--M,
+.cell--M .cell__title {
+  color: var(--on-accent);
+}
+.cell--M .cell__index {
+  color: rgba(19, 19, 19, 0.65);
+}
+.cell--free {
+  background: var(--sis-green);
+}
+.cell--free .cell__title {
+  font: 800 11px/1 var(--font-display);
+  letter-spacing: 0.06em;
+}
+.cell--in-bingo {
+  box-shadow: inset 0 0 0 2px var(--brass);
+}
+.cell--lit {
+  background: var(--color-lit-soft);
+  border: 0;
+  box-shadow: inset 0 2px 0 var(--sis-red);
+}
+.cell--lit.cell--in-bingo {
+  box-shadow:
+    inset 0 0 0 2px var(--sis-red),
+    0 0 14px var(--color-lit-glow);
+}
+.cell--lit .cell__counter {
+  color: var(--ink);
+}
+.badge {
+  border-radius: var(--radius-sharp);
+  border-color: var(--surface-container);
+}
+.badge--latest {
+  box-shadow: 0 0 0 2px var(--brass);
+}
+
+/* Avatar: initialens platta (ListRow-badge) */
+.avatar {
+  border-radius: var(--radius-sharp);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   Listor: ListRow – surface-container, 6 px mellan raderna, inga linjer
+   -------------------------------------------------------------------------- */
+.leader,
+.week-result,
+.coach-task,
+.team-manage,
+.team-advent {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  min-height: var(--size-row);
+}
+[data-theme='bruk'] .leader,
+[data-theme='bruk'] .week-result,
+[data-theme='bruk'] .coach-task,
+[data-theme='bruk'] .team-manage,
+[data-theme='bruk'] .team-advent {
+  background: var(--surface-raised);
+}
+.card .leader,
+.card .week-result,
+.card .coach-task,
+.card .team-manage,
+.card .team-advent {
+  background: var(--surface-raised);
+}
+[data-theme='bruk'] .card .coach-task,
+[data-theme='bruk'] .card .team-manage,
+[data-theme='bruk'] .card .team-advent,
+[data-theme='bruk'] .card .week-result,
+[data-theme='bruk'] .card .leader {
+  background: var(--surface);
+}
+.leader-list {
+  gap: 6px;
+}
+.leader--first {
+  background: var(--surface-raised);
+  border: 0;
+  box-shadow: inset 0 2px 0 var(--rule);
+}
+.leader--me {
+  outline: 0;
+  box-shadow: inset 2px 0 0 var(--sis-red);
+}
+.leader--first.leader--me {
+  box-shadow:
+    inset 0 2px 0 var(--rule),
+    inset 2px 0 0 var(--sis-red);
+}
+.leader__rank {
+  font: 800 15px/1 var(--font-display);
+  color: var(--ink-muted);
+}
+.leader__name {
+  font: 600 14px/1.3 var(--font-ui);
+}
+.leader__meta {
+  font: 400 12px/1.4 var(--font-ui);
+  color: var(--ink-muted);
+}
+.leader__me-tag {
+  border-radius: var(--radius-sharp);
+  background: var(--sis-red);
+  color: #fff;
+  font: 700 9px/1.6 var(--font-ui);
+  letter-spacing: 0.14em;
+}
+.leader__bar {
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-border);
+}
+.leader__bar-fill,
+.leader--first .leader__bar-fill {
+  border-radius: 0;
+  background: var(--brass);
+}
+[data-theme='bruk'] .leader__bar-fill {
+  background: var(--brass-deep);
+}
+.leader__points {
+  font: 800 20px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.leader__points-label {
+  font: 700 9px/1.4 var(--font-ui);
+  letter-spacing: 0.14em;
+}
+.crown {
+  color: var(--brass);
+}
+
+.week-result__num {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-raised);
+  color: var(--accent-text);
+  font-family: var(--font-display);
+}
+.coach-task__cell {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-sunken);
+}
+
+.empty {
+  color: var(--ink-muted);
+}
+.empty__icon {
+  color: var(--accent-text);
+}
+.divider {
+  background: var(--color-border);
+}
+
+/* Sommarfinalen: Arena-rubrik på mörk yta */
+.hero-final {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-top: 2px solid var(--rule);
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+}
+.hero-final__trophy {
+  color: var(--accent-text);
+  line-height: 0;
+}
+.hero-final h2 {
+  font: 800 31px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.hero-final p {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* Brytaren i tränarvyn: skarp, mässing när den är på */
+.coach-switch {
+  border-radius: var(--radius-sharp);
+  font: 600 11px/1.2 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.coach-switch[aria-checked='true'] {
+  color: var(--ink);
+}
+.coach-switch__track {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+.coach-switch[aria-checked='true'] .coach-switch__track {
+  background: var(--brass);
+  box-shadow: inset 0 0 0 1px var(--brass-deep);
+}
+.coach-switch__thumb {
+  border-radius: 2px;
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+.coach-switch[aria-checked='true'] .coach-switch__thumb {
+  background: var(--on-accent);
+  box-shadow: none;
+}
+[data-theme='bruk'] .coach-switch[aria-checked='true'] .coach-switch__thumb {
+  background: #fff;
+}
+.coach-advent--open .coach-advent__status {
+  color: var(--ink);
+}
+.band-list summary {
+  font: 600 12.5px/1.3 var(--font-ui);
+}
+
+/* --------------------------------------------------------------------------
+   Julkalendern
+   -------------------------------------------------------------------------- */
+
+/* Rubriken: kvällsplanen med tomten, Arena-rubrik i VERSALER */
+.advent-hero {
+  border-radius: var(--radius-sharp);
+  box-shadow: none;
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-sunken) 45%, #1f2130 100%);
+  color: var(--on-photo);
+}
+.advent-hero__content {
+  text-shadow: none;
+}
+.advent-hero__eyebrow {
+  color: var(--brass);
+}
+.advent-hero__eyebrow::before {
+  background: var(--sis-red);
+}
+.advent-hero__title {
+  margin-top: 10px;
+  font: 800 31px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+.advent-hero__title .glint {
+  text-shadow: none;
+}
+.advent-hero__sub {
+  font: 400 14px/1.5 var(--font-ui);
+  color: rgba(243, 240, 235, 0.88);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.advent-hero__sim,
+.advent-hero .advent-hero__datebar {
+  border-radius: var(--radius-sharp);
+  border: 0;
+  background: rgba(14, 14, 14, 0.8);
+  font: 700 10px/1.4 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.advent-hero__select {
+  border-radius: var(--radius-sharp);
+  border: 0;
+  background: var(--surface-container);
+  color: var(--ink);
+}
+
+/* Flikarna i kalendern: mörk skena med lyft (surface-raised) och mässingslinje */
+.segmented {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-sunken);
+}
+[data-theme='bruk'] .segmented {
+  background: var(--surface-sunken);
+}
+.segmented button {
+  border-radius: var(--radius-sharp);
+  font: 600 13px/1 var(--font-ui);
+  color: var(--ink-faint);
+}
+.segmented button[aria-selected='true'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: inset 0 2px 0 var(--rule);
+}
+.advent-tabs__pill {
+  border-radius: var(--radius-sharp);
+  background: var(--surface-raised);
+  box-shadow: inset 0 2px 0 var(--rule);
+}
+.advent-tabs button[aria-selected='true'] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.band-line {
+  font: 400 12.5px/1.4 var(--font-ui);
+}
+.door-band {
+  font: 700 10px/1.3 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Nedräkningen och stängd kalender */
+.cal-notice {
+  background: var(--surface-raised);
+  border-top: 2px solid var(--rule);
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+}
+.cal-notice--over {
+  background: var(--surface-container);
+}
+.cal-notice__stage {
+  border-radius: var(--radius-sharp);
+  background: var(--paper);
+  box-shadow: none;
+}
+.cal-notice__count {
+  margin-top: 8px;
+  font: 800 28px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.cal-notice__count--calm {
+  font-size: 20px;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.cal-notice__body {
+  font: 400 13.5px/1.4 var(--font-ui);
+  color: var(--ink-muted);
+}
+
+/* Luckorna: paketpapper med raka hörn, siffran på en platta */
+.advent-grid {
+  gap: 6px;
+}
+.door,
+.door__glow {
+  border-radius: var(--radius-sharp);
+}
+.door:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+.door:active .door__body {
+  transform: scale(0.96);
+}
+.door__inside {
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px rgba(22, 19, 16, 0.06),
+    inset 0 4px 10px rgba(22, 19, 16, 0.18);
+}
+.door__flap {
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+.door--v1 .door__flap {
+  background-color: var(--sis-green);
+}
+.door--v2 .door__flap {
+  background-color: var(--sis-black);
+}
+.door__num {
+  min-width: 1.9em;
+  height: 1.9em;
+  border-radius: var(--radius-sharp);
+  background: var(--paper);
+  color: var(--sis-red);
+  font: 800 1.1rem/1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+.door--v1 .door__num {
+  color: var(--sis-green);
+}
+.door--v2 .door__num {
+  color: var(--sis-black);
+}
+.door--wide .door__num {
+  font-size: 1.35rem;
+}
+.door--locked .door__num {
+  min-width: 1.8em;
+  height: 1.8em;
+  background: rgba(243, 240, 235, 0.72);
+  color: rgba(19, 19, 19, 0.7);
+  font-size: 0.95rem;
+  box-shadow: none;
+}
+.door__lock {
+  border-radius: 2px;
+  background: rgba(14, 14, 14, 0.72);
+  color: var(--on-photo);
+}
+/* Dagens lucka: mässingsram och en mässingslapp */
+.door--today:not(.door--done) .door__flap {
+  box-shadow:
+    0 0 0 2px var(--brass),
+    0 0 14px rgba(233, 193, 118, 0.4);
+}
+.door--today:not(.door--done) .door__num {
+  box-shadow:
+    0 0 0 2px var(--brass),
+    0 2px 0 2px rgba(0, 0, 0, 0.28);
+}
+.door__glow {
+  box-shadow: 0 0 14px 4px rgba(233, 193, 118, 0.55);
+}
+.door__ribbon {
+  top: -8px;
+  padding: 3px 7px;
+  border-radius: var(--radius-sharp);
+  background: var(--brass);
+  color: var(--on-accent);
+  font: 700 8.5px/1.2 var(--font-ui);
+  letter-spacing: 0.16em;
+  box-shadow: none;
+}
+.door__twinkle {
+  background: var(--sheen);
+}
+/* Klarad: dagens nummer på en platta, nivån i ramen */
+.door--done .door__inside {
+  box-shadow: inset 0 0 0 2px var(--lvl);
+}
+.door__day {
+  border-radius: 2px;
+  background: var(--sis-black);
+  color: var(--on-photo);
+  font: 800 0.7rem/1.35 var(--font-display);
+  box-shadow: none;
+}
+.advent-grid__spark {
+  background: var(--brass);
+}
+.advent-grid__spark--2 {
+  background: var(--sis-red);
+}
+
+/* Firandet: kortet är ett StatCard med poängen i mässing */
+.celebrate__backdrop {
+  background: radial-gradient(circle at 50% 48%, rgba(14, 14, 14, 0.35), rgba(14, 14, 14, 0.7));
+}
+.celebrate__card {
+  border: 0;
+  border-top: 2px solid var(--rule);
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-modal);
+}
+.celebrate__points {
+  font: 800 56px/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+.celebrate__label {
+  font: 700 10px/1 var(--font-ui);
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+.celebrate__title {
+  font: 800 13px/1.2 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.celebrate__star {
+  color: var(--ink-muted);
+  font: 400 13px/1.35 var(--font-ui);
+}
+.celebrate__piece {
+  border-radius: 1px;
+}
+
+/* Luckbladets scen: papper, raka hörn */
+.door-stage {
+  border: 0;
+  border-radius: var(--radius-sharp);
+}
+.door-stage__day {
+  min-width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sharp);
+  background: var(--sis-red);
+  color: #fff;
+  font: 800 16px/1 var(--font-display);
+  box-shadow: none;
+}
+.door-stage__stamp-label {
+  border-radius: var(--radius-sharp);
+  font: 700 9px/1.6 var(--font-ui);
+  letter-spacing: 0.14em;
+  color: var(--sis-black);
+}
+.door-video {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--paper);
+}
+.door-intro {
+  font: 400 15px/1.55 var(--font-ui);
+}
+.door-locked__count {
+  font: 800 22px/1.1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.door-locked__days {
+  border-radius: var(--radius-sharp);
+  background: var(--brass);
+  color: var(--on-accent);
+}
+.door-art {
+  border: 0;
+  border-radius: var(--radius-sharp);
+}
+.door-fb,
+.fb-door {
+  border-top: 0;
+}
+
+/* Lagets gran och topplistorna */
+.tree,
+.today-card__stage,
+.leader-empty__stage {
+  border: 0;
+  border-radius: var(--radius-sharp);
+}
+.tree-status__sub--done {
+  color: var(--ink);
+}
+
+/* Åldersvalet */
+.band-picker__btn {
+  font: 800 20px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.band-picker__btn--label {
+  font: 700 12.5px/1.2 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Guiden "Så funkar julkalendern" */
+.guide-btn {
+  min-height: var(--size-row);
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+  box-shadow: none;
+  transition: transform var(--duration-press) var(--ease-tactile);
+}
+.guide-btn:active {
+  transform: scale(0.98);
+}
+.guide-btn > svg:first-child {
+  color: var(--accent-text);
+}
+.guide-btn__title {
+  font: 600 14px/1.3 var(--font-ui);
+}
+.guide-btn__sub {
+  font: 400 12px/1.4 var(--font-ui);
+  color: var(--ink-muted);
+}
+.advent-guide {
+  font: 400 14px/1.55 var(--font-ui);
+}
+.advent-guide__summary {
+  border-radius: 0 0 var(--radius-sharp) var(--radius-sharp);
+  border-top: 2px solid var(--rule);
+  background: var(--surface-raised);
+}
+.advent-guide__section {
+  border-top: 0;
+}
+.advent-guide__section--leader {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+}
+.advent-guide__title {
+  font: 800 17px/1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.advent-guide__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 10.5px/1 var(--font-ui);
+  letter-spacing: 0.2em;
+  color: var(--accent-text);
+}
+.advent-guide__subtitle::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 2px;
+  background: var(--kicker-rule);
+}
+.advent-guide__note {
+  border-left: 0;
+  border-radius: var(--radius-sharp);
+  background: var(--surface-container);
+}
+.advent-guide__points {
+  border: 0;
+  border-radius: var(--radius-sharp);
+}
+.advent-guide__points > div {
+  background: var(--surface-container);
+}
+.advent-guide__points > div + div {
+  border-top: 0;
+  margin-top: 2px;
+}
+.advent-guide__points-bonus,
+.advent-guide__points > .advent-guide__points-bonus {
+  background: var(--surface-raised);
+  box-shadow: inset 0 2px 0 var(--rule);
+}
+.advent-guide__points strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--accent-text);
+}
+.advent-guide__foot {
+  font-size: 12px;
+}
+[data-theme='bruk'] .advent-guide__title {
+  font: 300 22px/1.15 var(--font-display);
+  text-transform: none;
+}
+[data-theme='bruk'] .advent-guide__subtitle {
+  font: 600 10px/1 var(--font-ui);
+  letter-spacing: 0.4em;
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Betan och "Tyck till"
+   -------------------------------------------------------------------------- */
+.beta-pill {
+  border-radius: var(--radius-sharp);
+  background: var(--brass);
+  color: var(--on-accent);
+  font: 700 9.5px/1.6 var(--font-ui);
+  letter-spacing: 0.16em;
+}
+.fb-chip {
+  border: 0;
+  border-radius: var(--radius-sharp);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 16, 0.14);
+  font: 600 13px/1 var(--font-ui);
+}
+[data-theme='arena'] .fb-chip {
+  background: var(--surface-container);
+  box-shadow: none;
+}
+.fb-chip[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+[data-theme='arena'] .fb-chip[aria-pressed='true'] {
+  box-shadow: inset 0 2px 0 var(--rule);
+}
+.fb-star {
+  color: var(--control-border);
+}
+.fb-star--on {
+  color: var(--brass-deep);
+}
+[data-theme='arena'] .fb-star--on {
+  color: var(--brass);
+}
+.fb-out {
+  background: var(--surface-container);
+}
+
+/* --------------------------------------------------------------------------
+   Minska rörelse: allt vilar i färdigt läge
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .stat::before,
+  .glint {
+    animation: none !important;
+  }
+  [data-theme='arena'] .glint {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

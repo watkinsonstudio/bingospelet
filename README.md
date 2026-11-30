@@ -55,9 +55,18 @@ för att **nollställa demodatan**; med gemensam databas (se nedan) är den knap
   implementera samma interface (se nedan).
 - **Ren domänlogik.** Poäng, tröskel, bingoräkning och topplista ligger som rena,
   testade funktioner i `src/domain/` – oberoende av UI och backend.
-- **Tema:bara komponenter.** Alla färger, radier, avstånd och typsnitt är
-  CSS-variabler (design-tokens) i `src/index.css`, redo att bytas mot designsystemet
-  _Skultuna Heritage_ utan att komponentstrukturen skrivs om.
+- **Designsystemet Skultuna IS.** Appen följer designsystemet _Skultuna IS_
+  (claude.ai, Design System). Systemets tokens ligger orörda i
+  `src/styles/skultuna-is/tokens.css`; appens äldre variabelnamn i `src/index.css`
+  pekar på dem, och `src/styles/skultuna-is.css` (laddas sist) ger komponenterna
+  systemets form: Lexend och Inter, skarpa hörn, mässingens linje på kort,
+  tröjränderna ovanför fliklisten och klubbens logga i sidhuvudet. Ytan väljs per
+  vy i `App.tsx`: **Arena** (mörk, mässing) för kalendern, bingon och inloggningen,
+  **Bruk** (papper) för tränarvyn och "Tyck till". I julsäsongen är Arena tonad mot
+  loggans tall (julnatt, `data-season="jul"` i `src/index.css`) i stället för grå.
+  Loggan är vit på Arena och i färg på Bruk (`src/data/brand.ts`). Julbilderna står
+  på Bruks papper i båda ytorna. Ny version av systemet: kopiera in dess `tokens.css` (bara
+  variablerna).
 
 ```
 src/

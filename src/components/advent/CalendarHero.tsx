@@ -11,6 +11,17 @@ interface Props {
   children?: ReactNode;
 }
 
+/** Rubriken i VERSALER där sista ordet (årtalet) bär mässing, som systemets Headline. */
+function HeroTitle({ title }: { title: string }) {
+  const cut = title.lastIndexOf(' ');
+  if (cut < 0) return <div className="advent-hero__title">{title}</div>;
+  return (
+    <div className="advent-hero__title">
+      {title.slice(0, cut)} <span className="glint">{title.slice(cut + 1)}</span>
+    </div>
+  );
+}
+
 /** Kalenderns rubrik: snöig fotbollsplan i kvällsljus med tomten, och lätt snöfall. */
 export function CalendarHero({ eyebrow, title, sub, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
@@ -37,7 +48,7 @@ export function CalendarHero({ eyebrow, title, sub, children }: Props) {
       <Snowfall />
       <div className="advent-hero__content">
         <div className="advent-hero__eyebrow">{eyebrow}</div>
-        <div className="advent-hero__title">{title}</div>
+        <HeroTitle title={title} />
         <p className="advent-hero__sub">{sub}</p>
         {children}
       </div>

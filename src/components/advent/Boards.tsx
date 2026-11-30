@@ -188,7 +188,7 @@ export function LeadersBoard({
     <div className="card stack">
       <div>
         <div className="section-title" style={{ fontSize: '1rem' }}>
-          🎅 Ledartoppen
+          Ledartoppen
         </div>
         <p className="section-sub">
           Föreningens ledare tävlar mot varandra i samma luckor som spelarna. {active} av {leaders.length} ledare är
@@ -390,7 +390,7 @@ export function LeaderList({
                 <div className="leader__meta">
                   {extra ? `${extra} · ` : ''}
                   {row.doors} {row.doors === 1 ? 'lucka' : 'luckor'}
-                  {row.onTime > 0 ? ` · ⭐ ${row.onTime}` : ''}
+                  {row.onTime > 0 ? ` · ${row.onTime} i tid` : ''}
                 </div>
                 <div className="leader__bar">
                   <div
