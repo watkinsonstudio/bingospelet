@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildAdventDoors } from '../data/adventSeed';
 import { BAND_CONTENT } from '../data/adventBands';
-import { AGE_BANDS, ageBandForAge, ageBandForBirthYear, defaultAgeBand, doorForBand } from './ageBands';
+import { AGE_BANDS, ageBandForAge, ageBandForBirthYear, doorForBand } from './ageBands';
 
 describe('åldersindelningar', () => {
   it('delar in efter ålder', () => {
@@ -25,11 +25,11 @@ describe('åldersindelningar', () => {
     expect(ageBandForBirthYear(2011, 2026)).toBe('a14_15');
   });
 
-  it('föreslår indelning utifrån lagets födelseår', () => {
-    expect(defaultAgeBand('coach', [2018], 2026)).toBe('a16');
-    expect(defaultAgeBand('player', [], 2026)).toBe('a16');
-    expect(defaultAgeBand('player', [2018], 2026)).toBe('a8_9');
-    expect(defaultAgeBand('player', [2011, 2012, 2013], 2026)).toBeNull();
+  it('ger P19:s årskullar rätt indelning (födda 2020 och 2019 → 7 år och yngre)', () => {
+    expect(ageBandForBirthYear(2020, 2026)).toBe('a7');
+    expect(ageBandForBirthYear(2019, 2026)).toBe('a7');
+    expect(ageBandForBirthYear(2018, 2026)).toBe('a8_9');
+    expect(ageBandForBirthYear(2010, 2026)).toBe('a16');
   });
 });
 

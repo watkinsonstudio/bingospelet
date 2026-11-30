@@ -17,8 +17,7 @@ import {
   todaysDoor,
 } from '../domain/advent';
 import { teamThreshold } from '../domain/scoring';
-import { AGE_BANDS, ageBandForBirthYear, ageBandLabel, doorForBand, type AgeBandId } from '../domain/ageBands';
-import { birthYearsForTeam } from '../data/teamAges';
+import { AGE_BANDS, ageBandLabel, doorForBand, type AgeBandId } from '../domain/ageBands';
 import {
   adventAllOpenFor,
   getAdventCalendar,
@@ -90,8 +89,7 @@ export function AdventScreen() {
 
   const openDoor = openDay !== null ? doorByDay.get(openDay) ?? null : null;
 
-  // Födelseåren visas bara för spelare i lag med flera årskullar. Annars väljer man bland indelningarna.
-  const pickYears = player.role === 'player' ? birthYearsForTeam(player.teamId) : [];
+  // Indelningen kommer från trupplistan. Väljaren visas bara om den saknas eller spelaren vill byta.
   const showPicker = band === null || choosingBand;
   const pickBand = (next: AgeBandId) => {
     void setPlayerAgeBand(player.id, next);
@@ -147,8 +145,6 @@ export function AdventScreen() {
 
       {tab === 'mine' && showPicker ? (
         <AgeBandPicker
-          years={pickYears.length > 1 ? pickYears : []}
-          calendarYear={year}
           current={band}
           onPick={pickBand}
           onCancel={band !== null ? () => setChoosingBand(false) : undefined}
@@ -287,24 +283,16 @@ export function AdventScreen() {
   );
 }
 
-/**
- * Val av åldersindelning. Lag med flera årskullar: en knapp per födelseår.
- * Annars (seniorlag, lag med ett år eller coach): de sex indelningarna.
- */
+/** Val av åldersindelning bland de sex indelningarna. */
 function AgeBandPicker({
-  years,
-  calendarYear,
   current,
   onPick,
   onCancel,
 }: {
-  years: readonly number[];
-  calendarYear: number;
   current: AgeBandId | null;
   onPick: (band: AgeBandId) => void;
   onCancel?: () => void;
 }) {
-  const byYear = years.length > 0;
   return (
     <div className="card stack band-picker">
       <div className="text-center">
@@ -312,31 +300,21 @@ function AgeBandPicker({
           🎁
         </div>
         <div className="section-title" style={{ justifyContent: 'center' }}>
-          {byYear ? 'Vilket år är du född?' : 'Hur gammal är du?'}
+          Hur gammal är du?
         </div>
         <p className="section-sub">Då får du utmaningar som passar din ålder. Poängen är samma för alla.</p>
       </div>
-      <div className={`band-picker__options ${byYear ? '' : 'band-picker__options--labels'}`}>
-        {byYear
-          ? years.map((y) => (
-              <button
-                key={y}
-                className="btn btn--ghost band-picker__btn"
-                onClick={() => onPick(ageBandForBirthYear(y, calendarYear))}
-              >
-                {y}
-              </button>
-            ))
-          : AGE_BANDS.map((b) => (
-              <button
-                key={b.id}
-                className={`btn band-picker__btn band-picker__btn--label ${current === b.id ? 'btn--primary' : 'btn--ghost'}`}
-                aria-pressed={current === b.id}
-                onClick={() => onPick(b.id)}
-              >
-                {b.label}
-              </button>
-            ))}
+      <div className="band-picker__options band-picker__options--labels">
+        {AGE_BANDS.map((b) => (
+          <button
+            key={b.id}
+            className={`btn band-picker__btn band-picker__btn--label ${current === b.id ? 'btn--primary' : 'btn--ghost'}`}
+            aria-pressed={current === b.id}
+            onClick={() => onPick(b.id)}
+          >
+            {b.label}
+          </button>
+        ))}
       </div>
       {onCancel && (
         <button className="btn btn--ghost btn--sm" style={{ alignSelf: 'center' }} onClick={onCancel}>

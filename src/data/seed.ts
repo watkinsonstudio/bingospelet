@@ -1,8 +1,6 @@
 import { FREE_CELL_INDEX, type DataStore, type Player, type Task, type Week } from './types';
 import { ROSTER } from './roster';
-import { ADVENT_YEAR, adventCalendar, buildAdventDoors } from './adventSeed';
-import { birthYearsForSlug } from './teamAges';
-import { defaultAgeBand } from '../domain/ageBands';
+import { adventCalendar, buildAdventDoors } from './adventSeed';
 
 // ---------------------------------------------------------------------------
 // Klubb, lag och trupper – byggs från föreningens riktiga medlemslista
@@ -13,7 +11,8 @@ const CLUB_ID = 'club-skultuna';
 
 const club = { id: CLUB_ID, name: 'Skultuna IS' };
 
-const PLAYER_COLORS = [
+/** Spelarnas färger, i tur och ordning inom laget. Även för spelare som lägger till sig själva. */
+export const PLAYER_COLORS: readonly string[] = [
   '#e11d48',
   '#2563eb',
   '#16a34a',
@@ -26,6 +25,35 @@ const PLAYER_COLORS = [
 ];
 const COACH_COLOR = '#475569';
 
+/** Lag-id i datalagret är "team-<slug>". */
+const TEAM_ID_PREFIX = 'team-';
+export const teamSlug = (teamId: string): string =>
+  teamId.startsWith(TEAM_ID_PREFIX) ? teamId.slice(TEAM_ID_PREFIX.length) : teamId;
+
+/**
+ * Stabil nyckel för ett namn: gemener, å/ä → a, ö → o och övriga tecken utanför
+ * a–z0–9 → "-". "Stella Lö" → "stella-lo". Namnen är unika inom ett lag.
+ */
+export function playerKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[åä]/g, 'a')
+    .replace(/ö/g, 'o')
+    .replace(/[^a-z0-9]/g, '-');
+}
+
+/**
+ * Spelar-id byggs av lag och namn, inte av placeringen i listan, så att id:t
+ * står kvar när trupplistan byggs om (se migreringen i localStore.ts).
+ */
+export const rosterPlayerId = (slug: string, name: string): string => `p-${slug}-${playerKey(name)}`;
+
+/** Markör i id:t för spelare som lagt till sig själva vid inloggningen. */
+const SELF_ADDED_MARK = '-ny-';
+export const selfAddedPlayerId = (teamId: string, unique: string): string =>
+  `p-${teamSlug(teamId)}${SELF_ADDED_MARK}${unique}`;
+export const isSelfAddedPlayerId = (playerId: string): boolean => playerId.includes(SELF_ADDED_MARK);
+
 const teams = ROSTER.map((t) => ({
   id: `team-${t.slug}`,
   clubId: CLUB_ID,
@@ -35,14 +63,14 @@ const teams = ROSTER.map((t) => ({
 
 const players: Player[] = ROSTER.flatMap((team) => {
   let colorIndex = 0;
-  return team.members.map((m, i) => ({
-    id: `p-${team.slug}-${i}`,
+  return team.members.map((m) => ({
+    id: rosterPlayerId(team.slug, m.name),
     teamId: `team-${team.slug}`,
     firstName: m.name,
     color: m.role === 'coach' ? COACH_COLOR : PLAYER_COLORS[colorIndex++ % PLAYER_COLORS.length],
     role: m.role,
-    // Julkalenderns åldersindelning: förvald om lagets födelseår avgör, annars null (spelaren väljer).
-    ageBand: defaultAgeBand(m.role, birthYearsForSlug(team.slug), ADVENT_YEAR),
+    // Julkalenderns åldersindelning, uträknad från födelseåret när listan byggdes (coacher 16+).
+    ageBand: m.ageBand,
   }));
 });
 
@@ -195,7 +223,8 @@ function freeTask(weekId: string): Task {
 // v3: riktiga trupper (namnkrockar disambiguerade, Fotbollskul Damer borttagen).
 // v4: adventskalendern. v3-data migreras (se localStore.ts) så att inget försvinner.
 // v5: åldersindelning per spelare (Player.ageBand) och laget Fotbollskul 18/19 heter P19.
-export const SEED_VERSION = 5;
+// v6: ny trupplista, stabila spelar-id:n (lag + namn) och indelningen direkt från listan.
+export const SEED_VERSION = 6;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {

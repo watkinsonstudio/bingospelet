@@ -29,14 +29,17 @@ npm run typecheck  # endast typkontroll
 På inloggningssidan listas lagkoderna (från `src/data/roster.ts`). Ange en och välj ett
 namn – inga lösenord. Några att börja med:
 
-| Lag     | Kod     | Roll att testa                                                         |
-| ------- | ------- | ---------------------------------------------------------------------- |
-| F11-13  | `F1113` | `Alva H` (spelare, väljer födelseår i julkalendern) eller `Adnan B` (coach) |
-| P18     | `P18`   | `Alfred W` (spelare, julkalender för 8–9 år)                           |
-| P19     | `P19`   | `Abdiwaasac M` (spelare, 7 år och yngre) eller `Peter K` (coach)       |
-| Herrlag | `HERR`  | `Adam H` (spelare, 16 år och äldre)                                    |
+| Lag     | Kod     | Roll att testa                                                    |
+| ------- | ------- | ----------------------------------------------------------------- |
+| F11-13  | `F1113` | `Alva H` (spelare, 14–15 år) eller `Adnan B` (coach)              |
+| P18     | `P18`   | `Alfred W` (spelare, julkalender för 8–9 år)                      |
+| P19     | `P19`   | `Abdiwaasac M` (spelare, 7 år och yngre) eller `Peter K` (coach)  |
+| Herrlag | `HERR`  | `Adam H` (spelare, 16 år och äldre)                               |
 
 Övriga koder: `F1415`, `F1718`, `P1213`, `P1415`, `P1617`, `DIV8`.
+
+Den som inte hittar sitt namn kan trycka **Hittar du inte ditt namn?** under namnlistan
+och lägga till sig själv (se _Trupplistan_ nedan).
 
 All data lagras lokalt i webbläsaren (localStorage). Coach-vyn har en knapp för att
 **nollställa demodatan**.
@@ -81,7 +84,8 @@ supabase/        schema.sql + seed.sql (redo att koppla på)
   gemensamt.
 
 Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts`, plus tester för
-julkalendern, åldersindelningarna, seed-datan och migreringen av sparad data.
+julkalendern, åldersindelningarna, seed-datan, självregistreringen och migreringen av
+sparad data.
 
 ## Julkalendern 🎄
 
@@ -93,11 +97,10 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **Åldersanpassade texter.** Varje lucka har ingress och nivåtexter för sex
   åldersindelningar: 7 år och yngre, 8–9, 10–11, 12–13, 14–15 och 16 år och äldre
   (`src/domain/ageBands.ts`, texterna i `src/data/adventBands/`). Bara texten byts,
-  poängen är samma för alla. Spelare i lag med flera årskullar väljer sitt födelseår
-  första gången de öppnar kalendern; lag med ett födelseår (`src/data/teamAges.ts`)
-  och seniorlag får indelningen förvald, coacher får 16 år och äldre. Indelningen kan
-  bytas via raden ovanför luckorna och coachen kan ändra den under
-  _Coach → Julkalendern → Åldersindelning_.
+  poängen är samma för alla. Varje spelare får sin indelning direkt från trupplistan
+  (uträknad från det verkliga födelseåret när listan byggs, coacher får 16 år och
+  äldre), så ingen behöver välja. Indelningen kan bytas via raden ovanför luckorna och
+  coachen kan ändra den under _Coach → Julkalendern → Åldersindelning_.
 - **Vad som lagras:** bara indelningen per spelare (`Player.ageBand`, `null` = inte
   vald). Inget födelseår eller datum sparas, och texterna slås upp i koden i stället
   för att lagras i localStorage.
@@ -116,10 +119,38 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
   appen som om det vore 7 december. `?datum=idag` återgår till riktigt datum.
 
 Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
-`src/domain/advent.test.ts`. Befintlig data i webbläsaren migreras automatiskt
-(schemaversion 3 → 4 → 5, se `migrate()` i `src/data/localStore.ts`); inget raderas.
-I v5 får befintliga spelare sin indelning och laget Fotbollskul 18/19 heter P19
-(kod `P19`).
+`src/domain/advent.test.ts`.
+
+## Trupplistan
+
+Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
+föreningens medlemsexport. Redigera den inte för hand. Så uppdateras den:
+
+```bash
+python3 scripts/build-roster.py <export.xlsx>
+```
+
+Exporten innehåller personnummer och får **aldrig** checkas in (`*.xlsx` ligger i
+`.gitignore`). Bara förnamn, efternamnets första bokstav, roll och åldersindelning
+hamnar i `roster.ts`; själva födelseåret lagras inte.
+
+- **Stabila id:n.** Spelar-id byggs av lag och namn, inte av placeringen i listan:
+  `p-<lag>-<namn>` med namnet i gemener, å/ä → a, ö → o och övriga tecken → `-`
+  (`Stella Lö` i F17-18 blir `p-f1718-stella-lo`). Namnen är unika inom ett lag.
+- **Schemaversion 6.** Sparad data i webbläsaren migreras automatiskt
+  (v3 → v4 → v5 → v6, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
+  från trupplistan och gamla spelare matchas på lag + namn. Resultat flyttas till
+  det nya id:t, en spelare som försvunnit ur listan behålls om hen har resultat och
+  en sparad inloggning följer med till det nya id:t. Inget resultat försvinner.
+  När listan byggs om igen: höj `SEED_VERSION` i `src/data/seed.ts` och kör samma
+  avstämning (`syncRosterWithSeed`) i ett nytt migreringssteg.
+- **Självregistrering.** Saknas någon i listan kan hen lägga till sig själv på
+  inloggningen (förnamn, första bokstaven i efternamnet och födelseåret bland lagets
+  år, som blir indelningen; lagens år finns i `src/data/teamAges.ts`, seniorlag får
+  16 år och äldre utan fråga). Sådana spelare får id `p-<lag>-ny-<slumpid>`, behålls
+  alltid vid migreringar och markeras med _(tillagd själv)_ under
+  _Coach → Julkalendern → Åldersindelning_. Coachen ser då vem som ska läggas in i
+  föreningens register.
 
 ## Koppla mot Supabase
 
@@ -141,7 +172,8 @@ Domänlogiken och alla vyer fungerar oförändrat – bara datalagret byts ut.
 ## GDPR
 
 Spelarna är minderåriga, så appen är medvetet snål: ingen e-post, inga lösenord,
-inga kontaktuppgifter. Endast förnamn (och en färg) lagras. Inloggning sker med en
+inga kontaktuppgifter. Endast förnamn och efternamnets första bokstav (plus en färg
+och åldersindelning) lagras. Inloggning sker med en
 lag-kod + namnval.
 
 ## Öppna frågor från spec (avsnitt 8) – så här är de lösta i v1

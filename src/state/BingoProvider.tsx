@@ -4,11 +4,12 @@ import { repository } from '../data/repository';
 import { uid } from '../lib/uid';
 import type { DataStore, Level, Task, Week } from '../data/types';
 import { FREE_CELL_INDEX } from '../data/types';
-import { getActiveWeek, getAdventCalendar, getClubWeeks, getPlayer } from '../domain/selectors';
+import { getActiveWeek, getAdventCalendar, getClubWeeks, getPlayer, getTeamMembers } from '../domain/selectors';
 import { getNow } from '../lib/today';
 import type { AgeBandId } from '../domain/ageBands';
-
-const AUTH_KEY = 'sommarbingo:auth';
+import { buildSelfAddedPlayer, nameTaken } from '../domain/players';
+import { ADVENT_YEAR } from '../data/adventSeed';
+import { clearAuth, readAuth, writeAuth } from '../data/localStore';
 export const CLUB_ID = 'club-skultuna';
 
 interface BingoContextValue {
@@ -37,6 +38,12 @@ interface BingoContextValue {
   setAdventAllOpen: (teamId: string, open: boolean) => Promise<void>;
   /** Julkalenderns åldersindelning. Spelaren väljer sin egen, coachen kan ändra för laget. */
   setPlayerAgeBand: (playerId: string, band: AgeBandId | null) => Promise<void>;
+  /**
+   * Lägger till en spelare som saknas i trupplistan och loggar in direkt.
+   * `name` kommer från formatSelfAddedName, `birthYear` är null för lag utan år.
+   * Returnerar false (och skapar inget) om namnet redan finns i laget.
+   */
+  addSelf: (teamId: string, name: string, birthYear: number | null) => Promise<boolean>;
   resetDemo: () => Promise<void>;
 }
 
@@ -184,6 +191,31 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     setDb(await repository.setPlayerAgeBand(playerId, band));
   }, []);
 
+  const addSelf = useCallback(
+    async (teamId: string, name: string, birthYear: number | null) => {
+      if (!db) return false;
+      const members = getTeamMembers(db, teamId);
+      if (nameTaken(members, name)) return false;
+      const player = buildSelfAddedPlayer({
+        teamId,
+        name,
+        birthYear,
+        members,
+        calendarYear: ADVENT_YEAR,
+        unique: uid(),
+      });
+      const next = await repository.addPlayer(player);
+      setDb(next);
+      if (!getPlayer(next, player.id)) return false;
+      writeAuth(player.id);
+      setCurrentPlayerId(player.id);
+      setSelectedTeamId(player.teamId);
+      setSelectedWeekId(getActiveWeek(next, CLUB_ID)?.id ?? null);
+      return true;
+    },
+    [db],
+  );
+
   const resetDemo = useCallback(async () => {
     const next = await repository.reset();
     setDb(next);
@@ -218,6 +250,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       clearDoor,
       setAdventAllOpen,
       setPlayerAgeBand,
+      addSelf,
       resetDemo,
     };
   }, [
@@ -240,6 +273,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     clearDoor,
     setAdventAllOpen,
     setPlayerAgeBand,
+    addSelf,
     resetDemo,
   ]);
 
@@ -255,28 +289,4 @@ export function useBingo(): BingoContextValue {
   const ctx = useContext(BingoContext);
   if (!ctx) throw new Error('useBingo måste användas inom BingoProvider');
   return ctx;
-}
-
-// --- Persistens av inloggning ------------------------------------------------
-
-function readAuth(): string | null {
-  try {
-    return localStorage.getItem(AUTH_KEY);
-  } catch {
-    return null;
-  }
-}
-function writeAuth(playerId: string): void {
-  try {
-    localStorage.setItem(AUTH_KEY, playerId);
-  } catch {
-    /* ignore */
-  }
-}
-function clearAuth(): void {
-  try {
-    localStorage.removeItem(AUTH_KEY);
-  } catch {
-    /* ignore */
-  }
 }

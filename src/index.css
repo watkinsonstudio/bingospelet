@@ -1085,10 +1085,11 @@ textarea.input {
 
 .name-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 .name-chip {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1113,6 +1114,23 @@ textarea.input {
   border-radius: var(--radius-full);
   padding: 2px 7px;
   font-weight: var(--fw-bold);
+}
+
+/* "Hittar du inte ditt namn?": spelaren lägger till sig själv */
+.add-self {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+.input--initial {
+  width: 72px;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: var(--fw-bold);
+}
+.year-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: var(--space-2);
 }
 
 .login__hint {
@@ -1656,6 +1674,10 @@ textarea.input {
   align-items: center;
   gap: var(--space-2);
   font-size: 0.9rem;
+}
+.band-list__self {
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
 }
 .band-list__select {
   width: auto;

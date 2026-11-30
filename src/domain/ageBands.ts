@@ -57,22 +57,6 @@ export const ageBandLabel = (id: AgeBandId): string => getAgeBand(id).label;
 export const isAgeBandId = (value: unknown): value is AgeBandId => AGE_BANDS.some((b) => b.id === value);
 
 /**
- * Förvald indelning för en medlem utifrån lagets födelseår:
- * - coacher och seniorlag (inga år) → 16 år och äldre
- * - lag med exakt ett födelseår → den indelningen
- * - lag med flera födelseår → null, spelaren väljer själv
- */
-export function defaultAgeBand(
-  role: 'player' | 'coach',
-  teamBirthYears: readonly number[],
-  calendarYear: number,
-): AgeBandId | null {
-  if (role === 'coach' || teamBirthYears.length === 0) return 'a16';
-  if (teamBirthYears.length === 1) return ageBandForBirthYear(teamBirthYears[0], calendarYear);
-  return null;
-}
-
-/**
  * Luckan med ingress och nivåtexter för en åldersindelning. Texterna slås upp på
  * luckans dag. Utan indelning (null) eller om en text saknas används luckans egna.
  * Poäng, titel, emoji och plats är desamma för alla.

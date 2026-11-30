@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { FREE_CELL_INDEX, type Player, type Task } from '../data/types';
 import { AGE_BANDS, isAgeBandId, type AgeBandId } from '../domain/ageBands';
+import { isSelfAddedPlayerId } from '../data/seed';
 import {
   adventAllOpenFor,
   getActiveWeek,
@@ -212,7 +213,10 @@ function AgeBandList({
       <div className="band-list__rows">
         {players.map((p) => (
           <label key={p.id} className="band-list__row">
-            <span className="grow">{p.firstName}</span>
+            <span className="grow">
+              {p.firstName}
+              {isSelfAddedPlayerId(p.id) && <span className="band-list__self"> (tillagd själv)</span>}
+            </span>
             <select
               className="input band-list__select"
               value={p.ageBand ?? ''}
