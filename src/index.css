@@ -96,6 +96,22 @@
   color-scheme: light;
 }
 
+/* Julnatt: i julsäsongen är Arena tallgrön natt i stället för grå. Samma steg
+   som systemets Arena-ytor (sunken < surface < container < raised), men tonade
+   mot loggans tall (sis-green). Mässingen och tröjans röda står kvar som accent.
+   data-season="jul" sätts på <html> i App.tsx. Bruk påverkas inte. */
+[data-season='jul'][data-theme='arena'],
+[data-season='jul'] [data-theme='arena'] {
+  --surface: #0d1713;
+  --surface-sunken: #08100c;
+  --surface-container: #13241c;
+  --surface-raised: #1c3428;
+  --surface-featured: #2b2c19;
+  --glass: rgba(13, 23, 19, 0.86);
+  --control-border: rgba(229, 226, 225, 0.42);
+  --color-border: rgba(233, 193, 118, 0.16);
+}
+
 :root {
   /* Form: skarpa hörn överallt (radius-sharp, aldrig över radius-max).
      Bara loggan och toastens ikon är runda. */

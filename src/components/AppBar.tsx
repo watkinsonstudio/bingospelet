@@ -3,7 +3,8 @@ import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
-import { clubLogo } from '../data/brand';
+import { logoFor } from '../data/brand';
+import { surfaceFor } from '../lib/surface';
 
 export function AppBar() {
   const { db, currentPlayerId, selectedTeamId, selectedWeekId, isCoach, selectTeam, selectWeek, logout } = useBingo();
@@ -24,8 +25,8 @@ export function AppBar() {
     <header className="appbar">
       <div className="appbar__row">
         <div className="appbar__club">
-          {/* Klubbens egna tecken först: loggan i original, size-logo (34 px). */}
-          <img className="appbar__logo" src={clubLogo} width={34} height={34} alt="" aria-hidden />
+          {/* Klubbens egna tecken först: vit logga på Arena, färg på Bruk (34 px). */}
+          <img className="appbar__logo" src={logoFor(surfaceFor(pathname, true))} width={34} height={34} alt="" aria-hidden />
           <div className="appbar__titles">
             <div className="appbar__club-name">
               <span className="appbar__club-text">{BETA ? 'Julkalendern' : club?.name ?? 'Föreningen'}</span>

@@ -8,7 +8,7 @@ import { Avatar } from '../components/Avatar';
 import { IconBall } from '../components/icons';
 import { getNow, isChristmasSeason } from '../lib/today';
 import { graphic } from '../data/adventImages';
-import { clubLogo } from '../data/brand';
+import { clubLogoWhite } from '../data/brand';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 /** Julens bakgrund till inloggningen: det svaga mönstret som CSS-variabel. */
@@ -187,7 +187,7 @@ export function LoginScreen() {
           </div>
         )}
         <div className="login__club">
-          <img className="login__logo" src={clubLogo} width={34} height={34} alt="" aria-hidden />
+          <img className="login__logo" src={clubLogoWhite} width={34} height={34} alt="" aria-hidden />
           {club?.name ?? 'Föreningen'}
         </div>
         <div className="login__title">{christmas ? 'Julkalendern' : 'Sommarbingo'}</div>

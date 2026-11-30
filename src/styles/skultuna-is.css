@@ -1124,7 +1124,7 @@ select.input option {
 .advent-hero {
   border-radius: var(--radius-sharp);
   box-shadow: none;
-  background: linear-gradient(90deg, #131313 0%, #131313 45%, #1f2130 100%);
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-sunken) 45%, #1f2130 100%);
   color: var(--on-photo);
 }
 .advent-hero__content {

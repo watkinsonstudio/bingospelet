@@ -52,8 +52,10 @@ för att **nollställa demodatan**; med gemensam databas (se nedan) är den knap
   systemets form: Lexend och Inter, skarpa hörn, mässingens linje på kort,
   tröjränderna ovanför fliklisten och klubbens logga i sidhuvudet. Ytan väljs per
   vy i `App.tsx`: **Arena** (mörk, mässing) för kalendern, bingon och inloggningen,
-  **Bruk** (papper) för tränarvyn och "Tyck till". Julbilderna står på Bruks papper
-  i båda ytorna. Ny version av systemet: kopiera in dess `tokens.css` (bara
+  **Bruk** (papper) för tränarvyn och "Tyck till". I julsäsongen är Arena tonad mot
+  loggans tall (julnatt, `data-season="jul"` i `src/index.css`) i stället för grå.
+  Loggan är vit på Arena och i färg på Bruk (`src/data/brand.ts`). Julbilderna står
+  på Bruks papper i båda ytorna. Ny version av systemet: kopiera in dess `tokens.css` (bara
   variablerna).
 
 ```
