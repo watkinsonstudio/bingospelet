@@ -54,6 +54,18 @@ export function isSimulatedDate(): boolean {
   return typeof window !== 'undefined' && readOverride() !== null;
 }
 
+/**
+ * Appen är just nu Julkalendern året om: inloggning, startsida och meny är
+ * kalenderns. Sätt till false för att låta sommarbingon ta över utanför julen.
+ */
+export const ADVENT_ALWAYS = true;
+
+/**
+ * Sommarbingons flikar, veckor och verktyg. Spelare ser dem aldrig under
+ * julkalendern; coacher har dem kvar så länge detta är true.
+ */
+export const SUMMER_BINGO = false;  // sommarbingon är helt dold
+
 /** Första advent: söndagen fyra veckor före juldagens närmast föregående söndag (27 nov–3 dec). */
 export function firstAdvent(year: number): Date {
   const christmas = new Date(year, 11, 25);
@@ -62,10 +74,16 @@ export function firstAdvent(year: number): Date {
 }
 
 /**
- * Julsäsong: från första advent fram till trettondedag jul. Då visar appen
+ * Julsäsong: från första advent fram till trettondedag jul, eller alltid
+ * när ADVENT_ALWAYS är satt. Då visar appen
  * julkalendern (med nedräkning fram till 1 december) i stället för sommarbingon.
  */
 export function isChristmasSeason(now: Date = getNow()): boolean {
+  return ADVENT_ALWAYS || isChristmasByDate(now);
+}
+
+/** Datumregeln för julsäsongen, utan hänsyn till ADVENT_ALWAYS. */
+export function isChristmasByDate(now: Date = getNow()): boolean {
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (now.getMonth() === 0) return now.getDate() <= 6;
   return day >= firstAdvent(now.getFullYear());

@@ -11,6 +11,11 @@ const BETA_PREFIX = BETA_ALL_OPEN ? 'julkalender-beta-oppen' : 'julkalender-beta
 const STORAGE_KEY = BETA ? `${BETA_PREFIX}:db` : 'sommarbingo:db';
 /** Sparad inloggning: spelar-id för den som är inloggad på enheten. */
 const AUTH_KEY = BETA ? `${BETA_PREFIX}:auth` : 'sommarbingo:auth';
+/**
+ * Personliga koder i demoläget (bara saltade avtryck, aldrig koderna). Egen
+ * nyckel, så att de aldrig hamnar i datalagret ovan.
+ */
+export const PIN_STORAGE_KEY = BETA ? `${BETA_PREFIX}:pins` : 'sommarbingo:pins';
 
 /** Resultatet av en migrering: datan och vilka spelar-id:n som bytts. */
 export interface MigrationResult {

@@ -10,6 +10,8 @@ import type { AgeBandId } from '../domain/ageBands';
 import { buildSelfAddedPlayer, nameTaken } from '../domain/players';
 import { ADVENT_YEAR } from '../data/adventSeed';
 import { clearAuth, readAuth, writeAuth } from '../data/localStore';
+import type { PinCheckResult } from '../data/pin';
+import { BETA } from '../beta/config';
 import { PERSON_GROUPS } from '../data/seed';
 import { linkedIds } from '../domain/linkedPlayers';
 export const CLUB_ID = 'club-skultuna';
@@ -32,8 +34,39 @@ interface BingoContextValue {
   selectedWeekId: string | null;
   isCoach: boolean;
 
+  /**
+   * Personlig kod: id:n för alla som valt en kod, eller null om listan inte
+   * gått att hämta (eller i betan, där koder inte används).
+   */
+  pinOwners: ReadonlySet<string> | null;
+  /**
+   * true när den inloggade på enheten inte har valt någon kod än. Appen visar
+   * då "Skydda ditt namn med en kod" i stället för kalendern.
+   */
+  needsPin: boolean;
+
   // Åtgärder
+  /** Loggar in direkt, utan kod. Bara för betans snabbstart (påhittade spelare). */
   login: (playerId: string) => void;
+  /** Hämtar om vilka som har kod. Returnerar false vid nätverksfel. */
+  refreshPins: () => Promise<boolean>;
+  /**
+   * Kontrollerar en kod. Loggar inte in: vid 'ok' anropar inloggningen
+   * finishPinLogin (efter sin lilla bekräftelse). Kastar vid nätverksfel.
+   */
+  checkPin: (playerId: string, pin: string) => Promise<PinCheckResult>;
+  /**
+   * Väljer en ny kod. true = koden sparades; anropa då finishPinLogin.
+   * false = någon hann välja en kod för namnet först. Kastar vid nätverksfel.
+   */
+  choosePin: (playerId: string, pin: string) => Promise<boolean>;
+  /**
+   * Avslutar en lyckad kodinloggning: noterar att namnet har kod och loggar in
+   * (om det inte redan är den inloggade). Anropas bara efter 'ok'/true ovan.
+   */
+  finishPinLogin: (playerId: string) => void;
+  /** Coachen nollställer en kod. Kastar vid nätverksfel. */
+  resetPin: (playerId: string) => Promise<void>;
   logout: () => void;
   selectTeam: (teamId: string) => void;
   selectWeek: (weekId: string) => void;
@@ -49,11 +82,12 @@ interface BingoContextValue {
   /** Julkalenderns åldersindelning. Spelaren väljer sin egen, coachen kan ändra för laget. */
   setPlayerAgeBand: (playerId: string, band: AgeBandId | null) => Promise<void>;
   /**
-   * Lägger till en spelare som saknas i trupplistan och loggar in direkt.
-   * `name` kommer från formatSelfAddedName, `birthYear` är null för lag utan år.
-   * Returnerar false (och skapar inget) om namnet redan finns i laget.
+   * Lägger till en spelare som saknas i trupplistan. Hen loggas inte in förrän
+   * hen valt en kod. `name` kommer från formatSelfAddedName, `birthYear` är null
+   * för lag utan år. Returnerar den nya spelarens id, eller null (och skapar
+   * inget) om namnet redan finns i laget eller sparningen misslyckades.
    */
-  addSelf: (teamId: string, name: string, birthYear: number | null) => Promise<boolean>;
+  addSelf: (teamId: string, name: string, birthYear: number | null) => Promise<string | null>;
   resetDemo: () => Promise<void>;
   /** Hämtar alla ledares adventsresultat (Ledartoppen). Tyst vid fel. */
   refreshLeaders: () => Promise<void>;
@@ -84,16 +118,28 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const [selectedWeekId, setSelectedWeekId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [pinOwners, setPinOwners] = useState<ReadonlySet<string> | null>(null);
+  /**
+   * Har "Skydda ditt namn" visats för den inloggade ligger den kvar tills en
+   * kod valts eller skrivits (även om någon annan hinner välja en kod för
+   * namnet under tiden), eller tills hen loggar ut.
+   */
+  const [pinPromptFor, setPinPromptFor] = useState<string | null>(null);
 
-  // Ladda datalager + ev. sparad inloggning vid start.
+  // Ladda datalager + ev. sparad inloggning vid start. Vilka som har kod hämtas
+  // samtidigt, så att "Skydda ditt namn" inte blinkar förbi. Går listan inte att
+  // hämta startar appen ändå och försöker igen senare.
   useEffect(() => {
     let active = true;
     setLoadError(false);
-    repository
-      .getSnapshot()
-      .then((snapshot) => {
+    Promise.all([
+      repository.getSnapshot(),
+      BETA ? Promise.resolve(null) : repository.playersWithPin().catch(() => null),
+    ])
+      .then(([snapshot, pins]) => {
         if (!active) return;
         setDb(snapshot);
+        if (pins) setPinOwners(new Set(pins));
         const savedPlayerId = readAuth();
         const player = savedPlayerId ? getPlayer(snapshot, savedPlayerId) : null;
         if (player) {
@@ -153,6 +199,38 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewedTeamId, db !== null]);
 
+  const refreshPins = useCallback(async () => {
+    if (BETA) return true;
+    try {
+      setPinOwners(new Set(await repository.playersWithPin()));
+      return true;
+    } catch (err) {
+      console.warn('Kunde inte hämta vilka som har kod', err);
+      return false;
+    }
+  }, []);
+
+  // Misslyckades hämtningen vid start: försök igen varje minut tills den lyckas.
+  const pinsMissing = !BETA && db !== null && pinOwners === null;
+  useEffect(() => {
+    if (!pinsMissing) return;
+    const timer = window.setInterval(() => void refreshPins(), REFRESH_MS);
+    document.addEventListener('visibilitychange', refreshPins);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshPins);
+    };
+  }, [pinsMissing, refreshPins]);
+
+  const markPin = useCallback((playerId: string, has: boolean) => {
+    setPinOwners((prev) => {
+      const next = new Set(prev ?? []);
+      if (has) next.add(playerId);
+      else next.delete(playerId);
+      return next;
+    });
+  }, []);
+
   const isCoach = useMemo(() => {
     if (!db || !currentPlayerId) return false;
     return getPlayer(db, currentPlayerId)?.role === 'coach';
@@ -171,8 +249,53 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
+  const checkPin = useCallback(
+    async (playerId: string, pin: string) => {
+      const result = await repository.checkPin(playerId, pin);
+      if (result === 'none') markPin(playerId, false);
+      else if (result !== 'ok') markPin(playerId, true);
+      return result;
+    },
+    [markPin],
+  );
+
+  const choosePin = useCallback(
+    async (playerId: string, pin: string) => {
+      const set = await repository.setPin(playerId, pin);
+      // Sattes den inte har någon annan redan en kod för namnet.
+      if (!set) markPin(playerId, true);
+      return set;
+    },
+    [markPin],
+  );
+
+  const finishPinLogin = useCallback(
+    (playerId: string) => {
+      markPin(playerId, true);
+      setPinPromptFor(null);
+      if (playerId !== currentPlayerId) login(playerId);
+    },
+    [currentPlayerId, login, markPin],
+  );
+
+  const missingPin =
+    !BETA && currentPlayerId !== null && pinOwners !== null && !pinOwners.has(currentPlayerId);
+  useEffect(() => {
+    if (missingPin) setPinPromptFor(currentPlayerId);
+  }, [missingPin, currentPlayerId]);
+  const needsPin = missingPin || (currentPlayerId !== null && pinPromptFor === currentPlayerId);
+
+  const resetPin = useCallback(
+    async (playerId: string) => {
+      await repository.resetPin(playerId);
+      markPin(playerId, false);
+    },
+    [markPin],
+  );
+
   const logout = useCallback(() => {
     clearAuth();
+    setPinPromptFor(null);
     setCurrentPlayerId(null);
     setSelectedTeamId(null);
     setSelectedWeekId(null);
@@ -282,9 +405,9 @@ export function BingoProvider({ children }: { children: ReactNode }) {
 
   const addSelf = useCallback(
     async (teamId: string, name: string, birthYear: number | null) => {
-      if (!db) return false;
+      if (!db) return null;
       const members = getTeamMembers(db, teamId);
-      if (nameTaken(members, name)) return false;
+      if (nameTaken(members, name)) return null;
       const player = buildSelfAddedPlayer({
         teamId,
         name,
@@ -299,15 +422,11 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         console.error(err);
         window.alert(SAVE_ERROR);
-        return false;
+        return null;
       }
       setDb(next);
-      if (!getPlayer(next, player.id)) return false;
-      writeAuth(player.id);
-      setCurrentPlayerId(player.id);
-      setSelectedTeamId(player.teamId);
-      setSelectedWeekId(getActiveWeek(next, CLUB_ID)?.id ?? null);
-      return true;
+      // Inloggningen sker först när hen valt en kod (LoginScreen).
+      return getPlayer(next, player.id) ? player.id : null;
     },
     [db],
   );
@@ -348,7 +467,14 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       selectedTeamId: teamId,
       selectedWeekId: weekId,
       isCoach,
+      pinOwners,
+      needsPin,
       login,
+      refreshPins,
+      checkPin,
+      choosePin,
+      finishPinLogin,
+      resetPin,
       logout,
       selectTeam,
       selectWeek,
@@ -372,7 +498,14 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     selectedTeamId,
     selectedWeekId,
     isCoach,
+    pinOwners,
+    needsPin,
     login,
+    refreshPins,
+    checkPin,
+    choosePin,
+    finishPinLogin,
+    resetPin,
     logout,
     selectTeam,
     selectWeek,

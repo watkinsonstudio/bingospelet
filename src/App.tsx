@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { isChristmasSeason } from './lib/today';
+import { isChristmasSeason, SUMMER_BINGO } from './lib/today';
 import { useBingo } from './state/BingoProvider';
 import { AppBar } from './components/AppBar';
 import { BottomNav } from './components/BottomNav';
 import { LoginScreen } from './screens/LoginScreen';
+import { ProtectNameScreen } from './screens/PinStep';
+import { getPlayer } from './domain/selectors';
 import { MyCardScreen } from './screens/MyCardScreen';
 import { TeamCardScreen } from './screens/TeamCardScreen';
 import { LeaderboardScreen } from './screens/LeaderboardScreen';
@@ -19,7 +21,7 @@ import { EASE, gsap, prefersReducedMotion, useGSAP } from './motion/gsap';
 import { seasonNow, surfaceFor } from './lib/surface';
 
 export default function App() {
-  const { currentPlayerId, isCoach } = useBingo();
+  const { db, currentPlayerId, isCoach, needsPin } = useBingo();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -75,12 +77,16 @@ export default function App() {
         },
       );
     },
-    { dependencies: [pathname, currentPlayerId] },
+    { dependencies: [pathname, currentPlayerId, needsPin] },
   );
 
   if (!currentPlayerId) {
     return BETA ? <BetaWelcome /> : <LoginScreen />;
   }
+
+  // Inloggad på enheten men utan egen kod: välj en först (går inte att hoppa över).
+  const me = needsPin ? getPlayer(db, currentPlayerId) : null;
+  if (me) return <ProtectNameScreen key={me.id} player={me} />;
 
   if (BETA) {
     // Testversionen visar bara julkalendern, feedback och tränarvyn.
@@ -101,14 +107,19 @@ export default function App() {
   }
 
   if (isChristmasSeason()) {
-    // I julsäsongen visas bara julkalendern och coachvyn. Sommarbingons vyer
-    // är dolda och deras adresser leder till kalendern.
+    // I julsäsongen ser spelare bara julkalendern: sommarbingons adresser
+    // leder till kalendern. Coacher har bingons vyer kvar.
+    const bingo = isCoach && SUMMER_BINGO;
     return (
       <div className="app-shell">
         <AppBar />
         <main className="app-main" ref={mainRef}>
           <Routes>
             <Route path="/advent" element={<AdventScreen />} />
+            {bingo && <Route index element={<MyCardScreen />} />}
+            {bingo && <Route path="/lag" element={<TeamCardScreen />} />}
+            {bingo && <Route path="/topplista" element={<LeaderboardScreen />} />}
+            {bingo && <Route path="/final" element={<FinalScreen />} />}
             <Route path="/coach" element={isCoach ? <CoachScreen /> : <Navigate to="/advent" replace />} />
             <Route path="*" element={<Navigate to="/advent" replace />} />
           </Routes>

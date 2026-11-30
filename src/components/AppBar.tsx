@@ -3,6 +3,7 @@ import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
+import { SUMMER_BINGO } from '../lib/today';
 import { logoFor } from '../data/brand';
 import { surfaceFor } from '../lib/surface';
 import { SOMMARBINGO_WEEKS } from '../lib/features';
@@ -20,7 +21,7 @@ export function AppBar() {
   // Den är dold tills vidare (se SOMMARBINGO_WEEKS), och betan har ingen
   // sommarbingo, så där behövs den aldrig.
   const { pathname } = useLocation();
-  const showWeeks = SOMMARBINGO_WEEKS && !BETA && pathname !== '/advent';
+  const showWeeks = SUMMER_BINGO && SOMMARBINGO_WEEKS && !BETA && pathname !== '/advent';
   const role = BETA ? 'Tränare' : 'Coach';
 
   return (

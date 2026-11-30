@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { uid } from '../lib/uid';
 import type { BingoRepository } from './repository';
 import { SEED_VERSION } from './seed';
+import { isPinCheckResult, type PinCheckResult } from './pin';
 import type { AgeBandId } from '../domain/ageBands';
 import {
   FREE_CELL_INDEX,
@@ -322,6 +323,38 @@ export class SupabaseRepository implements BingoRepository {
     const db = this.requireDb();
     this.db = { ...db, players: [...db.players, toPlayer(data as Row)] };
     return snapshot(this.db);
+  }
+
+  // --- Personlig kod (PIN) ---------------------------------------------------
+  // Bara via databasfunktionerna i supabase/pin.sql; tabellen player_pins går
+  // inte att läsa från appen. Koden skickas till funktionen och glöms sedan.
+
+  async playersWithPin(): Promise<string[]> {
+    const { data, error } = await this.client.rpc('players_with_pin');
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error('Oväntat svar från players_with_pin.');
+    // "setof text" kommer som en lista med strängar (äldre API-versioner: objekt).
+    return (data as unknown[]).map((v) =>
+      typeof v === 'string' ? v : String((v as Record<string, unknown>)?.players_with_pin ?? ''),
+    ).filter(Boolean);
+  }
+
+  async setPin(playerId: string, pin: string): Promise<boolean> {
+    const { data, error } = await this.client.rpc('set_player_pin', { p_player_id: playerId, p_pin: pin });
+    if (error) throw error;
+    return data === true;
+  }
+
+  async checkPin(playerId: string, pin: string): Promise<PinCheckResult> {
+    const { data, error } = await this.client.rpc('check_player_pin', { p_player_id: playerId, p_pin: pin });
+    if (error) throw error;
+    if (!isPinCheckResult(data)) throw new Error('Oväntat svar från check_player_pin.');
+    return data;
+  }
+
+  async resetPin(playerId: string): Promise<void> {
+    const { error } = await this.client.rpc('reset_player_pin', { p_player_id: playerId });
+    if (error) throw error;
   }
 
   /** Nollställning finns inte mot den delade databasen – den skulle radera allas resultat. */

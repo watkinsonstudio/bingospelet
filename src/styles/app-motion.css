@@ -327,3 +327,201 @@
   color: var(--color-text-muted);
   box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
 }
+
+/* På breda skärmar (dator) hålls inloggningen i telefonbredd och mitt på sidan. */
+.login__brand,
+.login__card {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Personlig kod (PIN): låsmärke i namnlistan, kodsteget och tränarens lista
+   -------------------------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Namnet har en egen kod: ett litet lås längst till höger. */
+.name-chip__lock {
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.pin-step__who {
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+.pin-step__head-text {
+  min-width: 0;
+}
+.pin-step__name {
+  font-weight: var(--fw-black);
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.pin-step__back {
+  flex-shrink: 0;
+}
+.pin-step__why,
+.pin-step__forgot {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+.pin-step__forgot {
+  text-align: center;
+  font-size: 0.82rem;
+}
+.pin-step__label {
+  text-align: center;
+}
+.pin-step__message--info {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-gold-soft);
+  color: var(--color-gold-contrast);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Ett riktigt fält (tangentbord, inklistring, skärmläsare) ligger osynligt
+   ovanpå fyra rutor som visar prickar i stället för siffrorna. */
+.pin-input {
+  position: relative;
+  width: 100%;
+  max-width: 296px;
+  margin-inline: auto;
+}
+.pin-input__field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* under 16px zoomar iOS in */
+  -webkit-text-security: disc;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.pin-input__field::selection {
+  background: transparent;
+}
+.pin-input__boxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.pin-box {
+  display: grid;
+  place-items: center;
+  height: 66px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-surface-2);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pin-input:focus-within .pin-box--active {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+.pin-box--filled {
+  border-color: var(--color-text-muted);
+  background: var(--color-surface);
+}
+.pin-box__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+  opacity: 0;
+  transform: scale(0.2);
+}
+.pin-box--filled .pin-box__dot {
+  opacity: 1;
+  transform: none;
+}
+.pin-input--busy .pin-box__dot {
+  background: var(--color-text-muted);
+}
+.pin-input--ok .pin-box {
+  border-color: var(--color-green);
+  background: var(--color-green-soft);
+}
+.pin-input--ok .pin-box__dot {
+  background: var(--color-green);
+}
+@media (max-width: 380px) {
+  .pin-box {
+    height: 58px;
+  }
+  .pin-input__boxes {
+    gap: var(--space-2);
+  }
+}
+
+/* Tränarvyn: lagets koder */
+.pin-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pin-list__row {
+  min-height: 38px;
+}
+.pin-list__status {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
+}
+.pin-list__status--has {
+  color: var(--color-green);
+  font-weight: var(--fw-semibold);
+}
+.pin-list__reset {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  font-size: 0.78rem;
+}
+.pin-list__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  font-size: 0.85rem;
+}
+.pin-list__confirm > .grow {
+  flex-basis: 100%;
+}
+.pin-list__feedback {
+  font-size: 0.82rem;
+  color: var(--color-green);
+  font-weight: var(--fw-semibold);
+}
+.pin-list__feedback--error {
+  color: var(--color-danger);
+}
