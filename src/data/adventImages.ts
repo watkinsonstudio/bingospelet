@@ -3,6 +3,8 @@
 // scripts/prep-advent-grafik.py, som friläggar motiven och sparar dem i
 // src/assets/advent/ui/. Här slås de upp med namn.
 
+import type { MascotAge } from '../domain/mascot';
+
 const files = import.meta.glob('../assets/advent/ui/*.webp', {
   eager: true,
   import: 'default',
@@ -54,6 +56,16 @@ export type AdventGraphic =
 
 /** Bildadress för en namngiven bild, eller null om filen saknas. */
 export const graphic = (name: AdventGraphic): string | null => byName.get(name) ?? null;
+
+export type MascotPose = 'front' | 'side' | 'cheer' | 'kick';
+
+/**
+ * Tomten i en viss pose och ålder. Den gamla tomten är mascot-<pose>, de yngre
+ * mascot-barn-<pose> och mascot-tonaring-<pose>. Saknas en yngre bild används den
+ * gamla tomten, så appen fungerar innan alla bilder är gjorda.
+ */
+export const mascotGraphic = (pose: MascotPose, age: MascotAge): string | null =>
+  (age === 'gammal' ? null : byName.get(`mascot-${age}-${pose}`)) ?? graphic(`mascot-${pose}`);
 
 /** Illustrationen bakom en lucka, eller null om ingen bild finns. */
 export const doorImage = (day: number): string | null => byName.get(`door-${String(day).padStart(2, '0')}`) ?? null;

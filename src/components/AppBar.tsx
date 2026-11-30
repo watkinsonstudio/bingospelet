@@ -4,7 +4,7 @@ import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
 import { isChristmasSeason } from '../lib/today';
-import { graphic } from '../data/adventImages';
+import { useMascot } from '../state/useMascot';
 
 export function AppBar() {
   const { db, currentPlayerId, selectedTeamId, selectedWeekId, isCoach, selectTeam, selectWeek, logout } = useBingo();
@@ -21,7 +21,8 @@ export function AppBar() {
   const showWeeks = !BETA && pathname !== '/advent';
   const role = BETA ? 'Tränare' : 'Coach';
   // I julsäsongen (och i betan) bär märket kalenderns tomte.
-  const mascot = BETA || isChristmasSeason() ? graphic('mascot-front') : null;
+  const tomte = useMascot('front');
+  const mascot = BETA || isChristmasSeason() ? tomte : null;
 
   return (
     <header className="appbar">

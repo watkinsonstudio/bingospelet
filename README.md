@@ -120,6 +120,13 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
   `src/assets/advent/ui/`. I koden slås de upp med namn via `src/data/adventImages.ts`
   (`graphic('mascot-kick')`, `doorImage(7)`). Bilderna är frilagda med genomskinlig
   bakgrund; dekorativa bilder får `alt=""`.
+- **Tomten följer lagets ålder.** Lag där spelarna mest är 7–9 år får ett tomtebarn,
+  10–15 år en tonårstomte och seniorlag den gamla tomten med vitt skägg (mittenvärdet
+  av spelarnas åldersindelningar, ledarna räknas inte; `src/domain/mascot.ts`). För en
+  coach följer tomten det valda laget. Hämta tomten med `useMascot('cheer')` i stället
+  för `graphic('mascot-cheer')`. Bilderna heter `mascot-barn.webp` och
+  `mascot-tonaring.webp` i `grafik/` (promptar i avsnitt 0.3); saknas en visas den gamla
+  tomten. Inloggningen visar alltid den gamla tomten, eftersom inget lag är valt än.
 - **Poäng:** Lätt 1p, Medel 2p, Svår 3p, plus **⭐ +1p** om luckan klaras samma dag som
   den öppnas. Det belönar att vara med varje dag.
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets

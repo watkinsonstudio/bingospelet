@@ -79,6 +79,32 @@ Show him in 4 poses on one sheet: standing front view, side view, kicking a ball
 Plain flat background #F1EEE8, no text. Aspect ratio 16:9.
 ```
 
+### 0.3 Yngre tomtar (följer lagets ålder)
+
+Tomten i appen följer lagets ålder: lag med mest 7–9-åringar får **tomtebarnet**, lag
+med 10–15-åringar **tonårstomten** och seniorlagen den gamla tomten från 0.2. Gör dem i
+samma konversation som 0.2, så att de ser ut som samma familj. Posernas ordning från
+vänster till höger måste vara densamma som i 0.2, annars hamnar bilderna fel.
+
+Spara som `src/assets/advent/grafik/mascot-barn.webp` och `mascot-tonaring.webp`
+och kör `python3 scripts/prep-advent-grafik.py`. Saknas en bild visas den gamla tomten.
+
+**Tomtebarnet** (`mascot-barn`):
+
+```
+Create a character sheet for "Lilla Bollnissen", the child version of Bollnissen: a Swedish Christmas gnome kid about 8 years old who plays football. Same style, colors and outfit as Bollnissen (long floppy red nisse cap #C1121F with a cream pompom, red football shirt with a gold number 24, dark green shorts, white socks, dark football boots) but clearly a child: NO beard, round rosy cheeks, a few freckles, small button nose, big round curious eyes, a wide happy smile, short tufts of hair under the cap, shorter and chubbier body with a bigger head. Always has a football nearby.
+Show the kid in 4 poses on one sheet, from left to right in exactly this order: standing front view, side view facing right, cheering with both arms up, kicking a ball. Keep generous space between the poses so they do not touch.
+Plain flat background #F1EEE8, no text. Aspect ratio 16:9.
+```
+
+**Tonårstomten** (`mascot-tonaring`):
+
+```
+Create a character sheet for "Unga Bollnissen", the teenage version of Bollnissen: a Swedish Christmas gnome about 14 years old who plays football. Same style, colors and outfit as Bollnissen (long floppy red nisse cap #C1121F with a cream pompom, red football shirt with a gold number 24, dark green shorts, white socks, dark football boots) but clearly a teenager: NO beard, maybe a tiny bit of fuzz on the upper lip, a confident half-smile, shaggy hair sticking out from under the cap, slimmer and taller with longer legs, sporty and a little cool. Always has a football nearby.
+Show the teenager in 4 poses on one sheet, from left to right in exactly this order: standing front view, side view facing right, cheering with both arms up, kicking a ball. Keep generous space between the poses so they do not touch.
+Plain flat background #F1EEE8, no text. Aspect ratio 16:9.
+```
+
 ---
 
 ## 1. De 24 luckorna
@@ -346,6 +372,7 @@ In the established style, 4:5 certificate, cream #FFF6DC background with a gold 
 ## Checklista
 
 - [ ] 0.2 Maskoten
+- [ ] 0.3 Yngre tomtar: tomtebarnet och tonårstomten
 - [ ] 1. Luckor 1–24 (+ bred lucka 24)
 - [ ] 2.1 Framsidor: röd, grön, mörk
 - [ ] 2.2–2.4 Låst, dagens, öppnad

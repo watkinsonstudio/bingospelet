@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 import { graphic } from '../data/adventImages';
+import { useMascot } from '../state/useMascot';
 
 // Små rörelser som gör julkalendern levande, byggda med GSAP. Den som valt
 // "minska rörelse" i sitt operativsystem får samma innehåll, men utan rörelse.
@@ -143,7 +144,7 @@ export function Celebration({ info, onDone }: { info: CelebrationInfo; onDone: (
   const root = useRef<HTMLDivElement>(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
-  const mascot = graphic('mascot-cheer');
+  const mascot = useMascot('cheer');
   const star = graphic('star-on');
 
   useGSAP(
