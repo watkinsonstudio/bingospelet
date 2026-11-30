@@ -1,11 +1,12 @@
-import { useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
-import { getAdventCalendar, getClub, getTeamByCode, getTeamMembers } from '../domain/selectors';
+import { getAdventCalendar, getClub, getPlayer, getTeamByCode, getTeamMembers } from '../domain/selectors';
 import { FIRST_NAME_MAX_LENGTH, formatSelfAddedName, nameTaken, sortForLogin } from '../domain/players';
 import { birthYearsForTeam } from '../data/teamAges';
 import type { Player, Team } from '../data/types';
 import { Avatar } from '../components/Avatar';
-import { IconBall } from '../components/icons';
+import { IconBall, IconLock } from '../components/icons';
+import { PinStep } from './PinStep';
 import { getNow, isChristmasSeason } from '../lib/today';
 import { graphic } from '../data/adventImages';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
@@ -83,7 +84,7 @@ export function useLoginEntrance(root: RefObject<HTMLElement>) {
 }
 
 export function LoginScreen() {
-  const { db, login } = useBingo();
+  const { db, pinOwners, refreshPins, finishPinLogin } = useBingo();
   const club = getClub(db, CLUB_ID);
   const root = useRef<HTMLDivElement>(null);
 
@@ -93,6 +94,8 @@ export function LoginScreen() {
   const [errorTick, setErrorTick] = useState(0);
   const [adding, setAdding] = useState(false);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  /** Kodsteget: vem som loggar in och om hen ska välja en ny kod eller skriva sin. */
+  const [pinFor, setPinFor] = useState<{ playerId: string; mode: 'choose' | 'enter' } | null>(null);
   const stepChanged = useRef(false);
   const choosing = useRef(false);
 
@@ -103,7 +106,14 @@ export function LoginScreen() {
   const members = useMemo(() => (team ? sortForLogin(getTeamMembers(db, team.id)) : []), [db, team]);
 
   const christmas = isChristmasSeason(getNow());
-  const stepKey = team ? team.id : 'code';
+  const pinPlayer = pinFor ? getPlayer(db, pinFor.playerId) : null;
+  const stepKey = pinPlayer ? `pin-${pinPlayer.id}` : team ? team.id : 'code';
+
+  // Färsk bild av vilka namn som har kod när lagets lista visas (låsmärkena).
+  const teamId = team?.id ?? null;
+  useEffect(() => {
+    if (teamId) void refreshPins();
+  }, [teamId, refreshPins]);
 
   useLoginEntrance(root);
 
@@ -114,13 +124,20 @@ export function LoginScreen() {
       if (!stepChanged.current || prefersReducedMotion()) return;
       const chipCount = root.current?.querySelectorAll('.name-chip').length ?? 0;
       const tl = gsap.timeline({ defaults: { ease: EASE.out, duration: 0.35 } });
-      tl.fromTo('.login__step > *:not(.name-grid)', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.06 })).fromTo(
-        '.name-chip',
-        { autoAlpha: 0, y: 14, scale: 0.9 },
-        // Stora lag ska inte få vänta: hela listan är framme inom ungefär en sekund.
-        shown({ stagger: { amount: Math.min(0.6, chipCount * 0.035) }, ease: EASE.pop }),
-        0.08,
-      );
+      tl.fromTo('.login__step > *:not(.name-grid)', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.06 }));
+      if (chipCount > 0) {
+        tl.fromTo(
+          '.name-chip',
+          { autoAlpha: 0, y: 14, scale: 0.9 },
+          // Stora lag ska inte få vänta: hela listan är framme inom ungefär en sekund.
+          shown({ stagger: { amount: Math.min(0.6, chipCount * 0.035) }, ease: EASE.pop }),
+          0.08,
+        );
+      }
+      // Kodsteget: rutorna landar en i taget.
+      if (root.current?.querySelector('.pin-box')) {
+        tl.fromTo('.pin-box', { autoAlpha: 0, y: 10, scale: 0.8 }, shown({ stagger: 0.06, ease: EASE.pop }), 0.12);
+      }
     },
     { dependencies: [stepKey], scope: root },
   );
@@ -137,7 +154,19 @@ export function LoginScreen() {
     { dependencies: [errorTick], scope: root },
   );
 
-  // Ett tryck på ett namn ger en tydlig bekräftelse innan appen öppnas.
+  /** Till kodsteget: ny kod om namnet inte har någon (enligt senaste listan), annars skriv koden. */
+  const openPin = (playerId: string, mode?: 'choose' | 'enter') => {
+    stepChanged.current = true;
+    setPinFor({ playerId, mode: mode ?? (pinOwners?.has(playerId) ? 'enter' : 'choose') });
+  };
+
+  const backToNames = () => {
+    stepChanged.current = true;
+    setPinFor(null);
+    setChosenId(null);
+  };
+
+  // Ett tryck på ett namn ger en tydlig bekräftelse innan kodsteget visas.
   const { contextSafe } = useGSAP({ scope: root });
   const choose = contextSafe((id: string, chip: HTMLElement) => {
     if (choosing.current) return;
@@ -145,7 +174,7 @@ export function LoginScreen() {
     setChosenId(id);
     const enter = () => {
       choosing.current = false;
-      login(id);
+      openPin(id);
     };
     if (prefersReducedMotion()) {
       enter();
@@ -190,7 +219,16 @@ export function LoginScreen() {
       </div>
 
       <div className="login__card">
-        {!team ? (
+        {pinPlayer ? (
+          <PinStep
+            key={`pin-${pinPlayer.id}`}
+            player={pinPlayer}
+            initialMode={pinFor?.mode ?? 'choose'}
+            onBack={backToNames}
+            backLabel="Byt namn"
+            onSuccess={() => finishPinLogin(pinPlayer.id)}
+          />
+        ) : !team ? (
           <form className="stack login__step" key="code" onSubmit={handleSubmitCode} noValidate>
             <div className="field">
               <label className="field__label" htmlFor="code">
@@ -251,18 +289,33 @@ export function LoginScreen() {
                     <span className="name-chip__name">{p.firstName}</span>
                     {p.role === 'coach' && <span className="name-chip__role">Coach</span>}
                   </span>
+                  {pinOwners?.has(p.id) && (
+                    <span className="name-chip__lock" title="Har en egen kod">
+                      <IconLock width={13} height={13} />
+                      <span className="sr-only">, har kod</span>
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
             {adding ? (
-              <AddSelfForm team={team} members={members} onCancel={() => setAdding(false)} />
+              <AddSelfForm
+                team={team}
+                members={members}
+                onCancel={() => setAdding(false)}
+                onAdded={(id) => {
+                  setAdding(false);
+                  openPin(id, 'choose');
+                }}
+              />
             ) : (
               <>
                 <button className="link-btn" style={{ alignSelf: 'center' }} onClick={() => setAdding(true)}>
                   Hittar du inte ditt namn?
                 </button>
                 <p className="text-muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
-                  Inga lösenord. Bara ditt förnamn sparas.
+                  Varje namn skyddas med en egen kod på fyra siffror. Bara ditt förnamn sparas, och koden så att ingen
+                  kan läsa den.
                 </p>
               </>
             )}
@@ -277,7 +330,18 @@ export function LoginScreen() {
  * "Jag finns inte i listan": spelaren lägger till sig själv med förnamn, första
  * bokstaven i efternamnet och (i lag med födelseår) vilket år hen är född.
  */
-function AddSelfForm({ team, members, onCancel }: { team: Team; members: Player[]; onCancel: () => void }) {
+function AddSelfForm({
+  team,
+  members,
+  onCancel,
+  onAdded,
+}: {
+  team: Team;
+  members: Player[];
+  onCancel: () => void;
+  /** Spelaren är tillagd; hen väljer sin kod innan appen öppnas. */
+  onAdded: (playerId: string) => void;
+}) {
   const { addSelf } = useBingo();
   const years = birthYearsForTeam(team.id);
   const [firstName, setFirstName] = useState('');
@@ -316,7 +380,9 @@ function AddSelfForm({ team, members, onCancel }: { team: Team; members: Player[
     if (!added) {
       setSaving(false);
       setError('Det namnet finns redan i listan. Välj det där.');
+      return;
     }
+    onAdded(added);
   }
 
   return (

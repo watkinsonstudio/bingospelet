@@ -5,6 +5,8 @@ import { useBingo } from './state/BingoProvider';
 import { AppBar } from './components/AppBar';
 import { BottomNav } from './components/BottomNav';
 import { LoginScreen } from './screens/LoginScreen';
+import { ProtectNameScreen } from './screens/PinStep';
+import { getPlayer } from './domain/selectors';
 import { MyCardScreen } from './screens/MyCardScreen';
 import { TeamCardScreen } from './screens/TeamCardScreen';
 import { LeaderboardScreen } from './screens/LeaderboardScreen';
@@ -17,7 +19,7 @@ import { FeedbackScreen } from './beta/FeedbackScreen';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from './motion/gsap';
 
 export default function App() {
-  const { currentPlayerId, isCoach } = useBingo();
+  const { db, currentPlayerId, isCoach, needsPin } = useBingo();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -61,12 +63,16 @@ export default function App() {
         },
       );
     },
-    { dependencies: [pathname, currentPlayerId] },
+    { dependencies: [pathname, currentPlayerId, needsPin] },
   );
 
   if (!currentPlayerId) {
     return BETA ? <BetaWelcome /> : <LoginScreen />;
   }
+
+  // Inloggad på enheten men utan egen kod: välj en först (går inte att hoppa över).
+  const me = needsPin ? getPlayer(db, currentPlayerId) : null;
+  if (me) return <ProtectNameScreen key={me.id} player={me} />;
 
   if (BETA) {
     // Testversionen visar bara julkalendern, feedback och tränarvyn.

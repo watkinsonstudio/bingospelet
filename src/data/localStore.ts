@@ -7,6 +7,11 @@ import { buildAdventDoors } from './adventSeed';
 const STORAGE_KEY = BETA ? 'julkalender-beta:db' : 'sommarbingo:db';
 /** Sparad inloggning: spelar-id för den som är inloggad på enheten. */
 const AUTH_KEY = BETA ? 'julkalender-beta:auth' : 'sommarbingo:auth';
+/**
+ * Personliga koder i demoläget (bara saltade avtryck, aldrig koderna). Egen
+ * nyckel, så att de aldrig hamnar i datalagret ovan.
+ */
+export const PIN_STORAGE_KEY = BETA ? 'julkalender-beta:pins' : 'sommarbingo:pins';
 
 /** Resultatet av en migrering: datan och vilka spelar-id:n som bytts. */
 export interface MigrationResult {

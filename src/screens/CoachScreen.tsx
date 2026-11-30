@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { sortForLogin } from '../domain/players';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { FREE_CELL_INDEX, type Player, type Task } from '../data/types';
 import { AGE_BANDS, isAgeBandId, type AgeBandId } from '../domain/ageBands';
@@ -58,6 +59,10 @@ export function CoachScreen() {
         Utmaningarnas text anpassas efter spelarens åldersindelning, poängen är samma för alla. Under{' '}
         <strong>Åldersindelning</strong> ser du vad spelarna valt och kan ändra det.
       </p>
+      <p className="section-sub">
+        Alla loggar in med en egen kod på fyra siffror. Har någon glömt sin kod nollställer du den under{' '}
+        <strong>Koder</strong>, så väljer hen en ny nästa gång.
+      </p>
       {clubTeams.map((t) => {
         const open = adventAllOpenFor(db, t.id);
         const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
@@ -65,6 +70,7 @@ export function CoachScreen() {
           <div key={t.id} className="team-advent">
             <AdventOpenToggle teamName={t.name} open={open} onToggle={() => setAdventAllOpen(t.id, !open)} />
             <AgeBandList players={teamPlayers} onChange={(id, band) => void setPlayerAgeBand(id, band)} />
+            <PinList teamName={t.name} members={sortForLogin(getTeamMembers(db, t.id))} />
           </div>
         );
       })}
@@ -252,6 +258,157 @@ function AgeBandList({
             </select>
           </label>
         ))}
+      </div>
+    </details>
+  );
+}
+
+/**
+ * Hopfällbar lista med lagets alla (spelare och coacher) och om de valt en
+ * kod. Coachen kan nollställa en glömd kod, efter en bekräftelse.
+ */
+function PinList({ teamName, members }: { teamName: string; members: Player[] }) {
+  const { pinOwners, refreshPins, resetPin, currentPlayerId } = useBingo();
+  const root = useRef<HTMLDetailsElement>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ id: string; ok: boolean; text: string } | null>(null);
+
+  // Bekräftelsen eller felet glider in under raden.
+  useGSAP(
+    () => {
+      if (!feedback || prefersReducedMotion()) return;
+      gsap.fromTo(
+        '.pin-list__feedback',
+        { autoAlpha: 0, y: -4 },
+        { autoAlpha: 1, y: 0, duration: 0.3, ease: EASE.out, clearProps: 'opacity,visibility,transform' },
+      );
+    },
+    { dependencies: [feedback], scope: root },
+  );
+
+  if (members.length === 0) return null;
+  const without = pinOwners ? members.filter((m) => !pinOwners.has(m.id)).length : null;
+
+  async function load() {
+    setLoadFailed(!(await refreshPins()));
+  }
+
+  async function reset(p: Player) {
+    setBusyId(p.id);
+    setFeedback(null);
+    try {
+      await resetPin(p.id);
+      setConfirmId(null);
+      setFeedback({
+        id: p.id,
+        ok: true,
+        text:
+          p.id === currentPlayerId
+            ? 'Din kod är nollställd. Välj en ny kod nu.'
+            : `Koden för ${p.firstName} är nollställd. ${p.firstName} väljer en ny kod nästa gång.`,
+      });
+    } catch (err) {
+      console.warn('Kunde inte nollställa koden', err);
+      setFeedback({ id: p.id, ok: false, text: 'Det gick inte att nollställa. Kontrollera internet och försök igen.' });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <details
+      className="band-list pin-list"
+      ref={root}
+      onToggle={(e) => {
+        if ((e.currentTarget as HTMLDetailsElement).open) void load();
+      }}
+    >
+      <summary>
+        <span className="grow">Koder</span>
+        <span className={`tag ${without ? 'tag--code' : ''}`}>
+          {without === null ? 'Okänt' : without > 0 ? `${without} av ${members.length} saknar kod` : 'Alla har kod'}
+        </span>
+      </summary>
+      <div className="band-list__rows">
+        {loadFailed && (
+          <div className="pin-list__feedback pin-list__feedback--error" role="alert">
+            Kunde inte hämta vilka som har kod.{' '}
+            <button type="button" className="link-btn" onClick={() => void load()}>
+              Försök igen
+            </button>
+          </div>
+        )}
+        {members.map((p) => {
+          const has = pinOwners?.has(p.id) ?? false;
+          const confirming = confirmId === p.id;
+          const busy = busyId === p.id;
+          return (
+            <div key={p.id} className="pin-list__item">
+              <div className="band-list__row pin-list__row">
+                <span className="grow">
+                  {p.firstName}
+                  {p.role === 'coach' && <span className="band-list__self"> (coach)</span>}
+                  {p.id === currentPlayerId && <span className="band-list__self"> (du)</span>}
+                </span>
+                <span className={`pin-list__status${has ? ' pin-list__status--has' : ''}`}>
+                  {pinOwners === null ? '–' : has ? 'Har kod' : 'Ingen kod än'}
+                </span>
+                {has && !confirming && (
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm pin-list__reset"
+                    onClick={() => {
+                      setFeedback(null);
+                      setConfirmId(p.id);
+                    }}
+                    aria-label={`Nollställ koden för ${p.firstName} i ${teamName}`}
+                  >
+                    Nollställ kod
+                  </button>
+                )}
+              </div>
+              {confirming && (
+                <div className="pin-list__confirm" role="group" aria-label={`Bekräfta nollställning för ${p.firstName}`}>
+                  <span className="grow">
+                    {p.id === currentPlayerId
+                      ? 'Nollställa din egen kod? Du får välja en ny direkt.'
+                      : `Nollställa koden för ${p.firstName}? ${p.firstName} väljer en ny nästa gång.`}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--danger btn--sm pin-list__confirm-yes"
+                    disabled={busy}
+                    aria-busy={busy || undefined}
+                    onClick={() => void reset(p)}
+                  >
+                    {busy ? 'Nollställer…' : 'Nollställ'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmId(null);
+                      setFeedback(null);
+                    }}
+                  >
+                    Avbryt
+                  </button>
+                </div>
+              )}
+              {feedback?.id === p.id && (
+                <div
+                  className={`pin-list__feedback${feedback.ok ? '' : ' pin-list__feedback--error'}`}
+                  role={feedback.ok ? 'status' : 'alert'}
+                >
+                  {feedback.text}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </details>
   );

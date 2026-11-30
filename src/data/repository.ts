@@ -1,6 +1,7 @@
 import { uid } from '../lib/uid';
 import { SupabaseRepository } from './supabaseRepository';
-import { loadStore, resetStore, saveStore } from './localStore';
+import { PIN_STORAGE_KEY, loadStore, resetStore, saveStore } from './localStore';
+import { LocalPinStore, localStoragePinStorage, type PinCheckResult, type PinStorage } from './pin';
 import type { AgeBandId } from '../domain/ageBands';
 import { sameName } from '../domain/players';
 import {
@@ -59,6 +60,18 @@ export interface BingoRepository {
    * vid inloggningen). Ingenting ändras om id:t eller namnet redan finns i laget.
    */
   addPlayer(player: Player): Promise<DataStore>;
+
+  // --- Personlig kod (PIN) ---------------------------------------------------
+  // Koder och avtryck ligger aldrig i DataStore. Alla fyra kastar vid nätverksfel.
+  /** Id:n för alla som har valt en kod. */
+  playersWithPin(): Promise<string[]>;
+  /** Sätter en kod om spelaren finns och inte redan har en. Returnerar om den sattes. */
+  setPin(playerId: string, pin: string): Promise<boolean>;
+  /** Kontrollerar en kod. 5 fel i rad låser namnet i 5 minuter. */
+  checkPin(playerId: string, pin: string): Promise<PinCheckResult>;
+  /** Tar bort en kod (coachen nollställer en glömd kod). */
+  resetPin(playerId: string): Promise<void>;
+
   /** Nollställer till seed-data (demo). */
   reset(): Promise<DataStore>;
 }
@@ -67,9 +80,12 @@ export interface BingoRepository {
 export class LocalRepository implements BingoRepository {
   readonly shared = false;
   private db: DataStore;
+  private pins: LocalPinStore;
 
-  constructor() {
+  /** `pins`/`now` går att byta ut i tester. */
+  constructor(options: { pins?: PinStorage; now?: () => number } = {}) {
     this.db = loadStore();
+    this.pins = new LocalPinStore(options.pins ?? localStoragePinStorage(PIN_STORAGE_KEY), options.now);
   }
 
   private commit(next: DataStore): DataStore {
@@ -208,6 +224,23 @@ export class LocalRepository implements BingoRepository {
     );
     if (taken) return snapshot(this.db);
     return this.commit({ ...this.db, players: [...this.db.players, { ...player }] });
+  }
+
+  async playersWithPin(): Promise<string[]> {
+    return this.pins.playersWithPin();
+  }
+
+  async setPin(playerId: string, pin: string): Promise<boolean> {
+    if (!this.db.players.some((p) => p.id === playerId)) return false;
+    return this.pins.setPin(playerId, pin);
+  }
+
+  async checkPin(playerId: string, pin: string): Promise<PinCheckResult> {
+    return this.pins.checkPin(playerId, pin);
+  }
+
+  async resetPin(playerId: string): Promise<void> {
+    await this.pins.resetPin(playerId);
   }
 
   async reset(): Promise<DataStore> {
