@@ -729,3 +729,153 @@
     display: none;
   }
 }
+
+/* ---------- Guiden "Så funkar julkalendern" ---------- */
+.guide-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+}
+.guide-btn > svg:first-child {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+.guide-btn > svg:last-child {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+.guide-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.guide-btn__title {
+  display: block;
+  font-weight: var(--fw-bold);
+}
+.guide-btn__sub {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.advent-guide {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.advent-guide p,
+.advent-guide ul,
+.advent-guide ol,
+.advent-guide dl {
+  margin: 0 0 var(--space-3);
+}
+.advent-guide ul,
+.advent-guide ol {
+  padding-left: 1.25rem;
+}
+.advent-guide li + li {
+  margin-top: var(--space-1);
+}
+.advent-guide__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-gold-soft) 0%, var(--color-surface-2) 80%);
+}
+.advent-guide__summary ul {
+  margin: 0;
+}
+.advent-guide__art {
+  flex-shrink: 0;
+  width: 64px;
+  height: auto;
+}
+.advent-guide__section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  margin-bottom: var(--space-2);
+}
+.advent-guide__section--leader {
+  padding: var(--space-4);
+  border: 1px solid var(--color-green-soft);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-green-soft) 45%, var(--color-surface));
+  margin-bottom: var(--space-5);
+}
+.advent-guide__section--leader + .advent-guide__section {
+  border-top: 0;
+  padding-top: 0;
+}
+.advent-guide__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+  font-weight: var(--fw-black);
+}
+.advent-guide__subtitle {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.82rem;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-green-strong);
+}
+@media (prefers-color-scheme: dark) {
+  .advent-guide__subtitle {
+    color: var(--color-green-contrast);
+  }
+}
+.advent-guide__note {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-gold-soft);
+  color: var(--color-text);
+}
+.advent-guide__points {
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.advent-guide__points > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+.advent-guide__points > div + div {
+  border-top: 1px solid var(--color-border);
+}
+.advent-guide__points-bonus {
+  background: var(--color-gold-soft);
+}
+.advent-guide__points strong {
+  flex-shrink: 0;
+}
+.advent-guide__dates {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+.advent-guide__dates dt {
+  font-weight: var(--fw-bold);
+}
+.advent-guide__dates dd {
+  margin: 0;
+}
+.advent-guide__foot {
+  margin-top: var(--space-4);
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}

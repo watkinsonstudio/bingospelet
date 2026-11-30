@@ -15,6 +15,8 @@ import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/i
 import { BETA } from '../beta/config';
 import { isChristmasSeason } from '../lib/today';
 import { graphic } from '../data/adventImages';
+import { AdventGuideSheet, GuideButton } from '../components/advent/AdventGuide';
+import { teamThreshold } from '../domain/scoring';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 export function CoachScreen() {
@@ -31,6 +33,7 @@ export function CoachScreen() {
     setPlayerAgeBand,
   } = useBingo();
   const [newTheme, setNewTheme] = useState('');
+  const [guideOpen, setGuideOpen] = useState(false);
 
   if (!isCoach) return null;
   if (BETA) return <BetaCoach />;
@@ -58,6 +61,7 @@ export function CoachScreen() {
         Utmaningarnas text anpassas efter spelarens åldersindelning, poängen är samma för alla. Under{' '}
         <strong>Åldersindelning</strong> ser du vad spelarna valt och kan ändra det.
       </p>
+      <GuideButton leader onOpen={() => setGuideOpen(true)} />
       {clubTeams.map((t) => {
         const open = adventAllOpenFor(db, t.id);
         const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
@@ -84,6 +88,7 @@ export function CoachScreen() {
       </div>
 
       {christmas && adventSection}
+      {guideOpen && <AdventGuideSheet leader onClose={() => setGuideOpen(false)} />}
 
       {/* Skapa ny vecka */}
       <div className="card stack">
@@ -337,10 +342,12 @@ const emptyToNull = (s: string): string | null => (s.trim() ? s.trim() : null);
 function BetaCoach() {
   const { db, setAdventAllOpen, resetDemo } = useBingo();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const team = db.teams.find((t) => t.clubId === CLUB_ID);
   if (!team) return null;
   const open = adventAllOpenFor(db, team.id);
-  const players = getTeamMembers(db, team.id).filter((m) => m.role === 'player').length;
+  const members = getTeamMembers(db, team.id);
+  const players = members.filter((m) => m.role === 'player').length;
 
   return (
     <div className="stack">
@@ -352,6 +359,7 @@ function BetaCoach() {
           Som tränare ser du samma kalender som spelarna, plus lagets julgran och topplista. Här styr du hur luckorna
           öppnas för laget. Tränare räknas inte in i julgranen eller topplistan.
         </p>
+        <GuideButton leader onOpen={() => setGuideOpen(true)} />
       </div>
 
       <div className="card stack">
@@ -399,6 +407,15 @@ function BetaCoach() {
           </button>
         )}
       </div>
+
+      {guideOpen && (
+        <AdventGuideSheet
+          leader
+          teamSize={players}
+          threshold={teamThreshold(members)}
+          onClose={() => setGuideOpen(false)}
+        />
+      )}
     </div>
   );
 }
