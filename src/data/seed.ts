@@ -252,7 +252,8 @@ function freeTask(weekId: string): Task {
 //     klarade luckor och allt annat behålls.
 // v8: rättad trupplista (Charlie M i P12-13 är spelare, tre ledare borttagna),
 //     Styrelsen som eget lag med ledare, och samma person i flera lag delar resultat.
-export const SEED_VERSION = 8;
+// v9: laget Hockey Oldboys.
+export const SEED_VERSION = 9;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {

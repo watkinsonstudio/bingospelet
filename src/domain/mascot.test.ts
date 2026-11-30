@@ -40,5 +40,6 @@ describe('tomtens ålder', () => {
     expect(ageOf('P14-15')).toBe('tonaring');
     expect(ageOf('F11-13')).toBe('tonaring');
     expect(ageOf('Herrlag')).toBe('gammal');
+    expect(ageOf('Hockey Oldboys')).toBe('gammal');
   });
 });

@@ -60,8 +60,11 @@ describe('samma person i flera lag', () => {
   it('kopplar ihop ledarna i trupplistan som finns i flera lag', () => {
     const byFirst = (id: string) => PERSON_GROUPS.find((g) => g.includes(id));
     expect(byFirst('p-f1718-daniel-w')).toEqual(['p-f1718-daniel-w', 'p-p1415-daniel-w', 'p-styrelsen-daniel-w']);
-    expect(byFirst('p-f1113-joacim-s')).toEqual(['p-f1113-joacim-s', 'p-f1718-joacim-s']);
+    // Joacim S tränar i fotbollen och spelar i hockeylaget.
+    expect(byFirst('p-f1113-joacim-s')).toEqual(['p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s']);
     expect(byFirst('p-p1213-emil-n')).toEqual(['p-p1213-emil-n', 'p-styrelsen-emil-n']);
+    // Daniel W i hockeylaget är en annan person med samma namn.
+    expect(PERSON_GROUPS.flat()).not.toContain('p-hockey-daniel-w');
     const ids = new Set(createSeedData().players.map((p) => p.id));
     expect(PERSON_GROUPS.flat().every((id) => ids.has(id))).toBe(true);
   });

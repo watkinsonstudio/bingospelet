@@ -7,7 +7,7 @@
 -- Kör efter schema.sql. Går att köra om: lag, trupper och luckornas texter
 -- uppdateras, men spelarnas resultat och coachens inställningar rörs inte.
 --
--- 1 klubb, 11 lag, 255 personer, 2 veckor, 50 rutor,
+-- 1 klubb, 12 lag, 295 personer, 2 veckor, 50 rutor,
 -- 1 adventskalender med 24 luckor.
 -- ============================================================================
 
@@ -29,7 +29,8 @@ insert into teams (id, club_id, name, join_code) values
   ('team-fkul1819', 'club-skultuna', 'P19', 'P19'),
   ('team-herr', 'club-skultuna', 'Herrlag', 'HERR'),
   ('team-div8', 'club-skultuna', 'Skultuna IS Div 8', 'DIV8'),
-  ('team-styrelsen', 'club-skultuna', 'Styrelsen', 'STYRELSEN')
+  ('team-styrelsen', 'club-skultuna', 'Styrelsen', 'STYRELSEN'),
+  ('team-hockey', 'club-skultuna', 'Hockey Oldboys', 'HOCKEY')
 on conflict (id) do update set
   club_id = excluded.club_id,
   name = excluded.name,
@@ -290,7 +291,47 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-styrelsen-daniel-g', 'team-styrelsen', 'Daniel G', '#475569', 'coach', 'a16'),
   ('p-styrelsen-daniel-w', 'team-styrelsen', 'Daniel W', '#475569', 'coach', 'a16'),
   ('p-styrelsen-emil-n', 'team-styrelsen', 'Emil N', '#475569', 'coach', 'a16'),
-  ('p-styrelsen-frida-l', 'team-styrelsen', 'Frida L', '#475569', 'coach', 'a16')
+  ('p-styrelsen-frida-l', 'team-styrelsen', 'Frida L', '#475569', 'coach', 'a16'),
+  ('p-hockey-albin-p', 'team-hockey', 'Albin P', '#e11d48', 'player', 'a16'),
+  ('p-hockey-anders-n', 'team-hockey', 'Anders N', '#2563eb', 'player', 'a16'),
+  ('p-hockey-andreas-j', 'team-hockey', 'Andreas J', '#16a34a', 'player', 'a16'),
+  ('p-hockey-anton-h', 'team-hockey', 'Anton H', '#d97706', 'player', 'a16'),
+  ('p-hockey-daniel-w', 'team-hockey', 'Daniel W', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-erik-s', 'team-hockey', 'Erik S', '#0891b2', 'player', 'a16'),
+  ('p-hockey-henrik-r', 'team-hockey', 'Henrik R', '#db2777', 'player', 'a16'),
+  ('p-hockey-joachim-h', 'team-hockey', 'Joachim H', '#65a30d', 'player', 'a16'),
+  ('p-hockey-joacim-s', 'team-hockey', 'Joacim S', '#c026d3', 'player', 'a16'),
+  ('p-hockey-johan-e', 'team-hockey', 'Johan E', '#e11d48', 'player', 'a16'),
+  ('p-hockey-jonas-l', 'team-hockey', 'Jonas L', '#2563eb', 'player', 'a16'),
+  ('p-hockey-juha-k', 'team-hockey', 'Juha K', '#16a34a', 'player', 'a16'),
+  ('p-hockey-jukka-k', 'team-hockey', 'Jukka K', '#475569', 'coach', 'a16'),
+  ('p-hockey-kim-m', 'team-hockey', 'Kim M', '#d97706', 'player', 'a16'),
+  ('p-hockey-krister-n', 'team-hockey', 'Krister N', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-kristoffer-h', 'team-hockey', 'Kristoffer H', '#0891b2', 'player', 'a16'),
+  ('p-hockey-magnus-l', 'team-hockey', 'Magnus L', '#db2777', 'player', 'a16'),
+  ('p-hockey-magnus-t', 'team-hockey', 'Magnus T', '#65a30d', 'player', 'a16'),
+  ('p-hockey-marcus-k', 'team-hockey', 'Marcus K', '#c026d3', 'player', 'a16'),
+  ('p-hockey-marcus-l', 'team-hockey', 'Marcus L', '#e11d48', 'player', 'a16'),
+  ('p-hockey-martin-k', 'team-hockey', 'Martin K', '#2563eb', 'player', 'a16'),
+  ('p-hockey-mathias-k', 'team-hockey', 'Mathias K', '#16a34a', 'player', 'a16'),
+  ('p-hockey-mathias-l', 'team-hockey', 'Mathias L', '#d97706', 'player', 'a16'),
+  ('p-hockey-mats-k', 'team-hockey', 'Mats K', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-mattias-a', 'team-hockey', 'Mattias A', '#0891b2', 'player', 'a16'),
+  ('p-hockey-mattias-e', 'team-hockey', 'Mattias E', '#db2777', 'player', 'a16'),
+  ('p-hockey-max-w', 'team-hockey', 'Max W', '#65a30d', 'player', 'a16'),
+  ('p-hockey-mikael-l', 'team-hockey', 'Mikael L', '#c026d3', 'player', 'a16'),
+  ('p-hockey-niclas-a', 'team-hockey', 'Niclas A', '#e11d48', 'player', 'a16'),
+  ('p-hockey-nisse-k', 'team-hockey', 'Nisse K', '#2563eb', 'player', 'a16'),
+  ('p-hockey-patrik-j', 'team-hockey', 'Patrik J', '#16a34a', 'player', 'a16'),
+  ('p-hockey-patrik-l', 'team-hockey', 'Patrik L', '#d97706', 'player', 'a16'),
+  ('p-hockey-peter-l', 'team-hockey', 'Peter L', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-philip-k', 'team-hockey', 'Philip K', '#0891b2', 'player', 'a16'),
+  ('p-hockey-robert-l', 'team-hockey', 'Robert L', '#db2777', 'player', 'a16'),
+  ('p-hockey-robert-n', 'team-hockey', 'Robert N', '#65a30d', 'player', 'a16'),
+  ('p-hockey-robin-h', 'team-hockey', 'Robin H', '#c026d3', 'player', 'a16'),
+  ('p-hockey-staffan-l', 'team-hockey', 'Staffan L', '#e11d48', 'player', 'a16'),
+  ('p-hockey-tobias-l', 'team-hockey', 'Tobias L', '#2563eb', 'player', 'a16'),
+  ('p-hockey-tobias-s', 'team-hockey', 'Tobias S', '#16a34a', 'player', 'a16')
 on conflict (id) do update set
   team_id = excluded.team_id,
   first_name = excluded.first_name,
@@ -308,7 +349,8 @@ insert into team_settings (team_id) values
   ('team-fkul1819'),
   ('team-herr'),
   ('team-div8'),
-  ('team-styrelsen')
+  ('team-styrelsen'),
+  ('team-hockey')
 on conflict (team_id) do nothing;
 
 insert into weeks (id, team_id, club_id, week_number, theme, date_range, status) values
@@ -417,8 +459,8 @@ on conflict (id) do update set
 
 insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
 select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
-from advent_entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s')) as t(pid)
-where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s')
+from advent_entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s'), ('p-hockey-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s')
 group by e.calendar_id, e.day, t.pid
 on conflict (calendar_id, player_id, day) do update set
   level = greatest(advent_entries.level, excluded.level),
@@ -426,8 +468,8 @@ on conflict (calendar_id, player_id, day) do update set
 
 insert into entries (id, week_id, cell_index, player_id, level, completed_at)
 select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
-from entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s')) as t(pid)
-where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s')
+from entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s'), ('p-hockey-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s')
 group by e.week_id, e.cell_index, t.pid
 on conflict (week_id, player_id, cell_index) do update set
   level = greatest(entries.level, excluded.level),

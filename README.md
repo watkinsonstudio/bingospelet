@@ -201,8 +201,8 @@ hamnar i `roster.ts`; själva födelseåret lagras inte.
 - **Rättelser och extra lag.** Exporten gör alla som inte är _Aktiv_ till ledare, även
   lagledare och liknande. I `scripts/build-roster.py` finns därför `ROLE_OVERRIDES`
   (t.ex. en spelare som är felinlagd som ledare), `EXCLUDE` (personer som inte ska vara
-  med) och `EXTRA_TEAMS` (grupper som inte finns i exporten, t.ex. **Styrelsen** med
-  lag-koden `STYRELSEN`, där alla är ledare). De gäller varje gång listan byggs om.
+  med) och `EXTRA_TEAMS` (grupper som inte finns i exporten: **Styrelsen** med
+  lag-koden `STYRELSEN`, där alla är ledare, och **Hockey Oldboys** med `HOCKEY`). De gäller varje gång listan byggs om.
   Den som tas bort finns kvar i databasen tills raden tas bort där (se nedan).
 - **Samma person i flera lag** (oftast ledare) har ett konto per lag, men allt som klaras i
   ett lag sparas på alla personens konton och räknas alltså i alla lagen. I Ledartoppen
