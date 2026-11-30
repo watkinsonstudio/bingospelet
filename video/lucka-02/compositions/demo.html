@@ -1,0 +1,102 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #fbf8ea; }
+    #demo-line1, #demo-line2 { position: absolute; left: 30px; right: 30px; top: 612px; text-align: center;
+      font-size: 40px; font-weight: 900; line-height: 1.15; color: #1a1613; }
+    #demo-line2 em { font-style: normal; color: #c1121f; }
+    #demo-stage { position: absolute; left: 0; top: 0; width: 720px; height: 720px; }
+    .demo-label { position: absolute; top: 236px; width: 170px; text-align: center; font-size: 26px;
+      font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; }
+    .demo-label span { display: inline-block; color: #6c6157; }
+    #demo-lab-l { left: 44px; }
+    #demo-lab-r { left: 506px; }
+    #demo-count { position: absolute; right: 36px; top: 30px; width: 150px; height: 130px; text-align: center; }
+    .demo-num { position: absolute; left: 0; right: 0; bottom: 34px; font-size: 76px; font-weight: 900;
+      color: #c1121f; opacity: 0; font-variant-numeric: tabular-nums; }
+    #demo-count-label { position: absolute; left: 0; right: 0; bottom: 0; font-size: 22px; font-weight: 800; color: #6c6157; }
+  </style>
+  <div id="root" data-composition-id="demo" data-width="720" data-height="720">
+    <div id="demo-line1" class="clip" data-start="0" data-duration="2.7" data-track-index="1">Nudda toppen med fotsulan</div>
+    <div id="demo-line2" class="clip" data-start="2.7" data-duration="3.1" data-track-index="1">Växla fot. <em>Bollen ligger still.</em></div>
+    <div id="demo-lab-l" class="demo-label clip" data-start="0" data-duration="5.8" data-track-index="2"><span id="demo-lab-l-t">Vänster</span></div>
+    <div id="demo-lab-r" class="demo-label clip" data-start="0" data-duration="5.8" data-track-index="2"><span id="demo-lab-r-t">Höger</span></div>
+    <svg id="demo-stage" data-layout-allow-overflow class="clip" data-start="0" data-duration="5.8" data-track-index="3" viewBox="0 0 720 720">
+      <g id="demo-rug">
+        <ellipse cx="360" cy="540" rx="250" ry="44" fill="#237a49" stroke="#1a1613" stroke-width="5"/>
+        <ellipse cx="360" cy="538" rx="200" ry="30" fill="#c1121f" stroke="#1a1613" stroke-width="4"/>
+      </g>
+      <g id="demo-ball-wrap">
+        <g id="demo-ball">
+          <circle cx="360" cy="430" r="100" fill="#ffffff" stroke="#1a1613" stroke-width="7"/>
+          <path d="M360 390 l38 28 -15 44 h-46 l-15 -44 z" fill="#1a1613"/>
+          <path d="M398 418 l52 -14 M383 462 l26 46 M337 462 l-26 46 M322 418 l-52 -14 M360 390 v-56" stroke="#1a1613" stroke-width="6" fill="none"/>
+          <path d="M455 400 a100 100 0 0 1 4 50 l-22 -8 z M265 400 a100 100 0 0 0 -4 50 l22 -8 z M332 512 l-12 15 a100 100 0 0 0 80 0 l-12 -15 z" fill="#1a1613"/>
+        </g>
+      </g>
+      <g id="demo-spark" opacity="0">
+        <path d="M282 330 l-24 -14 M438 330 l24 -14 M360 300 v-24" stroke="#e8b730" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <!-- Vänster ben (från vänster), randig strumpa, foten pekar mot bollen -->
+      <g id="demo-leg-l">
+        <defs>
+          <pattern id="demo-stripes" width="56" height="36" patternUnits="userSpaceOnUse">
+            <rect width="56" height="18" fill="#ffffff"/><rect y="18" width="56" height="18" fill="#c1121f"/>
+          </pattern>
+        </defs>
+        <rect x="232" y="-40" width="60" height="330" rx="26" fill="url(#demo-stripes)" stroke="#1a1613" stroke-width="6"/>
+        <path d="M230 270 q-6 52 30 58 l78 6 q22 0 22 -22 q0 -20 -24 -24 l-48 -8 q-4 -16 -6 -30 z" fill="url(#demo-stripes)" stroke="#1a1613" stroke-width="6" stroke-linejoin="round"/>
+      </g>
+      <g id="demo-leg-r">
+        <rect x="428" y="-40" width="60" height="330" rx="26" fill="url(#demo-stripes)" stroke="#1a1613" stroke-width="6"/>
+        <path d="M490 270 q6 52 -30 58 l-78 6 q-22 0 -22 -22 q0 -20 24 -24 l48 -8 q4 -16 6 -30 z" fill="url(#demo-stripes)" stroke="#1a1613" stroke-width="6" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <div id="demo-count" class="clip" data-start="0" data-duration="5.8" data-track-index="4">
+      <span id="demo-n1" class="demo-num">1</span>
+      <span id="demo-n2" class="demo-num">2</span>
+      <span id="demo-n3" class="demo-num">3</span>
+      <span id="demo-n4" class="demo-num">4</span>
+      <span id="demo-n5" class="demo-num">5</span>
+      <span id="demo-n6" class="demo-num">6</span>
+      <span id="demo-n7" class="demo-num">7</span>
+      <span id="demo-n8" class="demo-num">8</span>
+      <span id="demo-n9" class="demo-num">9</span>
+      <span id="demo-n10" class="demo-num">10</span>
+      <span id="demo-n11" class="demo-num">11</span>
+      <span id="demo-n12" class="demo-num">12</span>
+      <div id="demo-count-label">tå-touchar</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // In: matta och boll studsar in, benen kliver ner ovanifrån.
+    tl.fromTo("#demo-rug", { scale: 0.4, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 0);
+    tl.fromTo("#demo-ball-wrap", { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "bounce.out" }, 0.05);
+    tl.fromTo(["#demo-leg-l", "#demo-leg-r"], { y: -380 }, { y: -78, duration: 0.5, ease: "expo.out", stagger: 0.08 }, 0.15);
+    tl.fromTo("#demo-line1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.2);
+    tl.fromTo(["#demo-lab-l-t", "#demo-lab-r-t"], { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.5);
+    tl.fromTo("#demo-count-label", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.6);
+
+    // Tå-touchar: höger, vänster, höger … allt snabbare. Bollen rör sig inte.
+    const taps = [0.75,1.21,1.65,2.07,2.45,2.79,3.11,3.41,3.69,3.96,4.22,4.47];
+    taps.forEach((t, i) => {
+      const leg = i % 2 === 0 ? "#demo-leg-r" : "#demo-leg-l";
+      const lab = i % 2 === 0 ? "#demo-lab-r-t" : "#demo-lab-l-t";
+      tl.to(leg, { y: 2, duration: 0.11, ease: "power2.in" }, t - 0.11);
+      tl.to(leg, { y: -78, duration: 0.16, ease: "power2.out" }, t + 0.05);
+      tl.fromTo(lab, { color: "#c1121f", scale: 1.25 }, { color: "#6c6157", scale: 1, duration: 0.3, ease: "power2.out" }, t);
+      tl.fromTo("#demo-ball", { scaleY: 0.95, scaleX: 1.02, transformOrigin: "50% 100%" }, { scaleY: 1, scaleX: 1, duration: 0.14, ease: "power2.out" }, t);
+      tl.fromTo("#demo-spark", { opacity: 1 }, { opacity: 0, duration: 0.18, ease: "power1.out" }, t);
+      tl.set("#demo-n" + (i + 1), { opacity: 1 }, t);
+      if (i > 0) tl.set("#demo-n" + i, { opacity: 0 }, t);
+      tl.fromTo("#demo-n" + (i + 1), { scale: 1.35 }, { scale: 1, duration: 0.2, ease: "power3.out" }, t);
+    });
+
+    tl.to("#demo-line1", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 2.48);
+    tl.fromTo("#demo-line2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 2.72);
+
+    // Ut: allt blurrar bort inför nivåerna.
+    tl.to(["#demo-stage", "#demo-line2", "#demo-lab-l", "#demo-lab-r", "#demo-count"], { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, 5.5);
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

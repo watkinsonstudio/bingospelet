@@ -6,7 +6,7 @@ import { IconCheck, IconClose, IconLock, IconUndo } from './icons';
 import { BETA } from '../beta/config';
 import { DoorFeedback } from '../beta/DoorFeedback';
 import { getExerciseArt } from './exerciseArt';
-import { doorImage } from '../data/adventImages';
+import { doorImage, doorVideo } from '../data/adventImages';
 
 const PLACE_LABEL: Record<AdventPlace, string> = {
   inne: '🏠 Inne',
@@ -110,8 +110,21 @@ export function DoorSheet({
         </div>
       ) : (
         <>
-          <div className="door-top">
-            {doorImage(door.day) ? (
+          {doorVideo(door.day) && (
+            <div className="door-video">
+              <video
+                src={doorVideo(door.day)!}
+                poster={doorImage(door.day) ?? undefined}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-label={`Film som visar hur man gör ${door.title}`}
+              />
+            </div>
+          )}
+          <div className={`door-top${doorVideo(door.day) ? ' door-top--text-only' : ''}`}>
+            {doorVideo(door.day) ? null : doorImage(door.day) ? (
               <div className="door-art door-art--photo" aria-hidden>
                 <img src={doorImage(door.day)!} alt="" width={200} height={200} />
               </div>
