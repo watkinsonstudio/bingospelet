@@ -331,7 +331,7 @@ export function AdventScreen() {
             refresh={refreshLeaders}
           />
         ) : (
-          <TeamTree entries={teamEntries} members={members} teamSize={teamSize} year={year} today={today} />
+          <TeamTree entries={teamEntries} members={members} teamSize={teamSize} year={year} today={today} meId={player.id} />
         )}
       </div>
 
