@@ -42,7 +42,7 @@ export function loadStore(): DataStore {
 
 /**
  * Ren migrering av sparad data till aktuell schemaversion, steg för steg
- * (v3 → v4 → v5 → v6 → v7 → v8). Returnerar samma objekt om datan redan är aktuell och
+ * (v3 → v4 → v5 → v6 → v7 → v8 → v9). Returnerar samma objekt om datan redan är aktuell och
  * null om den inte går att migrera (då seedas en ny uppsättning).
  */
 export function migrateStore(input: unknown): MigrationResult | null {
@@ -63,17 +63,25 @@ export function migrateStore(input: unknown): MigrationResult | null {
     // v6 → v7: nya lucktexter ("Så gör du", tips, illustrationer), behåll alla resultat.
     db = { ...db, adventDoors: buildAdventDoors(), version: 7 };
   }
-  if (db.version === 7) {
-    // v7 → v8: rättad trupplista, laget Styrelsen och ledare i flera lag som delar
-    // resultat. Stäms av som i steget till v6.
-    const synced = syncRosterWithSeed(db, 8);
-    // Samma person i flera lag (ledare) får samma resultat i alla lagen.
-    db = mirrorLinkedEntries(synced.db, PERSON_GROUPS);
-    const merged: Record<string, string> = {};
-    for (const [from, to] of Object.entries(playerIdMap)) merged[from] = synced.playerIdMap[to] ?? to;
-    playerIdMap = { ...synced.playerIdMap, ...merged };
-  }
+  // v7 → v8: rättad trupplista, laget Styrelsen och ledare i flera lag som delar resultat.
+  if (db.version === 7) ({ db, playerIdMap } = resync(db, 8, playerIdMap));
+  // v8 → v9: laget Hockey Oldboys.
+  if (db.version === 8) ({ db, playerIdMap } = resync(db, 9, playerIdMap));
   return db.version === SEED_VERSION ? { db, playerIdMap } : null;
+}
+
+/**
+ * Stämmer av mot trupplistan igen (som i steget till v6) och ger samma person i
+ * flera lag samma resultat. Tidigare id-byten i samma migrering följer med.
+ */
+function resync(db: DataStore, version: number, earlier: Record<string, string>): MigrationResult {
+  const synced = syncRosterWithSeed(db, version);
+  const chained: Record<string, string> = {};
+  for (const [from, to] of Object.entries(earlier)) chained[from] = synced.playerIdMap[to] ?? to;
+  return {
+    db: mirrorLinkedEntries(synced.db, PERSON_GROUPS),
+    playerIdMap: { ...synced.playerIdMap, ...chained },
+  };
 }
 
 /** Som migrateStore men returnerar bara datan. */

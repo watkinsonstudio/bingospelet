@@ -62,6 +62,9 @@ describe('samma person i flera lag', () => {
     expect(byFirst('p-f1718-daniel-w')).toEqual(['p-f1718-daniel-w', 'p-p1415-daniel-w', 'p-styrelsen-daniel-w']);
     expect(byFirst('p-f1113-joacim-s')).toEqual(['p-f1113-joacim-s', 'p-f1718-joacim-s']);
     expect(byFirst('p-p1213-emil-n')).toEqual(['p-p1213-emil-n', 'p-styrelsen-emil-n']);
+    // Daniel W och Joacim S i hockeylaget är andra personer med samma namn.
+    expect(PERSON_GROUPS.flat()).not.toContain('p-hockey-daniel-w');
+    expect(PERSON_GROUPS.flat()).not.toContain('p-hockey-joacim-s');
     const ids = new Set(createSeedData().players.map((p) => p.id));
     expect(PERSON_GROUPS.flat().every((id) => ids.has(id))).toBe(true);
   });

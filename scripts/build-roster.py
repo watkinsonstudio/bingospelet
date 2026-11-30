@@ -41,10 +41,60 @@ EXCLUDE = {
     ("Herrlag", "Daniel G"),
 }
 
-# Grupper som inte finns i exporten: (namn, slug, lag-kod, ledare). Ledarna tävlar
-# i Ledartoppen och kan titta på alla lag. Bara förnamn + första bokstaven.
+# Grupper som inte finns i exporten: (namn, slug, lag-kod, ledare, spelare, koppla).
+# Bara förnamn + första bokstaven. Alla räknas som 16 år och äldre. Med koppla=True
+# blir en ledare samma person som en ledare med samma namn i exporten (om det bara
+# finns en); annars är namnen fristående, även om samma namn finns i ett annat lag.
 EXTRA_TEAMS = [
-    ("Styrelsen", "styrelsen", "STYRELSEN", ["Daniel G", "Daniel W", "Emil N", "Frida L"]),
+    ("Styrelsen", "styrelsen", "STYRELSEN", ["Daniel G", "Daniel W", "Emil N", "Frida L"], [], True),
+    (
+        "Hockey Oldboys",
+        "hockey",
+        "HOCKEY",
+        ["Jukka K"],
+        [
+        "Albin P",
+        "Anders N",
+        "Andreas J",
+        "Anton H",
+        "Daniel W",
+        "Erik S",
+        "Henrik R",
+        "Joachim H",
+        "Joacim S",
+        "Johan E",
+        "Jonas L",
+        "Juha K",
+        "Kim M",
+        "Krister N",
+        "Kristoffer H",
+        "Magnus L",
+        "Magnus T",
+        "Marcus K",
+        "Marcus L",
+        "Martin K",
+        "Mathias K",
+        "Mathias L",
+        "Mats K",
+        "Mattias A",
+        "Mattias E",
+        "Max W",
+        "Mikael L",
+        "Niclas A",
+        "Nisse K",
+        "Patrik J",
+        "Patrik L",
+        "Peter L",
+        "Philip K",
+        "Robert L",
+        "Robert N",
+        "Robin H",
+        "Staffan L",
+        "Tobias L",
+        "Tobias S",
+        ],
+        False,
+    ),
 ]
 
 BANDS = [(7, "a7"), (9, "a8_9"), (11, "a10_11"), (13, "a12_13"), (15, "a14_15")]
@@ -129,12 +179,13 @@ def main(path: str) -> None:
             band = "a16" if role == "coach" else band_for(p["year"])
             rows.append((shown, role, band, (p["first"], p["last"], p["year"])))
         teams.append((name, slug, code, rows))
-    for name, slug, code, leaders in EXTRA_TEAMS:
-        # Kopplas till en ledare med samma visade namn i exporten, om det bara finns en.
+    for name, slug, code, leaders, players, link in EXTRA_TEAMS:
         rows = []
         for n in leaders:
-            same = {k for _, _, rs in [(t[0], t[1], t[3]) for t in teams] for shown, role, _, k in rs if shown == n and role == "coach"}
-            rows.append((n, "coach", "a16", same.pop() if len(same) == 1 else ("extra", n)))
+            same = {k for *_, rs in teams for shown, role, _, k in rs if shown == n and role == "coach"} if link else set()
+            rows.append((n, "coach", "a16", same.pop() if len(same) == 1 else ("extra", slug, n)))
+        rows += [(n, "player", "a16", ("extra", slug, n)) for n in players]
+        rows.sort(key=lambda r: r[0].lower())
         teams.append((name, slug, code, rows))
 
     # Samma person (förnamn, efternamn, födelseår) i flera lag delar resultat i appen.

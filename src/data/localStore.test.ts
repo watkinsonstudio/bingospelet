@@ -203,6 +203,23 @@ describe('migrering av sparad data till aktuell version', () => {
     ]);
   });
 
+  it('v8 → v9: lägger till Hockey Oldboys och behåller allt annat', () => {
+    const v9 = createSeedData();
+    const old: DataStore = {
+      ...v9,
+      version: 8,
+      teams: v9.teams.filter((t) => t.id !== 'team-hockey'),
+      players: v9.players.filter((p) => p.teamId !== 'team-hockey'),
+    };
+    const after = migrate(old)!;
+    expect(after.version).toBe(SEED_VERSION);
+    expect(after.teams.find((t) => t.id === 'team-hockey')).toMatchObject({ name: 'Hockey Oldboys', joinCode: 'HOCKEY' });
+    const hockey = after.players.filter((p) => p.teamId === 'team-hockey');
+    expect(hockey).toHaveLength(40);
+    expect(hockey.filter((p) => p.role === 'coach').map((p) => p.firstName)).toEqual(['Jukka K']);
+    expect(hockey.every((p) => p.ageBand === 'a16')).toBe(true);
+  });
+
   it('rör inte data som redan är aktuell', () => {
     const current = createSeedData();
     expect(migrate(current)).toBe(current);
