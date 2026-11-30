@@ -26,12 +26,22 @@ npm run typecheck  # endast typkontroll
 
 ### Testa appen
 
-Ange en lag-kod på inloggningssidan och välj ett namn – inga lösenord. Koderna visas
-inte i appen; de står som `joinCode` i `src/data/roster.ts` och delas ut till lagen
-separat. I december (och fram till trettondedag jul) har inloggningen jultext.
+Ange en lag-kod på inloggningssidan, välj ditt namn och skriv din **personliga kod**
+(fyra siffror). Lagkoderna visas inte i appen; de står som `joinCode` i
+`src/data/roster.ts` och delas ut till lagen separat. I december (och fram till
+trettondedag jul) har inloggningen jultext.
 
-Den som inte hittar sitt namn kan trycka **Hittar du inte ditt namn?** under namnlistan
-och lägga till sig själv (se _Trupplistan_ nedan).
+**Personlig kod.** Första gången någon väljer sitt namn väljer hen en kod (två gånger,
+för att bekräfta); därefter krävs koden för att logga in som det namnet. Namn som har
+kod har ett litet lås i listan. Fem fel i rad låser namnet i fem minuter. Har någon
+glömt sin kod nollställer coachen den under _Coach → Julkalendern → Koder_, så väljer
+hen en ny nästa gång. Den som redan var inloggad på sin telefon förblir inloggad, men
+får välja en kod direkt (**Skydda ditt namn med en kod**) om hen inte har någon. Coacher
+loggar in på samma sätt; deras kod är viktigast, eftersom coachen kan nollställa andras.
+För lätta koder (0000, 1234, 4321 …) går inte att välja. Betaversionen har inga koder.
+
+Den som inte hittar sitt namn kan trycka **Hittar du inte ditt namn?** under namnlistan,
+lägga till sig själv och välja sin kod (se _Trupplistan_ nedan).
 
 Utan Supabase lagras all data lokalt i webbläsaren (demoläge) och coach-vyn har en knapp
 för att **nollställa demodatan**; med gemensam databas (se nedan) är den knappen borta.
@@ -59,7 +69,7 @@ src/
   motion/        gsap.ts: gemensam GSAP-grund (kurvor, minska rörelse)
   styles/        julkalenderns och rörelsernas stilmallar
   assets/advent/ grafik/ (källbilder) → ui/ (frilagda, används i appen)
-supabase/        schema.sql + seed.sql (redo att koppla på)
+supabase/        schema.sql + seed.sql (redo att koppla på), pin.sql (personliga koder)
 ```
 
 ## Reglerna (implementerade exakt enligt spec)
@@ -201,6 +211,11 @@ lagets julgran och topplistor visar allas resultat.
 1. Skapa ett Supabase-projekt (region **eu-north-1, Stockholm**).
 2. I **SQL Editor**: kör hela `supabase/schema.sql`, sedan hela `supabase/seed.sql`.
    Båda går att köra om utan att resultat försvinner.
+
+   **Redan igång?** De personliga koderna kräver tabellen `player_pins` och fyra
+   databasfunktioner. Kör bara `supabase/pin.sql` i SQL Editor (samma block ligger
+   sist i `schema.sql`, så det räcker att köra en av dem). Gör det **innan** den nya
+   versionen av appen deployas; annars kan ingen logga in med kod.
 3. Hämta **Project URL** och **anon/publishable key** (Project Settings → API) och lägg in
    dem som miljövariabler – i Vercel under _Settings → Environment Variables_, lokalt i
    `.env.local` (se `.env.example`):
@@ -224,14 +239,24 @@ får spelaren ett meddelande. Nollställ-knappen är avstängd mot den delade da
 spara/ändra/ångra resultat och göra coach-inställningar, men inte ändra klubb, lag,
 trupper eller luckor – det görs bara i Supabase. Coach-rollen är inte serverskyddad.
 
+**Personliga koder:** tabellen `player_pins` har RLS utan policyer och inga rättigheter
+för `anon`, så kodernas hashar går inte att läsa eller ändra via API:t. Appen når dem
+bara genom funktionerna `players_with_pin`, `set_player_pin`, `check_player_pin` och
+`reset_player_pin` (bcrypt, låsning efter 5 fel i 5 minuter). **Ärligt om skyddet:**
+appen har ingen riktig inloggning, och funktionerna går att anropa med den publika
+nyckeln. Koden stoppar busstreck i appen (t.ex. att en lagkompis loggar in som någon
+annan), men inte någon som anropar API:t direkt; hen kan till exempel nollställa en kod
+och välja en ny. Det kräver riktig inloggning att täppa till.
+
 ## GDPR
 
 Spelarna är minderåriga, så appen är medvetet snål: ingen e-post, inga lösenord,
 inga kontaktuppgifter. Endast förnamn och efternamnets första bokstav (plus en färg
-och åldersindelning) lagras. Inloggning sker med en lag-kod + namnval och sparas i
-webbläsaren, så man förblir inloggad på samma enhet. Observera att namnlistan går att
-läsa för den som har appens adress, och att den som har en lagkod kan välja vilket
-namn som helst i laget.
+och åldersindelning) lagras, och per person en **hash av den fyrsiffriga koden**
+(bcrypt i databasen, saltad SHA-256 i demoläget) – aldrig själva koden. Inloggning sker
+med lag-kod, namnval och personlig kod och sparas i webbläsaren, så man förblir
+inloggad på samma enhet. Observera att namnlistan går att läsa för den som har appens
+adress, och att koden bara skyddar mot busstreck i appen (se _Personliga koder_ ovan).
 
 ## Öppna frågor från spec (avsnitt 8) – så här är de lösta i v1
 
