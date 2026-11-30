@@ -600,9 +600,16 @@ select.input option {
    Inloggningen: Arena, tomten och fältet direkt på ytan
    -------------------------------------------------------------------------- */
 .login {
+  align-items: center;
   background: var(--surface);
   color: var(--ink);
   padding: var(--space-6) var(--space-5);
+}
+/* På bred skärm står inloggningen i mobilbredd, mitt på ytan. */
+.login > .login__brand,
+.login > .login__card {
+  width: 100%;
+  max-width: 440px;
 }
 .login--xmas {
   background:

@@ -54,9 +54,21 @@ export function isSimulatedDate(): boolean {
   return typeof window !== 'undefined' && readOverride() !== null;
 }
 
-/** Julsäsong: hela december och fram till trettondedag jul. */
+/** Första advent: söndagen fyra veckor före juldagens närmast föregående söndag (27 nov–3 dec). */
+export function firstAdvent(year: number): Date {
+  const christmas = new Date(year, 11, 25);
+  const back = christmas.getDay() === 0 ? 7 : christmas.getDay();
+  return new Date(year, 11, 25 - back - 21);
+}
+
+/**
+ * Julsäsong: från första advent fram till trettondedag jul. Då visar appen
+ * julkalendern (med nedräkning fram till 1 december) i stället för sommarbingon.
+ */
 export function isChristmasSeason(now: Date = getNow()): boolean {
-  return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (now.getMonth() === 0) return now.getDate() <= 6;
+  return day >= firstAdvent(now.getFullYear());
 }
 
 /** Väljer testdatum ("YYYY-MM-DD"), eller null för riktigt datum. */

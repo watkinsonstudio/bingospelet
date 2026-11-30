@@ -179,13 +179,8 @@ export function LoginScreen() {
     <div className={`login${christmas ? ' login--xmas' : ''}`} ref={root} style={christmas ? xmasLoginStyle() : undefined}>
       {christmas && <div className="login__backdrop" aria-hidden />}
       <div className="login__brand">
-        {christmas ? (
-          <LoginMascot />
-        ) : (
-          <div className="login__crest">
-            <IconBall width={40} height={40} />
-          </div>
-        )}
+        {/* I julen tomten; resten av året räcker klubbens logga på raden under. */}
+        {christmas && <LoginMascot />}
         <div className="login__club">
           <img className="login__logo" src={clubLogoWhite} width={34} height={34} alt="" aria-hidden />
           {club?.name ?? 'Föreningen'}
