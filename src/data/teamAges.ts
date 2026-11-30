@@ -17,6 +17,8 @@ export const TEAM_BIRTH_YEARS: Readonly<Record<string, readonly number[]>> = {
   fkul1819: [2018, 2019, 2020], // P19
   herr: [],
   div8: [],
+  styrelsen: [],
+  hockey: [],
 };
 
 /** Lag-id i datalagret är "team-<slug>" (se seed.ts). */

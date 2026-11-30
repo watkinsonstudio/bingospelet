@@ -131,8 +131,32 @@ for i, name in enumerate(['bulb-red', 'bulb-gold', 'bulb-white']):
     save(trim(clean(bulbs.crop((i * third, 0, (i + 1) * third, bulbs.height)), grow=0.12), square=True), name, 256)
 
 # Maskoten: fyra poser.
-for name, part in zip(['mascot-front', 'mascot-side', 'mascot-cheer', 'mascot-kick'], components(cutout(load('mascot')), 4)):
-    save(trim(part, pad=0.02), name, 420)
+POSES = ['front', 'side', 'cheer', 'kick']
+mascot_frames = {}
+for pose, part in zip(POSES, components(cutout(load('mascot')), 4)):
+    frame = trim(part, pad=0.02)
+    mascot_frames[pose] = frame.size
+    save(frame, f'mascot-{pose}', 420)
+
+
+def fit_frame(img, size):
+    """Lägger en pose i samma format som den gamla tomtens pose, nederkant mot
+    nederkant och centrerad, så att appens bildrutor passar utan ändringar."""
+    w, h = size
+    scale = min(w / img.width, h / img.height)
+    img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    out.paste(img, ((w - img.width) // 2, h - img.height), img)
+    return out
+
+
+# Yngre tomtar (lagets ålder avgör vilken som visas, se src/domain/mascot.ts).
+# Görs bara om källbilden finns: mascot-barn.webp och mascot-tonaring.webp.
+for age in ['barn', 'tonaring']:
+    if not (SRC / f'mascot-{age}.webp').exists():
+        continue
+    for pose, part in zip(POSES, components(cutout(load(f'mascot-{age}')), 4)):
+        save(fit_frame(trim(part, pad=0.02), mascot_frames[pose]), f'mascot-{age}-{pose}', 420)
 
 # Granen och större scener.
 save(trim(cutout(load('tree-empty')), pad=0.02), 'tree-empty', 900)

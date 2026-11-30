@@ -1,12 +1,16 @@
-import { BETA } from '../beta/config';
+import { BETA, BETA_ALL_OPEN } from '../beta/config';
 import type { DataStore, Player } from './types';
-import { SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
+import { PERSON_GROUPS, SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
+import { mirrorLinkedEntries } from '../domain/linkedPlayers';
 import { buildAdventDoors } from './adventSeed';
 
 // Betan sparar separat så att den aldrig blandas ihop med riktig data.
-const STORAGE_KEY = BETA ? 'julkalender-beta:db' : 'sommarbingo:db';
+// Versionen med alla luckor öppna har en egen nyckel, så att den inte ärver
+// en vanlig betas sparade data (där luckorna öppnas en om dagen).
+const BETA_PREFIX = BETA_ALL_OPEN ? 'julkalender-beta-oppen' : 'julkalender-beta';
+const STORAGE_KEY = BETA ? `${BETA_PREFIX}:db` : 'sommarbingo:db';
 /** Sparad inloggning: spelar-id för den som är inloggad på enheten. */
-const AUTH_KEY = BETA ? 'julkalender-beta:auth' : 'sommarbingo:auth';
+const AUTH_KEY = BETA ? `${BETA_PREFIX}:auth` : 'sommarbingo:auth';
 
 /** Resultatet av en migrering: datan och vilka spelar-id:n som bytts. */
 export interface MigrationResult {
@@ -41,7 +45,7 @@ export function loadStore(): DataStore {
 
 /**
  * Ren migrering av sparad data till aktuell schemaversion, steg för steg
- * (v3 → v4 → v5 → v6 → v7). Returnerar samma objekt om datan redan är aktuell och
+ * (v3 → v4 → v5 → v6 → v7 → v8 → v9). Returnerar samma objekt om datan redan är aktuell och
  * null om den inte går att migrera (då seedas en ny uppsättning).
  */
 export function migrateStore(input: unknown): MigrationResult | null {
@@ -62,7 +66,25 @@ export function migrateStore(input: unknown): MigrationResult | null {
     // v6 → v7: nya lucktexter ("Så gör du", tips, illustrationer), behåll alla resultat.
     db = { ...db, adventDoors: buildAdventDoors(), version: 7 };
   }
+  // v7 → v8: rättad trupplista, laget Styrelsen och ledare i flera lag som delar resultat.
+  if (db.version === 7) ({ db, playerIdMap } = resync(db, 8, playerIdMap));
+  // v8 → v9: laget Hockey Oldboys.
+  if (db.version === 8) ({ db, playerIdMap } = resync(db, 9, playerIdMap));
   return db.version === SEED_VERSION ? { db, playerIdMap } : null;
+}
+
+/**
+ * Stämmer av mot trupplistan igen (som i steget till v6) och ger samma person i
+ * flera lag samma resultat. Tidigare id-byten i samma migrering följer med.
+ */
+function resync(db: DataStore, version: number, earlier: Record<string, string>): MigrationResult {
+  const synced = syncRosterWithSeed(db, version);
+  const chained: Record<string, string> = {};
+  for (const [from, to] of Object.entries(earlier)) chained[from] = synced.playerIdMap[to] ?? to;
+  return {
+    db: mirrorLinkedEntries(synced.db, PERSON_GROUPS),
+    playerIdMap: { ...synced.playerIdMap, ...chained },
+  };
 }
 
 /** Som migrateStore men returnerar bara datan. */

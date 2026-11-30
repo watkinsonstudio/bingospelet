@@ -8,7 +8,7 @@
 // uppdateras, men spelarnas resultat och coachens inställningar rörs aldrig.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createSeedData } from '../src/data/seed';
+import { PERSON_GROUPS, createSeedData } from '../src/data/seed';
 
 const db = createSeedData();
 
@@ -155,6 +155,30 @@ parts.push(
     ['title', 'emoji', 'intro', 'place', 'how_to', 'tip', 'art', 'level_easy_text', 'level_medium_text', 'level_hard_text'],
   ),
 );
+
+// Samma person i flera lag (oftast ledare) delar resultat: appen sparar på alla
+// personens id:n. Här stäms det som redan sparats av, så att alla id:n får samma
+// resultat (högsta nivån, tidigaste tidpunkten). Går att köra om.
+const mirrorSql = (table: string, slot: string[], ids: readonly string[]) => {
+  const list = ids.map(lit).join(', ');
+  const cols = slot.join(', ');
+  return `insert into ${table} (id, ${cols}, player_id, level, completed_at)
+select gen_random_uuid()::text, ${slot.map((c) => `e.${c}`).join(', ')}, t.pid, max(e.level), min(e.completed_at)
+from ${table} e cross join (values ${ids.map((id) => `(${lit(id)})`).join(', ')}) as t(pid)
+where e.player_id in (${list})
+group by ${slot.map((c) => `e.${c}`).join(', ')}, t.pid
+on conflict (${slot[0]}, player_id, ${slot[1]}) do update set
+  level = greatest(${table}.level, excluded.level),
+  completed_at = least(${table}.completed_at, excluded.completed_at);
+`;
+};
+if (PERSON_GROUPS.length > 0) {
+  parts.push('-- Samma person i flera lag: samma resultat på alla id:n (nivåerna L < M < S sorteras rätt som text).\n');
+  for (const ids of PERSON_GROUPS) {
+    parts.push(mirrorSql('advent_entries', ['calendar_id', 'day'], ids));
+    parts.push(mirrorSql('entries', ['week_id', 'cell_index'], ids));
+  }
+}
 
 parts.push('commit;\n');
 

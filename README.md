@@ -129,6 +129,13 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
   `src/assets/advent/ui/`. I koden slås de upp med namn via `src/data/adventImages.ts`
   (`graphic('mascot-kick')`, `doorImage(7)`). Bilderna är frilagda med genomskinlig
   bakgrund; dekorativa bilder får `alt=""`.
+- **Tomten följer lagets ålder.** Lag där spelarna mest är 7–9 år får ett tomtebarn,
+  10–15 år en tonårstomte och seniorlag den gamla tomten med vitt skägg (mittenvärdet
+  av spelarnas åldersindelningar, ledarna räknas inte; `src/domain/mascot.ts`). För en
+  coach följer tomten det valda laget. Hämta tomten med `useMascot('cheer')` i stället
+  för `graphic('mascot-cheer')`. Bilderna heter `mascot-barn.webp` och
+  `mascot-tonaring.webp` i `grafik/` (promptar i avsnitt 0.3); saknas en visas den gamla
+  tomten. Inloggningen visar alltid den gamla tomten, eftersom inget lag är valt än.
 - **Poäng:** Lätt 1p, Medel 2p, Svår 3p, plus **⭐ +1p** om luckan klaras samma dag som
   den öppnas. Det belönar att vara med varje dag.
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
@@ -143,6 +150,13 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **Coach:** under _Coach → Julkalendern_ finns brytaren _Öppna alla_ per lag (för att
   provköra eller låta laget komma ikapp). Slås den av igen gäller en lucka om dagen;
   det spelarna redan klarat ligger kvar.
+- **Guiden _Så funkar julkalendern_:** knappen under luckorna (och i _Coach →
+  Julkalendern_) öppnar ett blad som förklarar hur man gör varje dag, poängen,
+  stjärnan för samma dag, lagets julgran som slutmål, topplistorna och viktiga datum.
+  Ledare får dessutom avsnittet _För dig som ledare_: vad man gör före 1 december,
+  under december och efter jul, och när _Öppna alla_ passar. Siffrorna (poäng, datum,
+  hur många som tänder ett ljus i laget) hämtas från reglerna i koden. Texten ligger i
+  `src/components/advent/AdventGuide.tsx`.
 - **Testa ett datum:** lägg till `?datum=2026-12-07` i adressen så beter sig appen som
   om det vore 7 december (julläge), `?datum=2026-07-10` ger sommarbingon och
   `?datum=idag` återgår till riktigt datum. Valet sparas i fliken (sessionStorage)
@@ -170,6 +184,17 @@ tränarkollegor:
   som text och skickas tillbaka via sms, WhatsApp eller mejl.
 - Allt sparas bara i testarens egen webbläsare, separat från riktig data.
 
+**Allt öppet, för ledare som vill gå igenom allt:**
+
+```bash
+npm run build:beta-oppen   # → dist/julkalender-allt-oppet.html
+```
+
+Samma testversion, men alla 24 luckor är öppna från början (_Öppna alla_ är påslaget
+för testlaget), så att man kan läsa varje utmaning direkt utan att byta datum.
+Tränaren kan slå av det igen under fliken _Tränare_. Den sparar under en egen nyckel i
+webbläsaren, så den blandas inte ihop med den vanliga betan.
+
 ## Trupplistan
 
 Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
@@ -186,13 +211,25 @@ hamnar i `roster.ts`; själva födelseåret lagras inte.
 - **Stabila id:n.** Spelar-id byggs av lag och namn, inte av placeringen i listan:
   `p-<lag>-<namn>` med namnet i gemener, å/ä → a, ö → o och övriga tecken → `-`
   (`Stella Lö` i F17-18 blir `p-f1718-stella-lo`). Namnen är unika inom ett lag.
-- **Schemaversion 6.** Sparad data i webbläsaren migreras automatiskt
-  (v3 → v4 → v5 → v6, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
+- **Schemaversion 8.** Sparad data i webbläsaren migreras automatiskt
+  (v3 → v4 → v5 → v6 → v7 → v8, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
   från trupplistan och gamla spelare matchas på lag + namn. Resultat flyttas till
   det nya id:t, en spelare som försvunnit ur listan behålls om hen har resultat och
   en sparad inloggning följer med till det nya id:t. Inget resultat försvinner.
   När listan byggs om igen: höj `SEED_VERSION` i `src/data/seed.ts` och kör samma
   avstämning (`syncRosterWithSeed`) i ett nytt migreringssteg.
+- **Rättelser och extra lag.** Exporten gör alla som inte är _Aktiv_ till ledare, även
+  lagledare och liknande. I `scripts/build-roster.py` finns därför `ROLE_OVERRIDES`
+  (t.ex. en spelare som är felinlagd som ledare), `EXCLUDE` (personer som inte ska vara
+  med) och `EXTRA_TEAMS` (grupper som inte finns i exporten: **Styrelsen** med
+  lag-koden `STYRELSEN`, där alla är ledare, och **Hockey Oldboys** med `HOCKEY`). De gäller varje gång listan byggs om.
+  Den som tas bort finns kvar i databasen tills raden tas bort där (se nedan).
+- **Samma person i flera lag** (oftast ledare) har ett konto per lag, men allt som klaras i
+  ett lag sparas på alla personens konton och räknas alltså i alla lagen. I Ledartoppen
+  står personen en gång, med alla sina lag. Skriptet känner igen samma person på förnamn,
+  efternamn och födelseår och skriver `person: "<nyckel>"` på raderna i `roster.ts`
+  (`PERSON_GROUPS` i `src/data/seed.ts`, logiken i `src/domain/linkedPlayers.ts`).
+  `supabase/seed.sql` stämmer av redan sparade resultat så att alla konton får samma.
 - **Självregistrering.** Saknas någon i listan kan hen lägga till sig själv på
   inloggningen (förnamn, första bokstaven i efternamnet och födelseåret bland lagets
   år, som blir indelningen; lagens år finns i `src/data/teamAges.ts`, seniorlag får
