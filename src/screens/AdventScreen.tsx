@@ -27,7 +27,7 @@ import {
 } from '../domain/selectors';
 import { teamThreshold } from '../domain/scoring';
 import { getNow, isSimulatedDate, setSimulatedDate } from '../lib/today';
-import { BETA } from '../beta/config';
+import { BETA, BETA_ALL_OPEN } from '../beta/config';
 import { DoorSheet } from '../components/DoorSheet';
 import { AgeBandPicker } from '../components/advent/AgeBandPicker';
 import { LeadersBoard, TeamTree } from '../components/advent/Boards';
@@ -204,13 +204,15 @@ export function AdventScreen() {
             ? 'Kalendern är stängd. Tack för en fin december!'
             : afterXmas
               ? `God jul! Missade luckor går att klara fram till trettondedag jul (${adventEndKey(year).slice(8)}/1).`
-              : today
-                ? `Lucka ${today} är öppen. En ny utmaning varje dag fram till julafton.`
-                : allOpen
-                  ? 'Alla luckor är öppnade av er coach. Kör så det ryker!'
-                  : daysToStart === 1
-                    ? 'Första luckan öppnas i morgon!'
-                    : `Första luckan öppnas 1 december, om ${daysToStart} dagar.`
+              : BETA_ALL_OPEN && allOpen
+                ? `Alla 24 luckor är öppna i den här testversionen.${today ? ` Lucka ${today} är dagens lucka.` : ''}`
+                : today
+                  ? `Lucka ${today} är öppen. En ny utmaning varje dag fram till julafton.`
+                  : allOpen
+                    ? 'Alla luckor är öppnade av er coach. Kör så det ryker!'
+                    : daysToStart === 1
+                      ? 'Första luckan öppnas i morgon!'
+                      : `Första luckan öppnas 1 december, om ${daysToStart} dagar.`
         }
       >
         {BETA ? (

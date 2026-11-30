@@ -1,6 +1,6 @@
 import { FREE_CELL_INDEX, type DataStore, type Player, type Task, type Week } from './types';
 import { ROSTER as CLUB_ROSTER, type RosterMember } from './roster';
-import { BETA } from '../beta/config';
+import { BETA, BETA_ALL_OPEN } from '../beta/config';
 import { BETA_PLAYER_ID, BETA_ROSTER } from '../beta/betaRoster';
 import { adventCalendar, buildAdventDoors } from './adventSeed';
 
@@ -294,7 +294,12 @@ export function createSeedData(): DataStore {
     weeks,
     tasks: buildTasks(),
     entries: [],
-    teamSettings: teams.map((t) => ({ teamId: t.id, finalUnlockedAt: null, adventAllOpenAt: null })),
+    teamSettings: teams.map((t) => ({
+      teamId: t.id,
+      finalUnlockedAt: null,
+      // Testversionen "allt öppet" börjar med Öppna alla påslaget.
+      adventAllOpenAt: BETA_ALL_OPEN ? new Date(2026, 10, 30).toISOString() : null,
+    })),
     ...createAdventSeed(),
     version: SEED_VERSION,
   };

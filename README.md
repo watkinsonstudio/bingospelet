@@ -175,6 +175,17 @@ tränarkollegor:
   som text och skickas tillbaka via sms, WhatsApp eller mejl.
 - Allt sparas bara i testarens egen webbläsare, separat från riktig data.
 
+**Allt öppet, för ledare som vill gå igenom allt:**
+
+```bash
+npm run build:beta-oppen   # → dist/julkalender-allt-oppet.html
+```
+
+Samma testversion, men alla 24 luckor är öppna från början (_Öppna alla_ är påslaget
+för testlaget), så att man kan läsa varje utmaning direkt utan att byta datum.
+Tränaren kan slå av det igen under fliken _Tränare_. Den sparar under en egen nyckel i
+webbläsaren, så den blandas inte ihop med den vanliga betan.
+
 ## Trupplistan
 
 Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
