@@ -165,7 +165,8 @@ export function LeadersBoard({
 }: {
   leaders: Player[];
   entries: AdventEntry[];
-  teamName: (teamId: string) => string;
+  /** Lagen som visas under namnet (en ledare kan finnas i flera lag). */
+  teamName: (player: Player) => string;
   year: number;
   meId: string;
   refresh: () => Promise<void>;
@@ -197,7 +198,7 @@ export function LeadersBoard({
       <LeaderList
         rows={rows}
         meId={meId}
-        meta={(row) => teamName(row.player.teamId)}
+        meta={(row) => teamName(row.player)}
         empty="Ingen ledare har klarat en lucka än. Vem tar ledningen?"
       />
       {active > 0 && waiting > 0 && (

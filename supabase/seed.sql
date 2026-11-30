@@ -109,7 +109,7 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-f1718-wilma-s', 'team-f1718', 'Wilma S', '#c026d3', 'player', 'a8_9'),
   ('p-p1213-abel-a', 'team-p1213', 'Abel A', '#e11d48', 'player', 'a14_15'),
   ('p-p1213-albin-l', 'team-p1213', 'Albin L', '#2563eb', 'player', 'a12_13'),
-  ('p-p1213-charlie-m', 'team-p1213', 'Charlie M', '#16a34a', 'player', 'a14_15'),
+  ('p-p1213-charlie-m', 'team-p1213', 'Charlie M', '#16a34a', 'player', 'a12_13'),
   ('p-p1213-dawit-a', 'team-p1213', 'Dawit A', '#d97706', 'player', 'a14_15'),
   ('p-p1213-dean-t', 'team-p1213', 'Dean T', '#7c3aed', 'player', 'a12_13'),
   ('p-p1213-eman-y', 'team-p1213', 'EMAN Y', '#0891b2', 'player', 'a12_13'),
@@ -412,5 +412,61 @@ on conflict (id) do update set
   level_easy_text = excluded.level_easy_text,
   level_medium_text = excluded.level_medium_text,
   level_hard_text = excluded.level_hard_text;
+
+-- Samma person i flera lag: samma resultat på alla id:n (nivåerna L < M < S sorteras rätt som text).
+
+insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
+select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
+from advent_entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s')
+group by e.calendar_id, e.day, t.pid
+on conflict (calendar_id, player_id, day) do update set
+  level = greatest(advent_entries.level, excluded.level),
+  completed_at = least(advent_entries.completed_at, excluded.completed_at);
+
+insert into entries (id, week_id, cell_index, player_id, level, completed_at)
+select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
+from entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s')
+group by e.week_id, e.cell_index, t.pid
+on conflict (week_id, player_id, cell_index) do update set
+  level = greatest(entries.level, excluded.level),
+  completed_at = least(entries.completed_at, excluded.completed_at);
+
+insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
+select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
+from advent_entries e cross join (values ('p-f1718-daniel-w'), ('p-p1415-daniel-w'), ('p-styrelsen-daniel-w')) as t(pid)
+where e.player_id in ('p-f1718-daniel-w', 'p-p1415-daniel-w', 'p-styrelsen-daniel-w')
+group by e.calendar_id, e.day, t.pid
+on conflict (calendar_id, player_id, day) do update set
+  level = greatest(advent_entries.level, excluded.level),
+  completed_at = least(advent_entries.completed_at, excluded.completed_at);
+
+insert into entries (id, week_id, cell_index, player_id, level, completed_at)
+select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
+from entries e cross join (values ('p-f1718-daniel-w'), ('p-p1415-daniel-w'), ('p-styrelsen-daniel-w')) as t(pid)
+where e.player_id in ('p-f1718-daniel-w', 'p-p1415-daniel-w', 'p-styrelsen-daniel-w')
+group by e.week_id, e.cell_index, t.pid
+on conflict (week_id, player_id, cell_index) do update set
+  level = greatest(entries.level, excluded.level),
+  completed_at = least(entries.completed_at, excluded.completed_at);
+
+insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
+select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
+from advent_entries e cross join (values ('p-p1213-emil-n'), ('p-styrelsen-emil-n')) as t(pid)
+where e.player_id in ('p-p1213-emil-n', 'p-styrelsen-emil-n')
+group by e.calendar_id, e.day, t.pid
+on conflict (calendar_id, player_id, day) do update set
+  level = greatest(advent_entries.level, excluded.level),
+  completed_at = least(advent_entries.completed_at, excluded.completed_at);
+
+insert into entries (id, week_id, cell_index, player_id, level, completed_at)
+select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
+from entries e cross join (values ('p-p1213-emil-n'), ('p-styrelsen-emil-n')) as t(pid)
+where e.player_id in ('p-p1213-emil-n', 'p-styrelsen-emil-n')
+group by e.week_id, e.cell_index, t.pid
+on conflict (week_id, player_id, cell_index) do update set
+  level = greatest(entries.level, excluded.level),
+  completed_at = least(entries.completed_at, excluded.completed_at);
 
 commit;

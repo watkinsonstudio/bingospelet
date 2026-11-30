@@ -178,6 +178,7 @@ describe('migrering av sparad data till aktuell version', () => {
       ],
       adventEntries: [
         { id: 'ae-j', calendarId: v7.adventCalendars[0].id, playerId: janina.id, day: 1, level: 'L', completedAt: '2026-12-01T10:00:00Z' },
+        { id: 'ae-d', calendarId: v7.adventCalendars[0].id, playerId: 'p-p1415-daniel-w', day: 3, level: 'M', completedAt: '2026-12-03T10:00:00Z' },
       ],
     };
     const after = migrate(old)!;
@@ -186,7 +187,13 @@ describe('migrering av sparad data till aktuell version', () => {
     expect(byId(after, noela.id)).toBeUndefined();
     // Har resultat: behålls så att inget försvinner.
     expect(byId(after, janina.id)).toBeDefined();
-    expect(after.adventEntries.map((e) => e.playerId)).toEqual([janina.id]);
+    expect(after.adventEntries.filter((e) => e.day === 1).map((e) => e.playerId)).toEqual([janina.id]);
+    // Ledaren i flera lag får luckan i alla sina lag.
+    expect(after.adventEntries.filter((e) => e.day === 3).map((e) => e.playerId).sort()).toEqual([
+      'p-f1718-daniel-w',
+      'p-p1415-daniel-w',
+      'p-styrelsen-daniel-w',
+    ]);
     expect(after.teams.find((t) => t.id === 'team-styrelsen')?.joinCode).toBe('STYRELSEN');
     expect(after.players.filter((p) => p.teamId === 'team-styrelsen').map((p) => p.firstName)).toEqual([
       'Daniel G',
