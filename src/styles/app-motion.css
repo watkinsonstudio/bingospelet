@@ -321,7 +321,7 @@
 /* Avstängd "Fortsätt" (tomt kodfält): tydligt en knapp, tydligt avstängd och
    läsbar. Den delade .btn:disabled tonar ner till 50 %, vilket gjorde den röda
    knappen nästan osynlig mot det vita kortet. */
-.login .btn--primary:disabled {
+.btn--primary:disabled {
   opacity: 1;
   background: var(--color-surface-3);
   color: var(--color-text-muted);
