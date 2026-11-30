@@ -1,4 +1,5 @@
 import { uid } from '../lib/uid';
+import { SupabaseRepository } from './supabaseRepository';
 import { loadStore, resetStore, saveStore } from './localStore';
 import {
   FREE_CELL_INDEX,
@@ -20,7 +21,14 @@ import {
  * oavsett backend.
  */
 export interface BingoRepository {
+  /** true när datan delas mellan alla enheter (Supabase), false för lokal lagring. */
+  readonly shared: boolean;
   getSnapshot(): Promise<DataStore>;
+  /**
+   * Hämtar färska resultat för ett lag från servern (lagkompisarnas luckor,
+   * coachens inställningar). Lokalt finns inget att hämta.
+   */
+  refresh(teamId: string | null): Promise<DataStore>;
   /** Skapar eller uppdaterar en spelares entry för en ruta (byte av nivå = uppdatering). */
   completeCell(weekId: string, playerId: string, cellIndex: number, level: Level): Promise<DataStore>;
   /** Ångrar en avklarad ruta. */
@@ -45,6 +53,7 @@ export interface BingoRepository {
 
 /** Lokal implementation: en ögonblicksbild i minnet, speglad till localStorage. */
 export class LocalRepository implements BingoRepository {
+  readonly shared = false;
   private db: DataStore;
 
   constructor() {
@@ -58,6 +67,10 @@ export class LocalRepository implements BingoRepository {
   }
 
   async getSnapshot(): Promise<DataStore> {
+    return snapshot(this.db);
+  }
+
+  async refresh(): Promise<DataStore> {
     return snapshot(this.db);
   }
 
@@ -191,5 +204,13 @@ function snapshot(db: DataStore): DataStore {
   };
 }
 
-/** Standardinstans som appen använder. Byt ut mot en SupabaseRepository här. */
-export const repository: BingoRepository = new LocalRepository();
+/**
+ * Standardinstans som appen använder. Med VITE_SUPABASE_URL och
+ * VITE_SUPABASE_ANON_KEY satta (t.ex. i Vercel) delar alla samma databas;
+ * annars sparas allt lokalt i webbläsaren (demo/utveckling).
+ */
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+export const repository: BingoRepository =
+  SUPABASE_URL && SUPABASE_KEY ? new SupabaseRepository(SUPABASE_URL, SUPABASE_KEY) : new LocalRepository();

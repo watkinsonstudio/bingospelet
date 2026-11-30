@@ -26,16 +26,9 @@ npm run typecheck  # endast typkontroll
 
 ### Testa appen
 
-På inloggningssidan finns tre demokoder. Ange en och välj ett namn – inga lösenord.
-
-| Lag            | Kod       | Roll att testa                          |
-| -------------- | --------- | --------------------------------------- |
-| Flickor 11     | `F11-SOL` | `Alva` (spelare) eller `Daniel` (coach) |
-| Flickor 17/18  | `F17-RÖD` | `Karin` (coach)                         |
-| Pojkar 13      | `P13-BLÅ` | `Peter` (coach)                         |
-
-All data lagras lokalt i webbläsaren (localStorage). Coach-vyn har en knapp för att
-**nollställa demodatan**.
+Ange en lagkod (finns i `src/data/roster.ts`, t.ex. `F1113`) och välj ett namn – inga
+lösenord. I demoläget (utan Supabase) visas lagkoderna på inloggningssidan och
+coach-vyn har en knapp för att **nollställa demodatan**; med gemensam databas göms båda.
 
 ## Teknik & arkitektur
 
@@ -102,28 +95,46 @@ Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
 `src/domain/advent.test.ts`. Befintlig sommardata i webbläsaren migreras automatiskt
 (schemaversion 3 → 4); inget raderas.
 
-## Koppla mot Supabase
+## Gemensam databas (Supabase)
 
-Din vanliga stack (React + Supabase + Vercel) stöds direkt:
+Utan inställningar sparar appen allt lokalt i webbläsaren (bra för demo, men då ser
+varje telefon bara sina egna resultat). Med Supabase delar alla samma databas, så
+lagets julgran och topplistor visar allas resultat.
 
-1. Skapa ett Supabase-projekt och kör `supabase/schema.sql` och därefter
-   `supabase/seed.sql` i SQL Editor.
-2. `npm install @supabase/supabase-js` och lägg projekt-URL + anon-nyckel i `.env`:
+1. Skapa ett Supabase-projekt (region **eu-north-1, Stockholm**).
+2. I **SQL Editor**: kör hela `supabase/schema.sql`, sedan hela `supabase/seed.sql`.
+   Båda går att köra om utan att resultat försvinner.
+3. Hämta **Project URL** och **anon/publishable key** (Project Settings → API) och lägg in
+   dem som miljövariabler – i Vercel under _Settings → Environment Variables_, lokalt i
+   `.env.local` (se `.env.example`):
    ```
    VITE_SUPABASE_URL=...
    VITE_SUPABASE_ANON_KEY=...
    ```
-3. Skapa en `SupabaseRepository` som implementerar `BingoRepository` (samma metoder,
-   mot SQL i stället för localStorage) och exportera den som `repository` i
-   `src/data/repository.ts`. Fältnamn mappas snake_case ↔ camelCase.
+   Lägg aldrig in `service_role`-/secret-nyckeln i appen.
+4. Gör en ny deploy (Vite bakar in variablerna vid bygget).
 
-Domänlogiken och alla vyer fungerar oförändrat – bara datalagret byts ut.
+Ändrar du trupper eller luckor i `src/data/roster.ts` / `src/data/adventSeed.ts`:
+kör `npm run gen:seed-sql` och kör sedan den nya `supabase/seed.sql` i SQL Editor.
+
+**Så fungerar det:** `src/data/supabaseRepository.ts` implementerar samma
+`BingoRepository`-interface som den lokala varianten. Vid start hämtas allt en gång;
+därefter hämtas bara det visade lagets resultat när appen kommer fram igen och varje
+minut medan den är öppen (håller trafiken inom gratisplanen). Misslyckas en sparning
+får spelaren ett meddelande. Nollställ-knappen är avstängd mot den delade databasen.
+
+**Behörigheter (RLS):** appen pratar med databasen som `anon`. Den får läsa allt,
+spara/ändra/ångra resultat och göra coach-inställningar, men inte ändra klubb, lag,
+trupper eller luckor – det görs bara i Supabase. Coach-rollen är inte serverskyddad.
 
 ## GDPR
 
 Spelarna är minderåriga, så appen är medvetet snål: ingen e-post, inga lösenord,
-inga kontaktuppgifter. Endast förnamn (och en färg) lagras. Inloggning sker med en
-lag-kod + namnval.
+inga kontaktuppgifter. Endast förnamn + efternamnets första bokstav (och en färg)
+lagras. Inloggning sker med en lag-kod + namnval och sparas i webbläsaren, så man
+förblir inloggad på samma enhet. Observera att namnlistan går att läsa för den som
+har appens adress, och att den som har en lagkod kan välja vilket namn som helst i
+laget.
 
 ## Öppna frågor från spec (avsnitt 8) – så här är de lösta i v1
 

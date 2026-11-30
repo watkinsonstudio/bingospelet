@@ -5,7 +5,7 @@ import { Avatar } from '../components/Avatar';
 import { IconBall } from '../components/icons';
 
 export function LoginScreen() {
-  const { db, login } = useBingo();
+  const { db, shared, login } = useBingo();
   const club = getClub(db, CLUB_ID);
 
   const [code, setCode] = useState('');
@@ -98,7 +98,8 @@ export function LoginScreen() {
         )}
       </div>
 
-      {!team && (
+      {/* Demokoderna visas bara i den lokala demon – med riktig databas är lagkoderna lagets egna. */}
+      {!team && !shared && (
         <div className="login__hint">
           <p style={{ marginBottom: 'var(--space-2)' }}>Demokoder att testa:</p>
           <div className="login__codes">

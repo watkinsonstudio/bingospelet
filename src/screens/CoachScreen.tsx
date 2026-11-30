@@ -12,7 +12,7 @@ import {
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
 
 export function CoachScreen() {
-  const { db, selectedWeekId, isCoach, updateTask, archiveWeek, createNextWeek, resetDemo, setAdventAllOpen } =
+  const { db, shared, selectedWeekId, isCoach, updateTask, archiveWeek, createNextWeek, resetDemo, setAdventAllOpen } =
     useBingo();
   const [newTheme, setNewTheme] = useState('');
 
@@ -153,17 +153,25 @@ export function CoachScreen() {
         <p className="section-sub">Sommarfinalen låses upp per lag under fliken Final.</p>
       </div>
 
-      {/* Demo */}
+      {/* Data */}
       <div className="card stack">
         <div className="section-title" style={{ fontSize: '1rem' }}>
-          Demo
+          {shared ? 'Data' : 'Demo'}
         </div>
-        <p className="section-sub">
-          All data lagras lokalt i den här webbläsaren. Nollställ för att återgå till exempeldatan.
-        </p>
-        <button className="btn btn--danger btn--block" onClick={() => void resetDemo()}>
-          Nollställ demodata
-        </button>
+        {shared ? (
+          <p className="section-sub">
+            Alla spelare delar föreningens gemensamma databas, så lagets resultat syns på allas telefoner.
+          </p>
+        ) : (
+          <>
+            <p className="section-sub">
+              All data lagras lokalt i den här webbläsaren. Nollställ för att återgå till exempeldatan.
+            </p>
+            <button className="btn btn--danger btn--block" onClick={() => void resetDemo()}>
+              Nollställ demodata
+            </button>
+          </>
+        )}
         <div className="row" style={{ gap: 'var(--space-2)', color: 'var(--color-text-faint)', fontSize: '0.75rem' }}>
           <IconUnlock width={14} height={14} />
           <span>{weeks.length} veckor i biblioteket.</span>

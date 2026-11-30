@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { repository } from '../data/repository';
 import { uid } from '../lib/uid';
@@ -10,9 +10,17 @@ import { getNow } from '../lib/today';
 const AUTH_KEY = 'sommarbingo:auth';
 export const CLUB_ID = 'club-skultuna';
 
+/** Hur ofta lagkompisarnas resultat hämtas medan appen är öppen (gemensam databas). */
+const REFRESH_MS = 60_000;
+
+const SAVE_ERROR =
+  'Det gick inte att spara. Kontrollera att du har internet och försök igen.';
+
 interface BingoContextValue {
   loading: boolean;
   db: DataStore;
+  /** true när alla delar samma databas (Supabase). */
+  shared: boolean;
 
   // Aktuellt läge
   currentPlayerId: string | null;
@@ -44,25 +52,76 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
   const [selectedWeekId, setSelectedWeekId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // Ladda datalager + ev. sparad inloggning vid start.
   useEffect(() => {
     let active = true;
-    repository.getSnapshot().then((snapshot) => {
-      if (!active) return;
-      setDb(snapshot);
-      const savedPlayerId = readAuth();
-      const player = savedPlayerId ? getPlayer(snapshot, savedPlayerId) : null;
-      if (player) {
-        setCurrentPlayerId(player.id);
-        setSelectedTeamId(player.teamId);
-        setSelectedWeekId(getActiveWeek(snapshot, CLUB_ID)?.id ?? null);
-      }
-    });
+    setLoadError(false);
+    repository
+      .getSnapshot()
+      .then((snapshot) => {
+        if (!active) return;
+        setDb(snapshot);
+        const savedPlayerId = readAuth();
+        const player = savedPlayerId ? getPlayer(snapshot, savedPlayerId) : null;
+        if (player) {
+          setCurrentPlayerId(player.id);
+          setSelectedTeamId(player.teamId);
+          setSelectedWeekId(getActiveWeek(snapshot, CLUB_ID)?.id ?? null);
+        }
+      })
+      .catch((err) => {
+        console.error('Kunde inte ladda datan', err);
+        if (active) setLoadError(true);
+      });
     return () => {
       active = false;
     };
+  }, [loadAttempt]);
+
+  /**
+   * Kör en åtgärd mot datalagret. Misslyckas den (t.ex. ingen täckning) får
+   * spelaren veta det i stället för att tro att luckan är sparad.
+   */
+  const run = useCallback(async (action: () => Promise<DataStore>) => {
+    try {
+      setDb(await action());
+    } catch (err) {
+      console.error(err);
+      window.alert(SAVE_ERROR);
+    }
   }, []);
+
+  // Gemensam databas: hämta lagkompisarnas resultat när appen kommer fram
+  // igen och med jämna mellanrum medan den är öppen. Bara det valda laget
+  // hämtas, så att trafiken hålls nere.
+  const viewedTeamId = selectedTeamId ?? (db && currentPlayerId ? getPlayer(db, currentPlayerId)?.teamId : null) ?? null;
+  const refreshing = useRef(false);
+  useEffect(() => {
+    if (!repository.shared || !db || !viewedTeamId) return;
+    const refresh = async () => {
+      if (refreshing.current || document.visibilityState !== 'visible') return;
+      refreshing.current = true;
+      try {
+        setDb(await repository.refresh(viewedTeamId));
+      } catch (err) {
+        console.warn('Kunde inte uppdatera', err);
+      } finally {
+        refreshing.current = false;
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+    // db ingår medvetet inte: en uppdatering ska inte starta om timern.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewedTeamId, db !== null]);
 
   const isCoach = useMemo(() => {
     if (!db || !currentPlayerId) return false;
@@ -95,22 +154,23 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const completeCell = useCallback(
     async (cellIndex: number, level: Level) => {
       if (!db || !currentPlayerId || !selectedWeekId || cellIndex === FREE_CELL_INDEX) return;
-      setDb(await repository.completeCell(selectedWeekId, currentPlayerId, cellIndex, level));
+      await run(() => repository.completeCell(selectedWeekId, currentPlayerId, cellIndex, level));
     },
-    [db, currentPlayerId, selectedWeekId],
+    [db, currentPlayerId, selectedWeekId, run],
   );
 
   const clearCell = useCallback(
     async (cellIndex: number) => {
       if (!db || !currentPlayerId || !selectedWeekId) return;
-      setDb(await repository.clearCell(selectedWeekId, currentPlayerId, cellIndex));
+      await run(() => repository.clearCell(selectedWeekId, currentPlayerId, cellIndex));
     },
-    [db, currentPlayerId, selectedWeekId],
+    [db, currentPlayerId, selectedWeekId, run],
   );
 
-  const archiveWeek = useCallback(async (weekId: string) => {
-    setDb(await repository.setWeekStatus(weekId, 'archived'));
-  }, []);
+  const archiveWeek = useCallback(
+    async (weekId: string) => run(() => repository.setWeekStatus(weekId, 'archived')),
+    [run],
+  );
 
   const createNextWeek = useCallback(
     async (theme: string) => {
@@ -137,47 +197,53 @@ export function BingoProvider({ children }: { children: ReactNode }) {
         levelHardText: null,
         animationUrl: null,
       }));
-      const next = await repository.createWeek(week, tasks);
-      setDb(next);
-      setSelectedWeekId(weekId);
+      try {
+        setDb(await repository.createWeek(week, tasks));
+        setSelectedWeekId(weekId);
+      } catch (err) {
+        console.error(err);
+        window.alert(SAVE_ERROR);
+      }
     },
     [db],
   );
 
   const updateTask = useCallback(
-    async (taskId: string, patch: Partial<Omit<Task, 'id' | 'weekId' | 'cellIndex'>>) => {
-      setDb(await repository.updateTask(taskId, patch));
-    },
-    [],
+    async (taskId: string, patch: Partial<Omit<Task, 'id' | 'weekId' | 'cellIndex'>>) =>
+      run(() => repository.updateTask(taskId, patch)),
+    [run],
   );
 
-  const setFinalUnlocked = useCallback(async (teamId: string, unlocked: boolean) => {
-    setDb(await repository.setFinalUnlocked(teamId, unlocked));
-  }, []);
+  const setFinalUnlocked = useCallback(
+    async (teamId: string, unlocked: boolean) => run(() => repository.setFinalUnlocked(teamId, unlocked)),
+    [run],
+  );
 
   const completeDoor = useCallback(
     async (day: number, level: Level) => {
       const calendar = db ? getAdventCalendar(db, CLUB_ID) : null;
       if (!calendar || !currentPlayerId) return;
-      setDb(await repository.completeDoor(calendar.id, currentPlayerId, day, level, getNow().toISOString()));
+      await run(() => repository.completeDoor(calendar.id, currentPlayerId, day, level, getNow().toISOString()));
     },
-    [db, currentPlayerId],
+    [db, currentPlayerId, run],
   );
 
   const clearDoor = useCallback(
     async (day: number) => {
       const calendar = db ? getAdventCalendar(db, CLUB_ID) : null;
       if (!calendar || !currentPlayerId) return;
-      setDb(await repository.clearDoor(calendar.id, currentPlayerId, day));
+      await run(() => repository.clearDoor(calendar.id, currentPlayerId, day));
     },
-    [db, currentPlayerId],
+    [db, currentPlayerId, run],
   );
 
-  const setAdventAllOpen = useCallback(async (teamId: string, open: boolean) => {
-    setDb(await repository.setAdventAllOpen(teamId, open));
-  }, []);
+  const setAdventAllOpen = useCallback(
+    async (teamId: string, open: boolean) => run(() => repository.setAdventAllOpen(teamId, open)),
+    [run],
+  );
 
   const resetDemo = useCallback(async () => {
+    if (repository.shared) return; // skulle radera allas resultat
     const next = await repository.reset();
     setDb(next);
     // Behåll inloggningen om spelaren fortfarande finns.
@@ -193,6 +259,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     return {
       loading: false,
       db,
+      shared: repository.shared,
       currentPlayerId,
       selectedTeamId: teamId,
       selectedWeekId: weekId,
@@ -235,6 +302,16 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   ]);
 
   if (!value) {
+    if (loadError) {
+      return (
+        <div className="app-loading" style={{ flexDirection: 'column', gap: 12, textAlign: 'center', padding: 24 }}>
+          <div>Kunde inte ansluta. Kontrollera att du har internet.</div>
+          <button className="btn btn--primary" onClick={() => setLoadAttempt((n) => n + 1)}>
+            Försök igen
+          </button>
+        </div>
+      );
+    }
     return <div className="app-loading">Laddar…</div>;
   }
 
