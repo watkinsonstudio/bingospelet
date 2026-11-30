@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useBingo } from '../state/BingoProvider';
 import { getLeaderboard, getTeam, getWeek } from '../domain/selectors';
 import { Avatar } from '../components/Avatar';
-import { IconArchive, IconCrown } from '../components/icons';
+import { IconArchive, IconBall, IconCrown } from '../components/icons';
 
 export function LeaderboardScreen() {
   const { db, selectedTeamId, selectedWeekId } = useBingo();
@@ -41,7 +41,9 @@ export function LeaderboardScreen() {
 
       {!hasScores ? (
         <div className="card empty">
-          <span className="empty__icon">⚽️</span>
+          <span className="empty__icon" aria-hidden>
+            <IconBall width={36} height={36} />
+          </span>
           <p>Ingen har samlat poäng ännu den här veckan. Var först!</p>
         </div>
       ) : (

@@ -10,6 +10,8 @@ import './styles/advent-calendar.css';
 import './styles/advent-sheet.css';
 import './styles/advent-tree.css';
 import './styles/app-motion.css';
+// Designsystemet Skultuna IS sist, så att dess form gäller över grundstilarna.
+import './styles/skultuna-is.css';
 
 // Standalone-/förhandsbyggen (t.ex. en enda HTML-fil utan server) använder
 // HashRouter så att routing fungerar oavsett var filen ligger. Vanliga bygget

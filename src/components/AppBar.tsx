@@ -3,8 +3,7 @@ import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
-import { isChristmasSeason } from '../lib/today';
-import { graphic } from '../data/adventImages';
+import { clubLogo } from '../data/brand';
 
 export function AppBar() {
   const { db, currentPlayerId, selectedTeamId, selectedWeekId, isCoach, selectTeam, selectWeek, logout } = useBingo();
@@ -20,22 +19,13 @@ export function AppBar() {
   const { pathname } = useLocation();
   const showWeeks = !BETA && pathname !== '/advent';
   const role = BETA ? 'Tränare' : 'Coach';
-  // I julsäsongen (och i betan) bär märket kalenderns tomte.
-  const mascot = BETA || isChristmasSeason() ? graphic('mascot-front') : null;
 
   return (
     <header className="appbar">
       <div className="appbar__row">
         <div className="appbar__club">
-          <div className={`appbar__crest${mascot ? ' appbar__crest--mascot' : ''}`} aria-hidden>
-            {mascot ? (
-              <img src={mascot} width={237} height={420} alt="" />
-            ) : BETA ? (
-              '🎄'
-            ) : (
-              club?.name.charAt(0) ?? 'S'
-            )}
-          </div>
+          {/* Klubbens egna tecken först: loggan i original, size-logo (34 px). */}
+          <img className="appbar__logo" src={clubLogo} width={34} height={34} alt="" aria-hidden />
           <div className="appbar__titles">
             <div className="appbar__club-name">
               <span className="appbar__club-text">{BETA ? 'Julkalendern' : club?.name ?? 'Föreningen'}</span>
@@ -52,7 +42,7 @@ export function AppBar() {
           <div className="appbar__user">
             <span>{player.firstName}</span>
             <button
-              className="btn btn--ghost btn--sm appbar__logout"
+              className="appbar__logout"
               onClick={logout}
               aria-label={BETA ? 'Byt roll' : 'Logga ut'}
               title={BETA ? 'Byt roll' : 'Logga ut'}

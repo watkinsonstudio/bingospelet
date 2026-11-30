@@ -88,7 +88,7 @@
 
 /* ---- Luckbladet: scenen med illustrationen ---- */
 .door-stage {
-  --stage-cream: #fbf6e6;
+  --stage-cream: var(--paper);
   position: relative;
   display: grid;
   place-items: center;
@@ -361,15 +361,6 @@ img.level-option__check {
   border-radius: var(--radius-sm);
   background: var(--color-primary);
   color: #fff;
-}
-
-/* Mörkt läge: scenen är fortfarande ljus (bilderna är gjorda för det),
-   men lite dämpad så att den inte bländar. */
-@media (prefers-color-scheme: dark) {
-  .door-stage:not(.door-stage--video) {
-    border-color: #3a3125;
-    filter: brightness(0.92);
-  }
 }
 
 /* Låga skärmar: mindre scen så att utmaningen syns tidigare. */

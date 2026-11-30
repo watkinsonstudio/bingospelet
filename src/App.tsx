@@ -16,6 +16,16 @@ import { BetaWelcome } from './beta/BetaWelcome';
 import { FeedbackScreen } from './beta/FeedbackScreen';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from './motion/gsap';
 
+/**
+ * Designsystemet Skultuna IS: fliken bestämmer ytan. Arena (mörk, mässing) för
+ * kalendern, laget och bingon; Bruk (papper) för tränarvyn och "Tyck till".
+ * Ytan sätts på <html>, så att även ark och firanden följer med.
+ */
+function surfaceFor(pathname: string, loggedIn: boolean): 'arena' | 'bruk' {
+  if (!loggedIn) return 'arena';
+  return pathname.startsWith('/coach') || pathname.startsWith('/tyck-till') ? 'bruk' : 'arena';
+}
+
 export default function App() {
   const { currentPlayerId, isCoach } = useBingo();
   const navigate = useNavigate();
@@ -39,6 +49,12 @@ export default function App() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  const surface = surfaceFor(pathname, Boolean(currentPlayerId));
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = surface;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface === 'bruk' ? '#f3f0eb' : '#131313');
+  }, [surface]);
 
   // Kort, diskret övergång när fliken byts (och när appen öppnas efter
   // inloggningen). Inline-stilen städas bort efteråt, eftersom en kvarlämnad
