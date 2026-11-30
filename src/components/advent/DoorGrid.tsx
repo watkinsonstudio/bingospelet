@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../../motion/gsap';
 import { doorImage, graphic, type AdventGraphic } from '../../data/adventImages';
 import type { Level } from '../../data/types';
+import { IconLock } from '../icons';
 
 // Kalenderns luckor: inslagna paket som öppnas på sina gångjärn.
 // All rörelse här görs med GSAP. Vid "minska rörelse" öppnas luckbladet direkt.
@@ -313,7 +314,8 @@ export function DoorGrid({ tiles, activeDay, justDone, slamDay, onOpen, onSlamDo
         .to(flap, { rotationY: 16, duration: 0.12, ease: 'power2.out', overwrite: 'auto' }, 0.02)
         .to(flap, { rotationY: -118, duration: 0.42, ease: 'power3.inOut' }, 0.14)
         // Siffran syns inte spegelvänd på baksidan när fliken passerat kanten.
-        .to(num, { autoAlpha: 0, duration: 0.06, ease: 'none', overwrite: 'auto' }, 0.33)
+        // (Dessutom döljs lappens baksida i CSS med backface-visibility.)
+        .to(num, { autoAlpha: 0, duration: 0.08, ease: 'none', overwrite: 'auto' }, 0.24)
         .fromTo(shade, { autoAlpha: 0 }, { autoAlpha: 0.55, duration: 0.3, ease: 'power1.in' }, 0.16)
         .fromTo(inside, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: EASE.pop }, 0.24)
         .add(calm ? gsap.timeline() : burst(btn), 0.3)
@@ -327,7 +329,6 @@ export function DoorGrid({ tiles, activeDay, justDone, slamDay, onOpen, onSlamDo
     '--front-1': cssUrl(graphic('front-green')),
     '--front-2': cssUrl(graphic('front-dark')),
   } as CSSProperties;
-  const lockImg = graphic('state-locked');
   const starImg = graphic('star-bonus');
   const wideImg = graphic('door-24-wide');
 
@@ -397,8 +398,10 @@ export function DoorGrid({ tiles, activeDay, justDone, slamDay, onOpen, onSlamDo
                 </span>
               )}
             </span>
-            {state === 'locked' && lockImg && (
-              <img key="lock" className="door__lock" src={lockImg} alt="" aria-hidden width={246} height={246} />
+            {state === 'locked' && (
+              <span key="lock" className="door__lock" aria-hidden>
+                <IconLock width={9} height={9} strokeWidth={2.6} />
+              </span>
             )}
             {isToday && (
               <span key="today" className="door__today" aria-hidden>

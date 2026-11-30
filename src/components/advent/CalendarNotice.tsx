@@ -45,14 +45,15 @@ export function CalendarNotice(props: Props) {
   return (
     <div className={`card cal-notice cal-notice--${props.kind}`} ref={root}>
       {art && (
-        <img
-          className="cal-notice__art"
-          src={art}
-          alt=""
-          aria-hidden
-          width={before ? 632 : 237}
-          height={before ? 720 : 420}
-        />
+        <span className="cal-notice__stage" aria-hidden>
+          <img
+            className="cal-notice__art"
+            src={art}
+            alt=""
+            width={before ? 632 : 237}
+            height={before ? 720 : 420}
+          />
+        </span>
       )}
       <div className="cal-notice__text">
         {before ? (

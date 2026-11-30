@@ -13,6 +13,7 @@ import {
 } from '../domain/selectors';
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
 import { BETA } from '../beta/config';
+import { isChristmasSeason } from '../lib/today';
 import { graphic } from '../data/adventImages';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
@@ -40,6 +41,36 @@ export function CoachScreen() {
   const tasks = week ? getTasks(db, week.id) : [];
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
 
+  // Julkalendern: överst under julen, annars efter veckorna som tidigare.
+  const christmas = isChristmasSeason();
+  const adventSection = (
+    <div className="card stack">
+      <AdventTitle>Julkalendern</AdventTitle>
+      <p className="section-sub">
+        En ny lucka öppnas varje dag 1–24 december. Missade luckor går att klara i efterhand fram till trettondedag
+        jul (6 januari).
+      </p>
+      <p className="section-sub">
+        Vill ni provköra, eller ska laget komma ikapp? Slå på <strong>Öppna alla</strong> så kan lagets spelare öppna
+        alla 24 luckor direkt. Slår du av igen gäller en lucka om dagen. Det spelarna redan klarat ligger kvar.
+      </p>
+      <p className="section-sub">
+        Utmaningarnas text anpassas efter spelarens åldersindelning, poängen är samma för alla. Under{' '}
+        <strong>Åldersindelning</strong> ser du vad spelarna valt och kan ändra det.
+      </p>
+      {clubTeams.map((t) => {
+        const open = adventAllOpenFor(db, t.id);
+        const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
+        return (
+          <div key={t.id} className="team-advent">
+            <AdventOpenToggle teamName={t.name} open={open} onToggle={() => setAdventAllOpen(t.id, !open)} />
+            <AgeBandList players={teamPlayers} onChange={(id, band) => void setPlayerAgeBand(id, band)} />
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="stack">
       <div className="card stack">
@@ -51,6 +82,8 @@ export function CoachScreen() {
           vecka du redigerar.
         </p>
       </div>
+
+      {christmas && adventSection}
 
       {/* Skapa ny vecka */}
       <div className="card stack">
@@ -118,32 +151,7 @@ export function CoachScreen() {
         </div>
       )}
 
-      {/* Julkalendern */}
-      <div className="card stack">
-        <AdventTitle>Julkalendern</AdventTitle>
-        <p className="section-sub">
-          En ny lucka öppnas varje dag 1–24 december. Missade luckor går att klara i efterhand fram till trettondedag
-          jul (6 januari).
-        </p>
-        <p className="section-sub">
-          Vill ni provköra, eller ska laget komma ikapp? Slå på <strong>Öppna alla</strong> så kan lagets spelare öppna
-          alla 24 luckor direkt. Slår du av igen gäller en lucka om dagen. Det spelarna redan klarat ligger kvar.
-        </p>
-        <p className="section-sub">
-          Utmaningarnas text anpassas efter spelarens åldersindelning, poängen är samma för alla. Under{' '}
-          <strong>Åldersindelning</strong> ser du vad spelarna valt och kan ändra det.
-        </p>
-        {clubTeams.map((t) => {
-          const open = adventAllOpenFor(db, t.id);
-          const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
-          return (
-            <div key={t.id} className="team-advent">
-              <AdventOpenToggle teamName={t.name} open={open} onToggle={() => setAdventAllOpen(t.id, !open)} />
-              <AgeBandList players={teamPlayers} onChange={(id, band) => void setPlayerAgeBand(id, band)} />
-            </div>
-          );
-        })}
-      </div>
+      {!christmas && adventSection}
 
       {/* Alla lag */}
       <div className="card stack">

@@ -21,12 +21,15 @@ export function TeamTree({
   teamSize,
   year,
   today,
+  meId,
 }: {
   entries: AdventEntry[];
   members: ReturnType<typeof getTeamMembers>;
   teamSize: number;
   year: number;
   today: number | null;
+  /** Den inloggade, som markeras med "Du" i topplistan. */
+  meId?: string;
 }) {
   const lit = litDoors(entries, members);
   const threshold = teamThreshold(members);
@@ -63,7 +66,7 @@ export function TeamTree({
         <div className="section-title" style={{ fontSize: '1rem' }}>
           Julkalenderns topplista
         </div>
-        <LeaderList rows={rows} empty="Inga poäng än. Den första luckan avgör!" />
+        <LeaderList rows={rows} meId={meId} empty="Inga poäng än. Den första luckan avgör!" />
       </div>
     </>
   );
@@ -137,7 +140,9 @@ function TodayCard({ today, done, teamSize }: { today: number; done: Player[]; t
       ) : (
         <div className="today-card__empty">
           {emptyArt && (
-            <img className="today-card__empty-art" src={emptyArt} alt="" width={667} height={513} draggable={false} />
+            <div className="today-card__stage">
+              <img className="today-card__empty-art" src={emptyArt} alt="" width={667} height={513} draggable={false} />
+            </div>
           )}
           <p className="section-sub">Ingen har klarat dagens lucka än. Bli först!</p>
         </div>
@@ -356,7 +361,9 @@ export function LeaderList({
       {isEmpty ? (
         <div className="leader-empty">
           {emptyArt && (
-            <img className="leader-empty__art" src={emptyArt} alt="" width={720} height={458} draggable={false} />
+            <div className="leader-empty__stage">
+              <img className="leader-empty__art" src={emptyArt} alt="" width={720} height={458} draggable={false} />
+            </div>
           )}
           <p className="section-sub">{empty}</p>
         </div>

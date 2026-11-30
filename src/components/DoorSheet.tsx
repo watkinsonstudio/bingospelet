@@ -162,6 +162,7 @@ function DoorSheetBody({
       from('.sheet__head', { y: 8, autoAlpha: 0, duration: 0.3 }, 0.04);
 
       if (locked) {
+        from('.door-stage', { scale: 0.92, autoAlpha: 0, duration: 0.4, ease: EASE.pop }, 0.04);
         from('.door-locked__art', { scale: 0.6, rotation: -8, autoAlpha: 0, duration: 0.55, ease: EASE.pop }, 0.08);
         from('.door-locked__count', { scale: 0.7, autoAlpha: 0, duration: 0.4, ease: EASE.pop }, 0.22);
         from('.door-locked .section-sub', { y: 8, autoAlpha: 0 }, 0.28);
@@ -291,19 +292,24 @@ function DoorSheetBody({
       {locked ? (
         <div className="stack">
           <div className="door-locked">
-            {graphic('empty-not-open') ? (
-              <img
-                className="door-locked__art"
-                src={graphic('empty-not-open')!}
-                alt=""
-                width={232}
-                height={196}
-              />
-            ) : (
-              <span className="door-locked__art" aria-hidden style={{ fontSize: '2.6rem' }}>
-                🎁
-              </span>
-            )}
+            <div
+              className="door-stage door-stage--locked"
+              style={pattern ? { backgroundImage: `url(${pattern})` } : undefined}
+            >
+              {graphic('empty-not-open') ? (
+                <img
+                  className="door-locked__art"
+                  src={graphic('empty-not-open')!}
+                  alt=""
+                  width={232}
+                  height={196}
+                />
+              ) : (
+                <span className="door-locked__art" aria-hidden style={{ fontSize: '2.6rem' }}>
+                  🎁
+                </span>
+              )}
+            </div>
             <div className="door-locked__count">
               {daysLeft === 1 ? (
                 'Öppnas i morgon!'

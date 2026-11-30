@@ -5,20 +5,56 @@
    även utan rörelse (minska rörelse) eller innan animationerna startat.
    ========================================================================== */
 
+/* Krämvit scen för illustrationer (samma kräm som luckbladets scen). I mörkt
+   läge dämpas den lite, precis som luckbladets, så att den inte bländar. */
+:root {
+  --tree-stage: #fbf6e6;
+  --tree-stage-border: #eadfc4;
+  --tree-stage-glow: rgba(255, 255, 255, 0.95);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tree-stage: #e7e2d4;
+    --tree-stage-border: #3a3125;
+    --tree-stage-glow: rgba(235, 235, 235, 0.95);
+  }
+}
+.today-card__stage,
+.leader-empty__stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--tree-stage-border);
+  background:
+    radial-gradient(circle at 50% 48%, var(--tree-stage-glow) 0 34%, transparent 62%),
+    var(--tree-stage);
+}
+
 /* --------------------------------------------------------------------------
    Lagets julgran
    -------------------------------------------------------------------------- */
 .tree {
-  --tree-glow-red: rgba(255, 92, 92, 0.75);
-  --tree-glow-gold: rgba(255, 210, 80, 0.8);
-  --tree-glow-white: rgba(255, 246, 214, 0.75);
+  --tree-glow-red: rgba(255, 92, 92, 0.85);
+  --tree-glow-gold: rgba(255, 210, 80, 0.9);
+  --tree-glow-white: rgba(255, 246, 214, 0.85);
   display: block;
   width: 100%;
-  max-width: 290px;
   margin: 0 auto;
+  /* Granen står på samma krämvita scen som luckornas illustrationer, i båda
+     färglägena. Bilderna är gjorda för ljus botten. */
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--tree-stage-border);
+  background:
+    radial-gradient(circle at 50% 46%, var(--tree-stage-glow) 0 32%, transparent 66%),
+    var(--tree-stage);
 }
 .tree__stage {
   position: relative;
+  max-width: 280px;
+  margin: 0 auto;
   /* Granens bild (567 × 853) plus luft för stjärnan ovanför. */
   aspect-ratio: 567 / 933;
   isolation: isolate;
@@ -57,55 +93,61 @@
   opacity: 0;
   visibility: hidden;
 }
+/* De tända bilderna maskas tätt till kula och upphängning. Källbildernas eget
+   sken är beskuret i kanterna (syns som fyrkanter), så skenet ritas i stället
+   av .tree__halo nedan. */
 .tree__bulb--on {
-  /* Mjukar upp skenet i bildkanten (källbilderna är beskurna tätt). */
-  -webkit-mask-image: radial-gradient(circle closest-side at var(--mx) var(--my), #000 var(--mo), transparent);
-  mask-image: radial-gradient(circle closest-side at var(--mx) var(--my), #000 var(--mo), transparent);
+  -webkit-mask-image: var(--bulb-mask);
+  mask-image: var(--bulb-mask);
 }
 .tree__bauble--red .tree__bulb--on {
-  --mx: 54.3%;
-  --my: 44.9%;
-  --mo: 82%;
-  width: 131.5%;
-  height: 131.5%;
-  left: -21.8%;
-  top: -9.3%;
+  --bulb-mask:
+    radial-gradient(ellipse 30.47% 30.47% at 54.3% 50.78%, #000 95.5%, transparent),
+    radial-gradient(ellipse 12.48% 10.54% at 54.49% 17.19%, #000 88%, transparent);
+  width: 131.51%;
+  height: 131.51%;
+  left: -21.79%;
+  top: -8.97%;
 }
 .tree__bauble--gold .tree__bulb--on {
-  --mx: 50.2%;
-  --my: 45.1%;
-  --mo: 80%;
-  width: 134.3%;
-  height: 134.3%;
-  left: -17.8%;
-  top: -10.8%;
+  --bulb-mask:
+    radial-gradient(ellipse 29.88% 29.88% at 50.2% 50.98%, #000 95.4%, transparent),
+    radial-gradient(ellipse 12.2% 10.54% at 50% 17.97%, #000 88%, transparent);
+  width: 134.27%;
+  height: 134.27%;
+  left: -17.79%;
+  top: -10.63%;
 }
 .tree__bauble--white .tree__bulb--on {
-  --mx: 50.4%;
-  --my: 46.5%;
-  --mo: 92%;
-  width: 109.1%;
-  height: 109.1%;
-  left: -5.4%;
-  top: -0.9%;
+  --bulb-mask:
+    radial-gradient(ellipse 36.33% 36.33% at 50.39% 53.91%, #000 96.2%, transparent),
+    radial-gradient(ellipse 14.98% 12.76% at 50.39% 12.89%, #000 88%, transparent);
+  width: 109.09%;
+  height: 109.09%;
+  left: -5.36%;
+  top: -0.99%;
 }
 /* Skenet bakom en tänd kula: en mjuk, stillastående gradient som bara tonas
    och skalas (billigt att animera, inga filter). */
 .tree__halo {
   position: absolute;
-  inset: -34%;
+  /* Centrerad på kulan, som sitter lite under rutans mitt. */
+  inset: -26% -34% -42%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--halo) 0%, transparent 100%);
+  background: radial-gradient(closest-side, var(--halo) 0%, var(--halo-mid) 45%, transparent 100%);
   opacity: 0.55;
 }
 .tree__bauble--red .tree__halo {
   --halo: var(--tree-glow-red);
+  --halo-mid: rgba(255, 92, 92, 0.3);
 }
 .tree__bauble--gold .tree__halo {
   --halo: var(--tree-glow-gold);
+  --halo-mid: rgba(255, 210, 80, 0.32);
 }
 .tree__bauble--white .tree__halo {
   --halo: var(--tree-glow-white);
+  --halo-mid: rgba(255, 246, 214, 0.3);
 }
 /* Ringen som slår ut när en kula tänds medan granen visas. */
 .tree__ring {

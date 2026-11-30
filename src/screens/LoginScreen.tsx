@@ -34,12 +34,13 @@ export function LoginMascot() {
 }
 
 /**
- * Mål för en entré: helt synlig (en avstängd knapp halvt) och utan rester av
- * inline-stil efteråt. fromTo i stället för from, eftersom knappar har
- * CSS-övergångar som annars kan läsas av mitt i en övergång (StrictMode).
+ * Mål för en entré: helt synlig och utan rester av inline-stil efteråt, så att
+ * stilmallen (t.ex. en avstängd knapps utseende) tar över. fromTo i stället för
+ * from, eftersom knappar har CSS-övergångar som annars kan läsas av mitt i en
+ * övergång (StrictMode).
  */
 export const shown = (vars: gsap.TweenVars = {}): gsap.TweenVars => ({
-  autoAlpha: (_i: number, el: Element) => (el.matches(':disabled') ? 0.5 : 1),
+  autoAlpha: 1,
   x: 0,
   y: 0,
   scale: 1,

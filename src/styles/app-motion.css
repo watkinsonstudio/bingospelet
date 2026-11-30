@@ -317,3 +317,13 @@
     font-size: 0.7rem;
   }
 }
+
+/* Avstängd "Fortsätt" (tomt kodfält): tydligt en knapp, tydligt avstängd och
+   läsbar. Den delade .btn:disabled tonar ner till 50 %, vilket gjorde den röda
+   knappen nästan osynlig mot det vita kortet. */
+.login .btn--primary:disabled {
+  opacity: 1;
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+}
