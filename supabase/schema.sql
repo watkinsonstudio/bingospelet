@@ -41,9 +41,19 @@ create table if not exists players (
   team_id    text not null references teams (id) on delete cascade,
   first_name text not null,
   color      text not null default '#2563eb',
-  role       text not null default 'player' check (role in ('player', 'coach'))
+  role       text not null default 'player' check (role in ('player', 'coach')),
+  -- Julkalenderns åldersindelning (styr bara utmaningarnas text, inte poängen).
+  -- null = inte vald än. Inget födelseår eller datum lagras, bara indelningen.
+  age_band   text check (age_band in ('a7', 'a8_9', 'a10_11', 'a12_13', 'a14_15', 'a16'))
   -- Medvetet inga person-/kontaktuppgifter (GDPR-snålt).
 );
+
+-- Databaser skapade före åldersindelningen får kolumnen här.
+alter table players add column if not exists age_band text
+  check (age_band in ('a7', 'a8_9', 'a10_11', 'a12_13', 'a14_15', 'a16'));
+
+-- Samma namn två gånger i ett lag går inte (skydd om två lägger till sig samtidigt).
+create unique index if not exists uq_players_team_name on players (team_id, lower(first_name));
 
 create table if not exists weeks (
   id          text primary key default gen_random_uuid()::text,
@@ -142,8 +152,11 @@ create index if not exists idx_advent_entries_player on advent_entries (player_i
 --     nivå, ångra).
 --   * Coach-funktioner: team_settings (öppna alla luckor, lås upp finalen),
 --     weeks + tasks (ny vecka, redigera rutor, arkivera).
---   * Klubb, lag, trupper och adventsluckor går INTE att ändra från appen –
---     bara här i Supabase (eller genom att köra seed.sql igen).
+--   * Spelare: lägga till sig själv ("Hittar du inte ditt namn?") som vanlig
+--     spelare, och ändra åldersindelning (age_band). Inget annat på en spelare
+--     går att ändra, och ingen kan tas bort.
+--   * Klubb, lag och adventsluckor går INTE att ändra från appen – bara här i
+--     Supabase (eller genom att köra seed.sql igen).
 --
 -- Coach-rollen skyddas inte på serversidan; det kräver riktig inloggning.
 
@@ -177,6 +190,13 @@ begin
     execute format('create policy %I on %I for delete to anon, authenticated using (true);', t || '_delete', t);
   end loop;
 
+  -- Spelare: självregistrering (bara som spelare, med id-markören "-ny-") och
+  -- byte av åldersindelning (kolumnbehörigheten nedan släpper bara age_band).
+  create policy players_insert on players for insert to anon, authenticated
+    with check (role = 'player' and id like 'p-%-ny-%');
+  create policy players_update on players for update to anon, authenticated
+    using (true) with check (true);
+
   -- Coach-funktioner: skapa och ändra, men aldrig radera.
   foreach t in array array['team_settings','weeks','tasks']
   loop
@@ -184,3 +204,7 @@ begin
     execute format('create policy %I on %I for update to anon, authenticated using (true) with check (true);', t || '_update', t);
   end loop;
 end $$;
+
+-- Bara åldersindelningen på en spelare får ändras från appen.
+revoke update on players from anon, authenticated;
+grant update (age_band) on players to anon, authenticated;

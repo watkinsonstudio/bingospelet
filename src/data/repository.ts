@@ -1,12 +1,15 @@
 import { uid } from '../lib/uid';
 import { SupabaseRepository } from './supabaseRepository';
 import { loadStore, resetStore, saveStore } from './localStore';
+import type { AgeBandId } from '../domain/ageBands';
+import { sameName } from '../domain/players';
 import {
   FREE_CELL_INDEX,
   type AdventEntry,
   type DataStore,
   type Entry,
   type Level,
+  type Player,
   type Task,
   type Week,
   type WeekStatus,
@@ -47,6 +50,13 @@ export interface BingoRepository {
   clearDoor(calendarId: string, playerId: string, day: number): Promise<DataStore>;
   /** Öppnar alla adventsluckor direkt för ett lag (eller återgår till en om dagen). */
   setAdventAllOpen(teamId: string, open: boolean): Promise<DataStore>;
+  /** Sätter en spelares åldersindelning för julkalendern (null = inte vald). */
+  setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore>;
+  /**
+   * Lägger till en spelare som saknas i trupplistan (spelaren lägger till sig själv
+   * vid inloggningen). Ingenting ändras om id:t eller namnet redan finns i laget.
+   */
+  addPlayer(player: Player): Promise<DataStore>;
   /** Nollställer till seed-data (demo). */
   reset(): Promise<DataStore>;
 }
@@ -179,6 +189,19 @@ export class LocalRepository implements BingoRepository {
       ? this.db.teamSettings.map((s) => (s.teamId === teamId ? { ...s, adventAllOpenAt: stamp } : s))
       : [...this.db.teamSettings, { teamId, finalUnlockedAt: null, adventAllOpenAt: stamp }];
     return this.commit({ ...this.db, teamSettings });
+  }
+
+  async setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore> {
+    const players = this.db.players.map((p) => (p.id === playerId ? { ...p, ageBand: band } : p));
+    return this.commit({ ...this.db, players });
+  }
+
+  async addPlayer(player: Player): Promise<DataStore> {
+    const taken = this.db.players.some(
+      (p) => p.id === player.id || (p.teamId === player.teamId && sameName(p.firstName, player.firstName)),
+    );
+    if (taken) return snapshot(this.db);
+    return this.commit({ ...this.db, players: [...this.db.players, { ...player }] });
   }
 
   async reset(): Promise<DataStore> {

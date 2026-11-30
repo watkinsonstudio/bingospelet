@@ -1,11 +1,21 @@
-import type { DataStore } from './types';
-import { SEED_VERSION, createAdventSeed, createSeedData } from './seed';
+import type { DataStore, Player } from './types';
+import { SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
 
 const STORAGE_KEY = 'sommarbingo:db';
+/** Sparad inloggning: spelar-id för den som är inloggad på enheten. */
+const AUTH_KEY = 'sommarbingo:auth';
+
+/** Resultatet av en migrering: datan och vilka spelar-id:n som bytts. */
+export interface MigrationResult {
+  db: DataStore;
+  /** Gammalt spelar-id → nytt, bara för spelare vars id ändrats. */
+  playerIdMap: Record<string, string>;
+}
 
 /**
- * Läser hela datalagret från localStorage. Vid saknad eller inaktuell data
- * (annan schemaversion) seedas en ny uppsättning. All lagring sker lokalt i
+ * Läser hela datalagret från localStorage. Äldre schemaversioner migreras så att
+ * inga resultat försvinner, och en sparad inloggning flyttas med till spelarens
+ * nya id. Saknad eller okänd data seedas på nytt. All lagring sker lokalt i
  * webbläsaren – inga personuppgifter lämnar enheten (GDPR-snålt, spec avsnitt 2).
  */
 export function loadStore(): DataStore {
@@ -13,18 +23,157 @@ export function loadStore(): DataStore {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return seedAndPersist();
-    const parsed = JSON.parse(raw) as DataStore;
-    if (parsed && parsed.version === 3) {
-      // v3 → v4: lägg till adventskalendern men behåll sommarens resultat.
-      const migrated: DataStore = { ...parsed, ...createAdventSeed(), version: SEED_VERSION };
-      saveStore(migrated);
-      return migrated;
+    const parsed = JSON.parse(raw) as unknown;
+    const result = migrateStore(parsed);
+    if (!result) return seedAndPersist();
+    if (result.db !== parsed) {
+      saveStore(result.db);
+      remapAuth(result.playerIdMap);
     }
-    if (!parsed || parsed.version !== SEED_VERSION) return seedAndPersist();
-    return parsed;
+    return result.db;
   } catch {
     return seedAndPersist();
   }
+}
+
+/**
+ * Ren migrering av sparad data till aktuell schemaversion, steg för steg
+ * (v3 → v4 → v5 → v6). Returnerar samma objekt om datan redan är aktuell och
+ * null om den inte går att migrera (då seedas en ny uppsättning).
+ */
+export function migrateStore(input: unknown): MigrationResult | null {
+  if (!input || typeof input !== 'object') return null;
+  let db = input as DataStore;
+  let playerIdMap: Record<string, string> = {};
+  if (db.version === 3) {
+    // v3 → v4: lägg till adventskalendern men behåll sommarens resultat.
+    db = { ...db, ...createAdventSeed(), version: 4 };
+  }
+  if (db.version === 4) {
+    db = migrateV4ToV5(db);
+  }
+  if (db.version === 5) {
+    ({ db, playerIdMap } = syncRosterWithSeed(db, 6));
+  }
+  return db.version === SEED_VERSION ? { db, playerIdMap } : null;
+}
+
+/** Som migrateStore men returnerar bara datan. */
+export function migrate(input: unknown): DataStore | null {
+  return migrateStore(input)?.db ?? null;
+}
+
+/**
+ * v4 → v5: åldersindelningen infördes (coacher 16+, övriga inte valda). Den
+ * riktiga indelningen och lagnamnen sätts från trupplistan i steget till v6.
+ */
+function migrateV4ToV5(db: DataStore): DataStore {
+  return {
+    ...db,
+    players: db.players.map((p) => ({ ...p, ageBand: p.ageBand ?? (p.role === 'coach' ? 'a16' : null) })),
+    version: 5,
+  };
+}
+
+/**
+ * Stämmer av sparad data mot trupplistan i seed (v5 → v6, och återanvändbar när
+ * listan byggs om igen). Inget resultat försvinner eller hamnar på fel person:
+ * - Spelarlistan byggs från seed. Varje gammal spelare matchas mot en ny, först
+ *   på id och sedan på (lag, namn), och entries/adventEntries skrivs om till det
+ *   nya id:t.
+ * - Gamla spelare utan motsvarighet behålls oförändrade om de har minst ett
+ *   resultat, annars tas de bort. Spelare som lagt till sig själva (id med
+ *   "-ny-") finns aldrig i seed och behålls alltid.
+ * - Lagens namn och kod uppdateras från seed; nya lag läggs till.
+ */
+export function syncRosterWithSeed(db: DataStore, version: number): MigrationResult {
+  const seed = createSeedData();
+  const seedById = new Map(seed.players.map((p) => [p.id, p]));
+  const seedByName = new Map(seed.players.map((p) => [nameKey(p), p]));
+
+  const claimed = new Set<string>();
+  const matchOf = new Map<Player, Player>();
+  const claim = (old: Player, next: Player | undefined) => {
+    if (!next || claimed.has(next.id) || matchOf.has(old)) return;
+    claimed.add(next.id);
+    matchOf.set(old, next);
+  };
+  // Först exakta id:n (stabila sedan v6), sedan namn inom laget.
+  for (const old of db.players) claim(old, seedById.get(old.id));
+  for (const old of db.players) {
+    if (!isSelfAddedPlayerId(old.id)) claim(old, seedByName.get(nameKey(old)));
+  }
+
+  const playerIdMap: Record<string, string> = {};
+  for (const [old, next] of matchOf) {
+    if (old.id !== next.id) playerIdMap[old.id] = next.id;
+  }
+  const remap = (playerId: string) => playerIdMap[playerId] ?? playerId;
+
+  const withResults = new Set([...db.entries, ...db.adventEntries].map((e) => e.playerId));
+  const kept = db.players.filter(
+    (p) => !matchOf.has(p) && !seedById.has(p.id) && (isSelfAddedPlayerId(p.id) || withResults.has(p.id)),
+  );
+
+  const seedTeams = new Map(seed.teams.map((t) => [t.id, t]));
+  const teams = db.teams.map((t) => {
+    const s = seedTeams.get(t.id);
+    return s ? { ...t, name: s.name, joinCode: s.joinCode } : t;
+  });
+  const knownTeams = new Set(teams.map((t) => t.id));
+  const newTeams = seed.teams.filter((t) => !knownTeams.has(t.id));
+  const knownSettings = new Set(db.teamSettings.map((s) => s.teamId));
+
+  return {
+    db: {
+      ...db,
+      teams: [...teams, ...newTeams],
+      teamSettings: [
+        ...db.teamSettings,
+        ...seed.teamSettings.filter((s) => !knownSettings.has(s.teamId)),
+      ],
+      players: [...seed.players, ...kept],
+      entries: db.entries.map((e) => ({ ...e, playerId: remap(e.playerId) })),
+      adventEntries: db.adventEntries.map((e) => ({ ...e, playerId: remap(e.playerId) })),
+      version,
+    },
+    playerIdMap,
+  };
+}
+
+const nameKey = (p: Pick<Player, 'teamId' | 'firstName'>) => `${p.teamId}\u0000${p.firstName}`;
+
+// --- Sparad inloggning --------------------------------------------------------
+
+export function readAuth(): string | null {
+  try {
+    return localStorage.getItem(AUTH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeAuth(playerId: string): void {
+  try {
+    localStorage.setItem(AUTH_KEY, playerId);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearAuth(): void {
+  try {
+    localStorage.removeItem(AUTH_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Flyttar en sparad inloggning till spelarens nya id efter en migrering. */
+function remapAuth(playerIdMap: Record<string, string>): void {
+  const saved = readAuth();
+  const next = saved ? playerIdMap[saved] : undefined;
+  if (next) writeAuth(next);
 }
 
 /** Sparar hela datalagret. */

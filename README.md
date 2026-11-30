@@ -26,9 +26,15 @@ npm run typecheck  # endast typkontroll
 
 ### Testa appen
 
-Ange en lagkod (finns i `src/data/roster.ts`, t.ex. `F1113`) och välj ett namn – inga
-lösenord. I demoläget (utan Supabase) visas lagkoderna på inloggningssidan och
-coach-vyn har en knapp för att **nollställa demodatan**; med gemensam databas göms båda.
+Ange en lag-kod på inloggningssidan och välj ett namn – inga lösenord. Koderna visas
+inte i appen; de står som `joinCode` i `src/data/roster.ts` och delas ut till lagen
+separat. I december (och fram till trettondedag jul) har inloggningen jultext.
+
+Den som inte hittar sitt namn kan trycka **Hittar du inte ditt namn?** under namnlistan
+och lägga till sig själv (se _Trupplistan_ nedan).
+
+Utan Supabase lagras all data lokalt i webbläsaren (demoläge) och coach-vyn har en knapp
+för att **nollställa demodatan**; med gemensam databas (se nedan) är den knappen borta.
 
 ## Teknik & arkitektur
 
@@ -69,14 +75,27 @@ supabase/        schema.sql + seed.sql (redo att koppla på)
   vilket gör ännu icke-tända rutor (även i arkiverade veckor) möjliga att klara
   gemensamt.
 
-Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts` (plus 10 för julkalendern).
+Domänreglerna täcks av 14 enhetstester i `src/domain/scoring.test.ts`, plus tester för
+julkalendern, åldersindelningarna, seed-datan, självregistreringen och migreringen av
+sparad data.
 
 ## Julkalendern 🎄
 
 Samma idé som sommarbingon, fast för december: fliken **Jul** är en adventskalender
 med 24 luckor. Bakom varje lucka finns en fotbollsutmaning i tre nivåer, anpassad för
 vintern (det mesta går att göra inomhus med en mjuk boll, några ute i snön och några
-handlar om att vara en bra lagkompis). Utmaningarna ligger i `src/data/adventSeed.ts`.
+handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts`.
+
+- **Åldersanpassade texter.** Varje lucka har ingress och nivåtexter för sex
+  åldersindelningar: 7 år och yngre, 8–9, 10–11, 12–13, 14–15 och 16 år och äldre
+  (`src/domain/ageBands.ts`, texterna i `src/data/adventBands/`). Bara texten byts,
+  poängen är samma för alla. Varje spelare får sin indelning direkt från trupplistan
+  (uträknad från det verkliga födelseåret när listan byggs, coacher får 16 år och
+  äldre), så ingen behöver välja. Indelningen kan bytas via raden ovanför luckorna och
+  coachen kan ändra den under _Coach → Julkalendern → Åldersindelning_.
+- **Vad som lagras:** bara indelningen per spelare (`Player.ageBand`, `null` = inte
+  vald). Inget födelseår eller datum sparas, och texterna slås upp i koden i stället
+  för att lagras i localStorage.
 
 - **En lucka om dagen.** Lucka _n_ öppnas _n_ december. Låsta luckor visar bara en
   nedräkning, ingen tjuvkikning. Missade luckor går att klara i efterhand fram till
@@ -92,8 +111,38 @@ handlar om att vara en bra lagkompis). Utmaningarna ligger i `src/data/adventSee
   appen som om det vore 7 december. `?datum=idag` återgår till riktigt datum.
 
 Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
-`src/domain/advent.test.ts`. Befintlig sommardata i webbläsaren migreras automatiskt
-(schemaversion 3 → 4); inget raderas.
+`src/domain/advent.test.ts`.
+
+## Trupplistan
+
+Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
+föreningens medlemsexport. Redigera den inte för hand. Så uppdateras den:
+
+```bash
+python3 scripts/build-roster.py <export.xlsx>
+```
+
+Exporten innehåller personnummer och får **aldrig** checkas in (`*.xlsx` ligger i
+`.gitignore`). Bara förnamn, efternamnets första bokstav, roll och åldersindelning
+hamnar i `roster.ts`; själva födelseåret lagras inte.
+
+- **Stabila id:n.** Spelar-id byggs av lag och namn, inte av placeringen i listan:
+  `p-<lag>-<namn>` med namnet i gemener, å/ä → a, ö → o och övriga tecken → `-`
+  (`Stella Lö` i F17-18 blir `p-f1718-stella-lo`). Namnen är unika inom ett lag.
+- **Schemaversion 6.** Sparad data i webbläsaren migreras automatiskt
+  (v3 → v4 → v5 → v6, se `migrate()` i `src/data/localStore.ts`). Spelarlistan byggs
+  från trupplistan och gamla spelare matchas på lag + namn. Resultat flyttas till
+  det nya id:t, en spelare som försvunnit ur listan behålls om hen har resultat och
+  en sparad inloggning följer med till det nya id:t. Inget resultat försvinner.
+  När listan byggs om igen: höj `SEED_VERSION` i `src/data/seed.ts` och kör samma
+  avstämning (`syncRosterWithSeed`) i ett nytt migreringssteg.
+- **Självregistrering.** Saknas någon i listan kan hen lägga till sig själv på
+  inloggningen (förnamn, första bokstaven i efternamnet och födelseåret bland lagets
+  år, som blir indelningen; lagens år finns i `src/data/teamAges.ts`, seniorlag får
+  16 år och äldre utan fråga). Sådana spelare får id `p-<lag>-ny-<slumpid>`, behålls
+  alltid vid migreringar och markeras med _(tillagd själv)_ under
+  _Coach → Julkalendern → Åldersindelning_. Coachen ser då vem som ska läggas in i
+  föreningens register.
 
 ## Gemensam databas (Supabase)
 
@@ -130,11 +179,11 @@ trupper eller luckor – det görs bara i Supabase. Coach-rollen är inte server
 ## GDPR
 
 Spelarna är minderåriga, så appen är medvetet snål: ingen e-post, inga lösenord,
-inga kontaktuppgifter. Endast förnamn + efternamnets första bokstav (och en färg)
-lagras. Inloggning sker med en lag-kod + namnval och sparas i webbläsaren, så man
-förblir inloggad på samma enhet. Observera att namnlistan går att läsa för den som
-har appens adress, och att den som har en lagkod kan välja vilket namn som helst i
-laget.
+inga kontaktuppgifter. Endast förnamn och efternamnets första bokstav (plus en färg
+och åldersindelning) lagras. Inloggning sker med en lag-kod + namnval och sparas i
+webbläsaren, så man förblir inloggad på samma enhet. Observera att namnlistan går att
+läsa för den som har appens adress, och att den som har en lagkod kan välja vilket
+namn som helst i laget.
 
 ## Öppna frågor från spec (avsnitt 8) – så här är de lösta i v1
 

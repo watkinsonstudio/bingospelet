@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { uid } from '../lib/uid';
 import type { BingoRepository } from './repository';
 import { SEED_VERSION } from './seed';
+import type { AgeBandId } from '../domain/ageBands';
 import {
   FREE_CELL_INDEX,
   type AdventCalendar,
@@ -56,7 +57,14 @@ export class SupabaseRepository implements BingoRepository {
     if (!this.db) return this.getSnapshot();
     if (!teamId) return snapshot(this.db);
 
-    const playerIds = this.db.players.filter((p) => p.teamId === teamId).map((p) => p.id);
+    // Lagets trupp först – lagkompisar kan ha lagt till sig själva eller bytt ålder.
+    const playerRows = await this.fetchAll('players', (q) => q.eq('team_id', teamId));
+    const teamPlayers = playerRows.map(toPlayer);
+    this.db = {
+      ...this.db,
+      players: [...this.db.players.filter((p) => p.teamId !== teamId), ...teamPlayers],
+    };
+    const playerIds = teamPlayers.map((p) => p.id);
     if (playerIds.length === 0) return snapshot(this.db);
 
     const [adventRows, entryRows, settingsRows] = await Promise.all([
@@ -270,6 +278,39 @@ export class SupabaseRepository implements BingoRepository {
     return this.saveTeamSettings(teamId, { advent_all_open_at: stamp }, { adventAllOpenAt: stamp });
   }
 
+  // --- Spelare --------------------------------------------------------------
+
+  async setPlayerAgeBand(playerId: string, band: AgeBandId | null): Promise<DataStore> {
+    const { error } = await this.client.from('players').update({ age_band: band }).eq('id', playerId);
+    if (error) throw error;
+    const db = this.requireDb();
+    this.db = { ...db, players: db.players.map((p) => (p.id === playerId ? { ...p, ageBand: band } : p)) };
+    return snapshot(this.db);
+  }
+
+  async addPlayer(player: Player): Promise<DataStore> {
+    const { data, error } = await this.client
+      .from('players')
+      .insert({
+        id: player.id,
+        team_id: player.teamId,
+        first_name: player.firstName,
+        color: player.color,
+        role: player.role,
+        age_band: player.ageBand ?? null,
+      })
+      .select()
+      .single();
+    if (error) {
+      // Namnet finns redan i laget (någon hann före): hämta laget och skapa inget.
+      if (error.code === '23505') return this.refresh(player.teamId);
+      throw error;
+    }
+    const db = this.requireDb();
+    this.db = { ...db, players: [...db.players, toPlayer(data as Row)] };
+    return snapshot(this.db);
+  }
+
   /** Nollställning finns inte mot den delade databasen – den skulle radera allas resultat. */
   async reset(): Promise<DataStore> {
     throw new Error('Nollställning är avstängd när appen använder den gemensamma databasen.');
@@ -341,6 +382,7 @@ const toPlayer = (r: Row): Player => ({
   firstName: str(r.first_name),
   color: str(r.color),
   role: r.role === 'coach' ? 'coach' : 'player',
+  ageBand: (r.age_band ?? null) as AgeBandId | null,
 });
 
 const toWeek = (r: Row): Week => ({

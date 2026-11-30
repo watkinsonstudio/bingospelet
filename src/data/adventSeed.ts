@@ -9,10 +9,13 @@ import type { AdventCalendar, AdventDoor, AdventPlace } from './types';
 
 export const ADVENT_CALENDAR_ID = 'advent-2026';
 
+/** Året vars december kalendern gäller. Används även för åldersindelningen. */
+export const ADVENT_YEAR = 2026;
+
 export const adventCalendar = (clubId: string): AdventCalendar => ({
   id: ADVENT_CALENDAR_ID,
   clubId,
-  year: 2026,
+  year: ADVENT_YEAR,
   title: 'Julkalendern',
 });
 

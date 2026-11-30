@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
-import { FREE_CELL_INDEX, type Task } from '../data/types';
+import { FREE_CELL_INDEX, type Player, type Task } from '../data/types';
+import { AGE_BANDS, isAgeBandId, type AgeBandId } from '../domain/ageBands';
+import { isSelfAddedPlayerId } from '../data/seed';
 import {
   adventAllOpenFor,
   getActiveWeek,
@@ -12,8 +14,18 @@ import {
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
 
 export function CoachScreen() {
-  const { db, shared, selectedWeekId, isCoach, updateTask, archiveWeek, createNextWeek, resetDemo, setAdventAllOpen } =
-    useBingo();
+  const {
+    db,
+    shared,
+    selectedWeekId,
+    isCoach,
+    updateTask,
+    archiveWeek,
+    createNextWeek,
+    resetDemo,
+    setAdventAllOpen,
+    setPlayerAgeBand,
+  } = useBingo();
   const [newTheme, setNewTheme] = useState('');
 
   if (!isCoach) return null;
@@ -111,20 +123,28 @@ export function CoachScreen() {
           Luckorna öppnas en om dagen 1–24 december och går att klara i efterhand fram till trettondedag jul. Vill ni
           provköra, eller låta laget komma ikapp, kan du öppna alla luckor direkt för ett lag.
         </p>
+        <p className="section-sub">
+          Utmaningarnas text anpassas efter spelarens åldersindelning. Poängen är samma för alla. Under
+          Åldersindelning kan du se och ändra vad spelarna valt.
+        </p>
         {clubTeams.map((t) => {
           const open = adventAllOpenFor(db, t.id);
+          const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
           return (
-            <div key={t.id} className="team-manage">
-              <div className="grow">
-                <div style={{ fontWeight: 700 }}>{t.name}</div>
-                <div className="leader__meta">{open ? 'Alla luckor öppna' : 'En lucka om dagen'}</div>
+            <div key={t.id} className="team-advent">
+              <div className="row">
+                <div className="grow">
+                  <div style={{ fontWeight: 700 }}>{t.name}</div>
+                  <div className="leader__meta">{open ? 'Alla luckor öppna' : 'En lucka om dagen'}</div>
+                </div>
+                <button
+                  className={`btn btn--sm ${open ? 'btn--ghost' : 'btn--primary'}`}
+                  onClick={() => void setAdventAllOpen(t.id, !open)}
+                >
+                  {open ? 'Stäng igen' : 'Öppna alla'}
+                </button>
               </div>
-              <button
-                className={`btn btn--sm ${open ? 'btn--ghost' : 'btn--primary'}`}
-                onClick={() => void setAdventAllOpen(t.id, !open)}
-              >
-                {open ? 'Stäng igen' : 'Öppna alla'}
-              </button>
+              <AgeBandList players={teamPlayers} onChange={(id, band) => void setPlayerAgeBand(id, band)} />
             </div>
           );
         })}
@@ -178,6 +198,51 @@ export function CoachScreen() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Hopfällbar lista med lagets spelare (inte coacher) och deras åldersindelning. */
+function AgeBandList({
+  players,
+  onChange,
+}: {
+  players: Player[];
+  onChange: (playerId: string, band: AgeBandId | null) => void;
+}) {
+  if (players.length === 0) return null;
+  const notChosen = players.filter((p) => !p.ageBand).length;
+  return (
+    <details className="band-list">
+      <summary>
+        <span className="grow">Åldersindelning</span>
+        <span className={`tag ${notChosen > 0 ? 'tag--code' : ''}`}>
+          {notChosen > 0 ? `${notChosen} av ${players.length} har inte valt` : 'Alla har valt'}
+        </span>
+      </summary>
+      <div className="band-list__rows">
+        {players.map((p) => (
+          <label key={p.id} className="band-list__row">
+            <span className="grow">
+              {p.firstName}
+              {isSelfAddedPlayerId(p.id) && <span className="band-list__self"> (tillagd själv)</span>}
+            </span>
+            <select
+              className="input band-list__select"
+              value={p.ageBand ?? ''}
+              onChange={(e) => onChange(p.id, isAgeBandId(e.target.value) ? e.target.value : null)}
+              aria-label={`Åldersindelning för ${p.firstName}`}
+            >
+              <option value="">Inte vald</option>
+              {AGE_BANDS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
 

@@ -35,3 +35,6 @@ pnpm-debug.log*
 # Vitest / coverage
 coverage
 .vitest
+
+# Medlemsexporter (innehåller personnummer, får aldrig checkas in)
+*.xlsx

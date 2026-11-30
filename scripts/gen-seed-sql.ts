@@ -70,9 +70,10 @@ parts.push(
 parts.push(
   insert(
     'players',
-    ['id', 'team_id', 'first_name', 'color', 'role'],
-    db.players.map((p) => [p.id, p.teamId, p.firstName, p.color, p.role]),
+    ['id', 'team_id', 'first_name', 'color', 'role', 'age_band'],
+    db.players.map((p) => [p.id, p.teamId, p.firstName, p.color, p.role, p.ageBand ?? null]),
     'id',
+    // age_band sätts bara första gången – coachen kan ändra den i appen.
     ['team_id', 'first_name', 'color', 'role'],
   ),
 );
