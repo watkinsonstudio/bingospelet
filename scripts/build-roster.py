@@ -29,6 +29,24 @@ TEAMS = [
     ("Skultuna IS Div 8", "div8", "DIV8"),
 ]
 
+# Rättelser av exporten, per (grupp, namn som det visas i appen). Exporten gör alla
+# som inte är "Aktiv" till ledare, så lagledare och liknande hamnar annars bland
+# tränarna.
+ROLE_OVERRIDES = {
+    ("P12-13", "Charlie M"): "player",  # spelare, felinlagd som ledare
+}
+EXCLUDE = {
+    ("P14-15", "Janina W"),
+    ("P14-15", "Noela B"),
+    ("Herrlag", "Daniel G"),
+}
+
+# Grupper som inte finns i exporten: (namn, slug, lag-kod, ledare). Ledarna tävlar
+# i Ledartoppen och kan titta på alla lag. Bara förnamn + första bokstaven.
+EXTRA_TEAMS = [
+    ("Styrelsen", "styrelsen", "STYRELSEN", ["Daniel G", "Daniel W", "Emil N", "Frida L"]),
+]
+
 BANDS = [(7, "a7"), (9, "a8_9"), (11, "a10_11"), (13, "a12_13"), (15, "a14_15")]
 
 
@@ -96,8 +114,15 @@ def main(path: str) -> None:
         people = sorted(groups.get(name, {}).values(), key=lambda p: (p["first"].lower(), p["last"].lower(), p["year"]))
         out += ["  {", f'    name: "{name}",', f'    slug: "{slug}",', f'    joinCode: "{code}",', "    members: ["]
         for p, shown in zip(people, display_names(people)):
-            band = "a16" if p["role"] == "coach" else band_for(p["year"])
-            out.append(f'      {{ name: "{shown}", role: "{p["role"]}", ageBand: "{band}" }},')
+            if (name, shown) in EXCLUDE:
+                continue
+            role = ROLE_OVERRIDES.get((name, shown), p["role"])
+            band = "a16" if role == "coach" else band_for(p["year"])
+            out.append(f'      {{ name: "{shown}", role: "{role}", ageBand: "{band}" }},')
+        out += ["    ],", "  },"]
+    for name, slug, code, leaders in EXTRA_TEAMS:
+        out += ["  {", f'    name: "{name}",', f'    slug: "{slug}",', f'    joinCode: "{code}",', "    members: ["]
+        out += [f'      {{ name: "{n}", role: "coach", ageBand: "a16" }},' for n in leaders]
         out += ["    ],", "  },"]
     out += ["];", ""]
     with open("src/data/roster.ts", "w", encoding="utf-8") as f:

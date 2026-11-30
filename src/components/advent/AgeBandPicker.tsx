@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { graphic } from '../../data/adventImages';
+import { useMascot } from '../../state/useMascot';
 import { AGE_BANDS, type AgeBandId } from '../../domain/ageBands';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../../motion/gsap';
 
@@ -14,7 +14,7 @@ export function AgeBandPicker({
   onCancel?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const mascot = graphic('mascot-front');
+  const mascot = useMascot('front');
 
   // Tomten hoppar upp och vinkar, texten och knapparna kommer efter.
   const { contextSafe } = useGSAP(

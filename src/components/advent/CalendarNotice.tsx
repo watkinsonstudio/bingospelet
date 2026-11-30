@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { EASE, gsap, useGSAP } from '../../motion/gsap';
 import { graphic } from '../../data/adventImages';
+import { useMascot } from '../../state/useMascot';
 
 type Props =
   | { kind: 'before'; daysLeft: number }
@@ -10,7 +11,8 @@ type Props =
 export function CalendarNotice(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const before = props.kind === 'before';
-  const art = graphic(before ? 'empty-before-december' : 'mascot-front');
+  const tomte = useMascot('front');
+  const art = before ? graphic('empty-before-december') : tomte;
 
   useGSAP(
     () => {

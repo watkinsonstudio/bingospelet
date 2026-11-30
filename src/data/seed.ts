@@ -232,7 +232,9 @@ function freeTask(weekId: string): Task {
 // v6: ny trupplista, stabila spelar-id:n (lag + namn) och indelningen direkt från listan.
 // v7: luckorna fick "Så gör du", tips och illustrationer. Luckornas texter byts ut,
 //     klarade luckor och allt annat behålls.
-export const SEED_VERSION = 7;
+// v8: rättad trupplista (Charlie M i P12-13 är spelare, tre ledare borttagna) och
+//     Styrelsen som eget lag med ledare.
+export const SEED_VERSION = 8;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */
 export function createAdventSeed(): Pick<DataStore, 'adventCalendars' | 'adventDoors' | 'adventEntries'> {

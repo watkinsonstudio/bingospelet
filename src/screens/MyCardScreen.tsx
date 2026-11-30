@@ -20,7 +20,7 @@ import {
 import { BingoBoard } from '../components/BingoBoard';
 import { TaskSheet } from '../components/TaskSheet';
 import { IconArchive, IconCheck } from '../components/icons';
-import { graphic } from '../data/adventImages';
+import { useMascot } from '../state/useMascot';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 export function MyCardScreen() {
@@ -173,7 +173,7 @@ export function MyCardScreen() {
 /** Länken till julkalendern överst på brickan: tomten vinkar när den dyker upp. */
 function AdventBanner({ text }: { text: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const mascot = graphic('mascot-cheer');
+  const mascot = useMascot('cheer');
 
   useGSAP(
     () => {
