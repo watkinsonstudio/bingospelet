@@ -25,11 +25,13 @@ import {
   getTeamAdventEntries,
   getTeamMembers,
 } from '../domain/selectors';
+import { teamThreshold } from '../domain/scoring';
 import { getNow, isSimulatedDate, setSimulatedDate } from '../lib/today';
 import { BETA } from '../beta/config';
 import { DoorSheet } from '../components/DoorSheet';
 import { AgeBandPicker } from '../components/advent/AgeBandPicker';
 import { LeadersBoard, TeamTree } from '../components/advent/Boards';
+import { AdventGuideSheet, GuideButton } from '../components/advent/AdventGuide';
 import { Celebration, type CelebrationInfo } from '../components/motion';
 import { CalendarHero } from '../components/advent/CalendarHero';
 import { CalendarNotice } from '../components/advent/CalendarNotice';
@@ -65,6 +67,7 @@ export function AdventScreen() {
   const { db, currentPlayerId, selectedTeamId, completeDoor, clearDoor, setPlayerAgeBand, refreshLeaders } = useBingo();
   const [tab, setTabState] = useState<Tab>('mine');
   const [choosingBand, setChoosingBand] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [justDone, setJustDone] = useState<number | null>(null);
   const [celebration, setCelebration] = useState<CelebrationInfo | null>(null);
@@ -262,6 +265,7 @@ export function AdventScreen() {
               </p>
             )}
 
+
             {band && (
               <div className="band-line">
                 <span>Utmaningar för {ageBandLabel(band)}</span>
@@ -318,6 +322,8 @@ export function AdventScreen() {
                 </span>
               </div>
             </div>
+
+            <GuideButton leader={player.role === 'coach'} onOpen={() => setGuideOpen(true)} />
           </>
         ) : tab === 'leaders' ? (
           <LeadersBoard
@@ -373,6 +379,15 @@ export function AdventScreen() {
             setOpenDay(null);
           }}
           onClose={() => setOpenDay(null)}
+        />
+      )}
+
+      {guideOpen && (
+        <AdventGuideSheet
+          leader={player.role === 'coach'}
+          teamSize={playerTeamMembers.filter((p) => p.role === 'player').length}
+          threshold={teamThreshold(playerTeamMembers)}
+          onClose={() => setGuideOpen(false)}
         />
       )}
 
