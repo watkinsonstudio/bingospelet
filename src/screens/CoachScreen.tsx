@@ -14,6 +14,7 @@ import {
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
 import { BETA } from '../beta/config';
 import { isChristmasSeason } from '../lib/today';
+import { SOMMARBINGO_WEEKS } from '../lib/features';
 import { graphic } from '../data/adventImages';
 import { AdventGuideSheet, GuideButton } from '../components/advent/AdventGuide';
 import { teamThreshold } from '../domain/scoring';
@@ -45,7 +46,10 @@ export function CoachScreen() {
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
 
   // Julkalendern: överst under julen, annars efter veckorna som tidigare.
+  // Sommarbingons delar (veckor, uppgifter, arkivering, finalen) är dolda
+  // tills vidare, se SOMMARBINGO_WEEKS.
   const christmas = isChristmasSeason();
+  const bingo = SOMMARBINGO_WEEKS;
   const adventSection = (
     <div className="card stack">
       <AdventTitle>Julkalendern</AdventTitle>
@@ -77,47 +81,51 @@ export function CoachScreen() {
 
   return (
     <div className="stack">
-      <div className="card stack">
-        <div className="section-title">
-          <IconWhistle width={22} height={22} /> Coach
+      {bingo && (
+        <div className="card stack">
+          <div className="section-title">
+            <IconWhistle width={22} height={22} /> Coach
+          </div>
+          <p className="section-sub">
+            Lägg upp veckans uppgifter, arkivera och se alla lag. Använd veckoväljaren högst upp för att välja vilken
+            vecka du redigerar.
+          </p>
         </div>
-        <p className="section-sub">
-          Lägg upp veckans uppgifter, arkivera och se alla lag. Använd veckoväljaren högst upp för att välja vilken
-          vecka du redigerar.
-        </p>
-      </div>
+      )}
 
       {christmas && adventSection}
       {guideOpen && <AdventGuideSheet leader onClose={() => setGuideOpen(false)} />}
 
       {/* Skapa ny vecka */}
-      <div className="card stack">
-        <div className="section-title" style={{ fontSize: '1rem' }}>
-          Ny vecka
+      {bingo && (
+        <div className="card stack">
+          <div className="section-title" style={{ fontSize: '1rem' }}>
+            Ny vecka
+          </div>
+          <p className="section-sub">Skapar en ny aktiv bricka. Nuvarande aktiva vecka arkiveras automatiskt.</p>
+          <div className="field">
+            <input
+              className="input"
+              placeholder="Tema, t.ex. Avslutsveckan"
+              value={newTheme}
+              onChange={(e) => setNewTheme(e.target.value)}
+            />
+          </div>
+          <button
+            className="btn btn--primary btn--block"
+            disabled={!newTheme.trim()}
+            onClick={() => {
+              void createNextWeek(newTheme);
+              setNewTheme('');
+            }}
+          >
+            Skapa &amp; aktivera
+          </button>
         </div>
-        <p className="section-sub">Skapar en ny aktiv bricka. Nuvarande aktiva vecka arkiveras automatiskt.</p>
-        <div className="field">
-          <input
-            className="input"
-            placeholder="Tema, t.ex. Avslutsveckan"
-            value={newTheme}
-            onChange={(e) => setNewTheme(e.target.value)}
-          />
-        </div>
-        <button
-          className="btn btn--primary btn--block"
-          disabled={!newTheme.trim()}
-          onClick={() => {
-            void createNextWeek(newTheme);
-            setNewTheme('');
-          }}
-        >
-          Skapa &amp; aktivera
-        </button>
-      </div>
+      )}
 
       {/* Redigera veckans uppgifter */}
-      {week && (
+      {bingo && week && (
         <div className="card stack">
           <div className="row row--between">
             <div className="section-title" style={{ fontSize: '1rem' }}>
@@ -142,7 +150,7 @@ export function CoachScreen() {
       )}
 
       {/* Arkivera */}
-      {activeWeek && (
+      {bingo && activeWeek && (
         <div className="card stack">
           <div className="section-title" style={{ fontSize: '1rem' }}>
             Arkivera veckan
@@ -178,7 +186,7 @@ export function CoachScreen() {
             </div>
           );
         })}
-        <p className="section-sub">Sommarfinalen låses upp per lag under fliken Final.</p>
+        {bingo && <p className="section-sub">Sommarfinalen låses upp per lag under fliken Final.</p>}
       </div>
 
       {/* Data */}
@@ -200,10 +208,12 @@ export function CoachScreen() {
             </button>
           </>
         )}
-        <div className="row" style={{ gap: 'var(--space-2)', color: 'var(--color-text-faint)', fontSize: '0.75rem' }}>
-          <IconUnlock width={14} height={14} />
-          <span>{weeks.length} veckor i biblioteket.</span>
-        </div>
+        {bingo && (
+          <div className="row" style={{ gap: 'var(--space-2)', color: 'var(--color-text-faint)', fontSize: '0.75rem' }}>
+            <IconUnlock width={14} height={14} />
+            <span>{weeks.length} veckor i biblioteket.</span>
+          </div>
+        )}
       </div>
     </div>
   );
