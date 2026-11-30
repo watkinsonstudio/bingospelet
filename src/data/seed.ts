@@ -1,5 +1,5 @@
 import { FREE_CELL_INDEX, type DataStore, type Player, type Task, type Week } from './types';
-import { ROSTER as CLUB_ROSTER } from './roster';
+import { ROSTER as CLUB_ROSTER, type RosterMember } from './roster';
 import { BETA } from '../beta/config';
 import { BETA_PLAYER_ID, BETA_ROSTER } from '../beta/betaRoster';
 import { adventCalendar, buildAdventDoors } from './adventSeed';
@@ -79,6 +79,24 @@ const players: Player[] = ROSTER.flatMap((team) => {
     ageBand: m.ageBand,
   }));
 });
+
+/**
+ * Personer som finns i flera lag (oftast ledare): alla deras spelar-id:n, i
+ * trupplistans ordning. Samma person delar resultat i alla lagen, se
+ * src/domain/linkedPlayers.ts.
+ */
+export const PERSON_GROUPS: readonly (readonly string[])[] = (() => {
+  const byPerson = new Map<string, string[]>();
+  for (const team of ROSTER) {
+    for (const m of team.members as readonly RosterMember[]) {
+      if (!m.person) continue;
+      const ids = byPerson.get(m.person) ?? [];
+      ids.push(rosterPlayerId(team.slug, m.name));
+      byPerson.set(m.person, ids);
+    }
+  }
+  return [...byPerson.values()].filter((ids) => ids.length > 1);
+})();
 
 // ---------------------------------------------------------------------------
 // Veckor (delat bibliotek på klubbnivå – spec avsnitt 8, default)
@@ -232,8 +250,8 @@ function freeTask(weekId: string): Task {
 // v6: ny trupplista, stabila spelar-id:n (lag + namn) och indelningen direkt från listan.
 // v7: luckorna fick "Så gör du", tips och illustrationer. Luckornas texter byts ut,
 //     klarade luckor och allt annat behålls.
-// v8: rättad trupplista (Charlie M i P12-13 är spelare, tre ledare borttagna) och
-//     Styrelsen som eget lag med ledare.
+// v8: rättad trupplista (Charlie M i P12-13 är spelare, tre ledare borttagna),
+//     Styrelsen som eget lag med ledare, och samma person i flera lag delar resultat.
 export const SEED_VERSION = 8;
 
 /** Adventsdelen av seed-datan – används även för att migrera v3-data. */

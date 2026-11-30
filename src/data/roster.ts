@@ -2,11 +2,12 @@
 // Endast förnamn + efternamnets första bokstav lagras. Vid namnkrock i samma
 // lag används två bokstäver; kvarstående exakt lika namn får en siffra.
 // Roll: 'coach' för tränare/ledare, annars 'player'. Åldersindelningen är
-// uträknad från födelseåret; själva födelseåret lagras inte.
+// uträknad från födelseåret; själva födelseåret lagras inte. person = samma person
+// finns i flera lag (då delar de resultat).
 
 import type { AgeBandId } from '../domain/ageBands';
 
-export interface RosterMember { name: string; role: 'player' | 'coach'; ageBand: AgeBandId; }
+export interface RosterMember { name: string; role: 'player' | 'coach'; ageBand: AgeBandId; person?: string; }
 export interface RosterTeam { name: string; slug: string; joinCode: string; members: RosterMember[]; }
 
 export const ROSTER: RosterTeam[] = [
@@ -25,7 +26,7 @@ export const ROSTER: RosterTeam[] = [
       { name: "Harerta B", role: "player", ageBand: "a14_15" },
       { name: "Indra F", role: "player", ageBand: "a12_13" },
       { name: "Jennifer K", role: "player", ageBand: "a16" },
-      { name: "Joacim S", role: "coach", ageBand: "a16" },
+      { name: "Joacim S", role: "coach", ageBand: "a16", person: "joacim-s" },
       { name: "Julia F", role: "player", ageBand: "a14_15" },
       { name: "Linda B", role: "player", ageBand: "a14_15" },
       { name: "Mimmi P", role: "player", ageBand: "a14_15" },
@@ -83,12 +84,12 @@ export const ROSTER: RosterTeam[] = [
       { name: "Betlehem F", role: "player", ageBand: "a8_9" },
       { name: "Betlehem Teame T", role: "player", ageBand: "a8_9" },
       { name: "Caroline E", role: "coach", ageBand: "a16" },
-      { name: "Daniel W", role: "coach", ageBand: "a16" },
+      { name: "Daniel W", role: "coach", ageBand: "a16", person: "daniel-w" },
       { name: "Ellie K", role: "player", ageBand: "a8_9" },
       { name: "Frida H", role: "player", ageBand: "a8_9" },
       { name: "Hilma D", role: "player", ageBand: "a8_9" },
       { name: "Inez C", role: "player", ageBand: "a8_9" },
-      { name: "Joacim S", role: "coach", ageBand: "a16" },
+      { name: "Joacim S", role: "coach", ageBand: "a16", person: "joacim-s" },
       { name: "Leona M", role: "player", ageBand: "a8_9" },
       { name: "Leonora C", role: "coach", ageBand: "a16" },
       { name: "Maja S", role: "player", ageBand: "a8_9" },
@@ -109,11 +110,11 @@ export const ROSTER: RosterTeam[] = [
     members: [
       { name: "Abel A", role: "player", ageBand: "a14_15" },
       { name: "Albin L", role: "player", ageBand: "a12_13" },
-      { name: "Charlie M", role: "player", ageBand: "a14_15" },
+      { name: "Charlie M", role: "player", ageBand: "a12_13" },
       { name: "Dawit A", role: "player", ageBand: "a14_15" },
       { name: "Dean T", role: "player", ageBand: "a12_13" },
       { name: "EMAN Y", role: "player", ageBand: "a12_13" },
-      { name: "Emil N", role: "coach", ageBand: "a16" },
+      { name: "Emil N", role: "coach", ageBand: "a16", person: "emil-n" },
       { name: "Felix L", role: "player", ageBand: "a12_13" },
       { name: "Ilyas H", role: "player", ageBand: "a14_15" },
       { name: "Jabriil M", role: "player", ageBand: "a14_15" },
@@ -144,7 +145,7 @@ export const ROSTER: RosterTeam[] = [
       { name: "Benjamin S", role: "player", ageBand: "a10_11" },
       { name: "Casper M", role: "player", ageBand: "a12_13" },
       { name: "Charlie N", role: "player", ageBand: "a10_11" },
-      { name: "Daniel W", role: "coach", ageBand: "a16" },
+      { name: "Daniel W", role: "coach", ageBand: "a16", person: "daniel-w" },
       { name: "Deysem I", role: "player", ageBand: "a10_11" },
       { name: "Edwin W", role: "player", ageBand: "a10_11" },
       { name: "Eldad M", role: "player", ageBand: "a10_11" },
@@ -337,8 +338,8 @@ export const ROSTER: RosterTeam[] = [
     joinCode: "STYRELSEN",
     members: [
       { name: "Daniel G", role: "coach", ageBand: "a16" },
-      { name: "Daniel W", role: "coach", ageBand: "a16" },
-      { name: "Emil N", role: "coach", ageBand: "a16" },
+      { name: "Daniel W", role: "coach", ageBand: "a16", person: "daniel-w" },
+      { name: "Emil N", role: "coach", ageBand: "a16", person: "emil-n" },
       { name: "Frida L", role: "coach", ageBand: "a16" },
     ],
   },

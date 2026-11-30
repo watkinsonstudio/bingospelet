@@ -55,6 +55,12 @@ def band_for(year: int) -> str:
     return next((band for max_age, band in BANDS if age <= max_age), "a16")
 
 
+def slugify(name: str) -> str:
+    """Som playerKey i src/data/seed.ts: gemener, å/ä -> a, ö -> o, övrigt -> '-'."""
+    s = name.lower().replace("å", "a").replace("ä", "a").replace("ö", "o")
+    return "-".join("".join(c if c.isalnum() and c.isascii() else " " for c in s).split())
+
+
 def display_names(people):
     """Förnamn + 1 bokstav; vid krock i laget 2 bokstäver; därefter siffra."""
     def name(p, letters):
@@ -101,28 +107,54 @@ def main(path: str) -> None:
         "// Endast förnamn + efternamnets första bokstav lagras. Vid namnkrock i samma",
         "// lag används två bokstäver; kvarstående exakt lika namn får en siffra.",
         "// Roll: 'coach' för tränare/ledare, annars 'player'. Åldersindelningen är",
-        "// uträknad från födelseåret; själva födelseåret lagras inte.",
+        "// uträknad från födelseåret; själva födelseåret lagras inte. person = samma person",
+        "// finns i flera lag (då delar de resultat).",
         "",
         "import type { AgeBandId } from '../domain/ageBands';",
         "",
-        "export interface RosterMember { name: string; role: 'player' | 'coach'; ageBand: AgeBandId; }",
+        "export interface RosterMember { name: string; role: 'player' | 'coach'; ageBand: AgeBandId; person?: string; }",
         "export interface RosterTeam { name: string; slug: string; joinCode: string; members: RosterMember[]; }",
         "",
         "export const ROSTER: RosterTeam[] = [",
     ]
+    # Först alla rader per lag, sedan vilka som är samma person i flera lag.
+    teams = []  # (namn, slug, kod, [(visat namn, roll, indelning, personnyckel)])
     for name, slug, code in TEAMS:
         people = sorted(groups.get(name, {}).values(), key=lambda p: (p["first"].lower(), p["last"].lower(), p["year"]))
-        out += ["  {", f'    name: "{name}",', f'    slug: "{slug}",', f'    joinCode: "{code}",', "    members: ["]
+        rows = []
         for p, shown in zip(people, display_names(people)):
             if (name, shown) in EXCLUDE:
                 continue
             role = ROLE_OVERRIDES.get((name, shown), p["role"])
             band = "a16" if role == "coach" else band_for(p["year"])
-            out.append(f'      {{ name: "{shown}", role: "{role}", ageBand: "{band}" }},')
-        out += ["    ],", "  },"]
+            rows.append((shown, role, band, (p["first"], p["last"], p["year"])))
+        teams.append((name, slug, code, rows))
     for name, slug, code, leaders in EXTRA_TEAMS:
+        # Kopplas till en ledare med samma visade namn i exporten, om det bara finns en.
+        rows = []
+        for n in leaders:
+            same = {k for _, _, rs in [(t[0], t[1], t[3]) for t in teams] for shown, role, _, k in rs if shown == n and role == "coach"}
+            rows.append((n, "coach", "a16", same.pop() if len(same) == 1 else ("extra", n)))
+        teams.append((name, slug, code, rows))
+
+    # Samma person (förnamn, efternamn, födelseår) i flera lag delar resultat i appen.
+    count = collections.Counter(k for *_, rows in teams for *_, k in rows)
+    person_key, used = {}, set()
+    for *_, rows in teams:
+        for shown, _, _, k in rows:
+            if count[k] > 1 and k not in person_key:
+                base = slugify(shown)
+                key, i = base, 2
+                while key in used:
+                    key, i = f"{base}-{i}", i + 1
+                used.add(key)
+                person_key[k] = key
+
+    for name, slug, code, rows in teams:
         out += ["  {", f'    name: "{name}",', f'    slug: "{slug}",', f'    joinCode: "{code}",', "    members: ["]
-        out += [f'      {{ name: "{n}", role: "coach", ageBand: "a16" }},' for n in leaders]
+        for shown, role, band, k in rows:
+            person = f', person: "{person_key[k]}"' if k in person_key else ""
+            out.append(f'      {{ name: "{shown}", role: "{role}", ageBand: "{band}"{person} }},')
         out += ["    ],", "  },"]
     out += ["];", ""]
     with open("src/data/roster.ts", "w", encoding="utf-8") as f:

@@ -38,6 +38,8 @@ import { DoorGrid, type DoorTileInfo } from '../components/advent/DoorGrid';
 import { LEVEL_POINTS } from '../data/types';
 import { graphic } from '../data/adventImages';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
+import { PERSON_GROUPS } from '../data/seed';
+import { onePerPerson } from '../domain/linkedPlayers';
 
 // Luckornas placering i ett 5 × 5-rutnät (som bingobrickan). Lucka 24 är dubbelt
 // så bred, så 23 + 2 = 25 rutor. Ordningen är blandad, som i en riktig kalender.
@@ -144,6 +146,16 @@ export function AdventScreen() {
   const teamSize = members.filter((p) => p.role === 'player').length;
   const playerTeamMembers = getTeamMembers(db, player.teamId);
   const playerTeamEntries = calendar ? getTeamAdventEntries(db, calendar.id, player.teamId) : [];
+
+  // Ledartoppen: en rad per person, även för ledare som finns i flera lag.
+  const leaderRows = onePerPerson(
+    db.players.filter((p) => p.role === 'coach' && db.teams.some((t) => t.id === p.teamId && t.clubId === CLUB_ID)),
+    PERSON_GROUPS,
+    player.id,
+  );
+  const leaderTeams = new Map(
+    leaderRows.map((r) => [r.player.id, r.teamIds.map((id) => getTeam(db, id)?.name ?? '').join(', ')]),
+  );
 
   const openDoor = openDay !== null ? doorByDay.get(openDay) ?? null : null;
 
@@ -321,11 +333,9 @@ export function AdventScreen() {
           </>
         ) : tab === 'leaders' ? (
           <LeadersBoard
-            leaders={db.players.filter(
-              (p) => p.role === 'coach' && db.teams.some((t) => t.id === p.teamId && t.clubId === CLUB_ID),
-            )}
+            leaders={leaderRows.map((r) => r.player)}
             entries={db.adventEntries.filter((e) => e.calendarId === calendar.id)}
-            teamName={(teamId) => getTeam(db, teamId)?.name ?? ''}
+            teamName={(p) => leaderTeams.get(p.id) ?? ''}
             year={year}
             meId={player.id}
             refresh={refreshLeaders}

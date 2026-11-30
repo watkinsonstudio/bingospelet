@@ -1,6 +1,7 @@
 import { BETA } from '../beta/config';
 import type { DataStore, Player } from './types';
-import { SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
+import { PERSON_GROUPS, SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
+import { mirrorLinkedEntries } from '../domain/linkedPlayers';
 import { buildAdventDoors } from './adventSeed';
 
 // Betan sparar separat så att den aldrig blandas ihop med riktig data.
@@ -63,9 +64,11 @@ export function migrateStore(input: unknown): MigrationResult | null {
     db = { ...db, adventDoors: buildAdventDoors(), version: 7 };
   }
   if (db.version === 7) {
-    // v7 → v8: rättad trupplista och laget Styrelsen. Stäms av som i steget till v6.
+    // v7 → v8: rättad trupplista, laget Styrelsen och ledare i flera lag som delar
+    // resultat. Stäms av som i steget till v6.
     const synced = syncRosterWithSeed(db, 8);
-    db = synced.db;
+    // Samma person i flera lag (ledare) får samma resultat i alla lagen.
+    db = mirrorLinkedEntries(synced.db, PERSON_GROUPS);
     const merged: Record<string, string> = {};
     for (const [from, to] of Object.entries(playerIdMap)) merged[from] = synced.playerIdMap[to] ?? to;
     playerIdMap = { ...synced.playerIdMap, ...merged };

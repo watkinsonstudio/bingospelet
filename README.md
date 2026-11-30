@@ -197,6 +197,12 @@ hamnar i `roster.ts`; själva födelseåret lagras inte.
   med) och `EXTRA_TEAMS` (grupper som inte finns i exporten, t.ex. **Styrelsen** med
   lag-koden `STYRELSEN`, där alla är ledare). De gäller varje gång listan byggs om.
   Den som tas bort finns kvar i databasen tills raden tas bort där (se nedan).
+- **Samma person i flera lag** (oftast ledare) har ett konto per lag, men allt som klaras i
+  ett lag sparas på alla personens konton och räknas alltså i alla lagen. I Ledartoppen
+  står personen en gång, med alla sina lag. Skriptet känner igen samma person på förnamn,
+  efternamn och födelseår och skriver `person: "<nyckel>"` på raderna i `roster.ts`
+  (`PERSON_GROUPS` i `src/data/seed.ts`, logiken i `src/domain/linkedPlayers.ts`).
+  `supabase/seed.sql` stämmer av redan sparade resultat så att alla konton får samma.
 - **Självregistrering.** Saknas någon i listan kan hen lägga till sig själv på
   inloggningen (förnamn, första bokstaven i efternamnet och födelseåret bland lagets
   år, som blir indelningen; lagens år finns i `src/data/teamAges.ts`, seniorlag får
