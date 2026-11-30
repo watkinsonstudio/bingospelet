@@ -26,5 +26,5 @@ export const BETA_ROSTER: RosterTeam[] = [
 ];
 
 /** Spelaren man testar som. Resten av laget har redan klarat några luckor. */
-export const BETA_PLAYER_ID = 'p-beta-1';
-export const BETA_COACH_ID = 'p-beta-0';
+export const BETA_PLAYER_ID = 'p-beta-alva';
+export const BETA_COACH_ID = 'p-beta-tranaren';

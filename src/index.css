@@ -532,6 +532,8 @@ button.cell:active {
 .cell__title {
   font-size: 0.62rem;
   line-height: 1.05;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-weight: var(--fw-semibold);
   color: var(--color-text);
   overflow: hidden;
