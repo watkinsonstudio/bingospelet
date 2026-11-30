@@ -307,7 +307,6 @@ export function PinStep({
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="done"
-            maxLength={PIN_LENGTH}
             value={digits}
             readOnly={busy || ok}
             onChange={(e) => handleChange(e.target.value)}
