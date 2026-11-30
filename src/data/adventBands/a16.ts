@@ -1,4 +1,4 @@
-import type { BandDoorTexts } from '../../domain/ageBands';
+import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 
 // Julkalenderns nivåtexter för 16 år och äldre. [Lätt, Medel, Svår] per dag.
 export const BAND_A16: BandDoorTexts = {
@@ -17,7 +17,7 @@ export const BAND_A16: BandDoorTexts = {
   ],
   6: [
     'Slalom genom 8 granar, fram och tillbaka',
-    '8 granar på under 10 sekunder, 1 meter mellan',
+    '8 granar på under 10 sekunder, 1 meter mellan granarna',
     '8 granar fram och tillbaka på under 20 sekunder, bara svaga foten',
   ],
   7: [
@@ -98,4 +98,32 @@ export const BAND_A16: BandDoorTexts = {
     '50 jongleringar + en finta per fot i fart + 120 sekunder planka',
     '100 jongleringar + två fintor i rad + 120 s planka + 45 s sidoplanka/sida',
   ],
+};
+
+// Luckornas ingresser för 16 år och äldre.
+export const BAND_A16_INTROS: BandIntros = {
+  1: 'Tomten har jonglerat i verkstaden sedan januari och har inget socialt liv. Det har du förhoppningsvis, men se om du hinner ikapp honom ändå.',
+  2: 'Skorna av, strumporna på. Tå-touch på bollen och växla fot varje gång. Ja, strumpan med hål i hälen duger också.',
+  3: 'En snöängel, fast på armbågarna och utan snö. Rak rygg, spänd mage och ingen rumpa i taket. Ligg still och tänk på julmaten.',
+  4: 'Den bästa julklappen är den man ger, och den här kostar ingenting. Lär ditt barn, din partner eller en kompis något du kan med en boll.',
+  5: 'Svaga foten har fått kol i strumpan i flera år. Ge den lite kärlek. Passa mot en vägg (fråga först, gärna hyresvärden också) eller en vält soffa.',
+  6: 'Ställ upp en skog av granar: flaskor, skor eller koner. Dribbla dig igenom utan att fälla någon. Riktiga granar avråds, de barrar.',
+  7: 'Nissarna rör sig tyst och snabbt, till skillnad från de flesta mittbackar. Sula bollen fram och tillbaka, eller växla fötter ovanpå den.',
+  8: 'Renarna drar släden jorden runt på en natt, så benen måste hålla. Dina behöver bara klara ett hopprep, eller hopp på stället.',
+  9: 'Bryt av som en pepparkaka, fast i höften och inte i ljumsken. Lär dig en finta, till exempel en överstegsfinta eller en Cruyff-vändning.',
+  10: 'Inkast i vantar och vinterjacka är svårare än det låter, och domaren i division 8 ser allt. Båda fötterna i marken, bollen bakom huvudet.',
+  11: 'Ställ upp en kartong som mål. Varje träff är ett paket under granen, varje miss ett samtal med den som äger vasen.',
+  12: 'Inga mål görs på tom mage, och inga på fyra timmars sömn heller. Den här luckan handlar om bränsle och sömn, även om barnen eller jobbet har andra planer.',
+  13: 'Luciadagen! Sätt på reflexen och ge dig ut i vintermörkret. Bilisterna ser dig inte annars, hur snabb du än tror att du är.',
+  14: 'Dags för film i soffan, fast med fotboll. Plocka en idé från proffsen. Att somna i andra halvlek räknas tyvärr inte som analys.',
+  15: 'En snögubbe står stadigt fast han saknar ben. Du har två, så inga ursäkter. Efter de här benövningarna står du minst lika stadigt.',
+  16: 'Bollen är klockan och huvudet är kläppen. Använd mjuk boll eller ballong inomhus. Taklampan har inte skrivit på för det här.',
+  17: 'En bra lagkompis hjälper till, även hemma och på jobbet. Gör något för någon annan utan att bli tillfrågad. Att sedan påminna alla om det ingår inte.',
+  18: 'Variation är kryddan i julmaten, och i jongleringen. Fot, lår, huvud i valfri ordning. Sillen får du variera på egen hand.',
+  19: 'Laget är ett lag även på jullovet, och gruppchatten klarar mer än matchtider och återbud. Peppa någon!',
+  20: 'Rudolf leder släden och är snabbast av alla. Korta, explosiva ruscher. Värm upp ordentligt och välj underlag utan is, baksida lår firar inte jul.',
+  21: 'Vintersolståndet: minst dagsljus på hela året, och troligen sitter du inne när det finns. Smit ut medan det är ljust, lunchen räknas.',
+  22: 'Fotboll i snö är ren glädje, åtminstone tills någon glider. Klä dig varmt och kör. Gräset sover ändå till april.',
+  23: 'Lillejulafton. Nu är det din tur att vara tränare. Hitta på en egen övning med jultema, gärna en som tränaren faktiskt vill stjäla.',
+  24: 'God jul! Sista luckan är en kombination av allt du övat på i december. Gör den före skinkan, inte efter. Ge dig själv en julklapp.',
 };
