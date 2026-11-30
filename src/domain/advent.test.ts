@@ -85,6 +85,27 @@ describe('poäng', () => {
       ['Cia', 3, 1],
     ]);
   });
+
+  it('Ledartoppen rankar bara ledare, från alla lag', () => {
+    const players = [
+      player('Alva'),
+      { ...player('Dan', 'coach'), teamId: 't1' },
+      { ...player('Eva', 'coach'), teamId: 't2' },
+      { ...player('Fia', 'coach'), teamId: 't3' },
+    ];
+    const entries = [
+      entry('Alva', 1, 'S'), // spelare – ska inte synas
+      entry('Dan', 1, 'M'), // 3
+      entry('Eva', 1, 'S'), // 4
+      entry('Eva', 2, 'L', new Date(YEAR, 11, 5)), // 1
+    ];
+    const rows = buildAdventLeaderboard(players, entries, YEAR, 'coach');
+    expect(rows.map((r) => [r.player.id, r.rank, r.points, r.doors])).toEqual([
+      ['Eva', 1, 5, 2],
+      ['Dan', 2, 3, 1],
+      ['Fia', 3, 0, 0],
+    ]);
+  });
 });
 
 describe('lagets julgran', () => {

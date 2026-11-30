@@ -34,3 +34,8 @@ export function getNow(): Date {
 export function isSimulatedDate(): boolean {
   return typeof window !== 'undefined' && readOverride() !== null;
 }
+
+/** Julsäsong: hela december och fram till trettondedag jul. */
+export function isChristmasSeason(now: Date = getNow()): boolean {
+  return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
+}

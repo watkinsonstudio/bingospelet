@@ -6,12 +6,8 @@ import { birthYearsForTeam } from '../data/teamAges';
 import type { Player, Team } from '../data/types';
 import { Avatar } from '../components/Avatar';
 import { IconBall } from '../components/icons';
-import { getNow } from '../lib/today';
+import { getNow, isChristmasSeason } from '../lib/today';
 
-/** Julsäsong på inloggningen: hela december och fram till trettondedag jul. */
-function isChristmasSeason(now: Date): boolean {
-  return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
-}
 
 export function LoginScreen() {
   const { db, login } = useBingo();

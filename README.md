@@ -105,6 +105,10 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
   spelare klarat luckan (samma tröskel som lagbrickan). När alla 24 lyser tänds
   stjärnan. Under granen visas vilka som klarat dagens lucka och en egen topplista.
+- **Ledartoppen:** ledarna klarar samma luckor och tävlar i en egen topplista för hela
+  föreningen (fliken _Ledartoppen_ i Jul). Ledarnas luckor räknas inte i lagens granar
+  eller topplistor.
+- **I december** öppnas appen direkt på julkalendern i stället för sommarbingons bricka.
 - **Coach:** under _Coach → Julkalendern_ kan man öppna alla luckor direkt för ett lag
   (för att provköra eller låta laget komma ikapp).
 - **Provköra före december:** lägg till `?datum=2026-12-07` i adressen så beter sig

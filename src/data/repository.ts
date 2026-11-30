@@ -32,6 +32,8 @@ export interface BingoRepository {
    * coachens inställningar). Lokalt finns inget att hämta.
    */
   refresh(teamId: string | null): Promise<DataStore>;
+  /** Hämtar färska adventsresultat för valda spelare (t.ex. alla ledare till Ledartoppen). */
+  refreshAdventEntries(playerIds: string[]): Promise<DataStore>;
   /** Skapar eller uppdaterar en spelares entry för en ruta (byte av nivå = uppdatering). */
   completeCell(weekId: string, playerId: string, cellIndex: number, level: Level): Promise<DataStore>;
   /** Ångrar en avklarad ruta. */
@@ -81,6 +83,10 @@ export class LocalRepository implements BingoRepository {
   }
 
   async refresh(): Promise<DataStore> {
+    return snapshot(this.db);
+  }
+
+  async refreshAdventEntries(): Promise<DataStore> {
     return snapshot(this.db);
   }
 

@@ -90,6 +90,19 @@ export class SupabaseRepository implements BingoRepository {
     return snapshot(this.db);
   }
 
+  async refreshAdventEntries(playerIds: string[]): Promise<DataStore> {
+    if (!this.db) return this.getSnapshot();
+    if (playerIds.length === 0) return snapshot(this.db);
+    const rows = await this.fetchAll('advent_entries', (q) => q.in('player_id', playerIds));
+    const wanted = new Set(playerIds);
+    const db = this.db;
+    this.db = {
+      ...db,
+      adventEntries: [...db.adventEntries.filter((e) => !wanted.has(e.playerId)), ...rows.map(toAdventEntry)],
+    };
+    return snapshot(this.db);
+  }
+
   private async loadAll(): Promise<DataStore> {
     const [clubs, teams, players, weeks, tasks, entries, teamSettings, calendars, doors, adventEntries] =
       await Promise.all([

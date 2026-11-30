@@ -53,6 +53,8 @@ interface BingoContextValue {
    */
   addSelf: (teamId: string, name: string, birthYear: number | null) => Promise<boolean>;
   resetDemo: () => Promise<void>;
+  /** Hämtar alla ledares adventsresultat (Ledartoppen). Tyst vid fel. */
+  refreshLeaders: () => Promise<void>;
 }
 
 const BingoContext = createContext<BingoContextValue | null>(null);
@@ -289,6 +291,20 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
+  // Stabil funktion (läser db via ref) så att Ledartoppens timer inte startas om vid varje uppdatering.
+  const dbRef = useRef(db);
+  dbRef.current = db;
+  const refreshLeaders = useCallback(async () => {
+    const current = dbRef.current;
+    if (!repository.shared || !current || document.visibilityState !== 'visible') return;
+    const coachIds = current.players.filter((p) => p.role === 'coach').map((p) => p.id);
+    try {
+      setDb(await repository.refreshAdventEntries(coachIds));
+    } catch (err) {
+      console.warn('Kunde inte uppdatera Ledartoppen', err);
+    }
+  }, []);
+
   const resetDemo = useCallback(async () => {
     if (repository.shared) return; // skulle radera allas resultat
     const next = await repository.reset();
@@ -327,6 +343,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       setPlayerAgeBand,
       addSelf,
       resetDemo,
+      refreshLeaders,
     };
   }, [
     db,
@@ -350,6 +367,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     setPlayerAgeBand,
     addSelf,
     resetDemo,
+    refreshLeaders,
   ]);
 
   if (!value) {
