@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { ADVENT_DAYS } from '../domain/advent';
 import { graphic } from '../data/adventImages';
+import { useMascot } from '../state/useMascot';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 // Lagets julgran: en illustrerad gran med en julgranskula per lucka. Kulan tänds
@@ -80,13 +81,13 @@ const IMG = {
   white: graphic('bulb-white'),
   starOff: graphic('star-off'),
   starOn: graphic('star-on'),
-  mascot: graphic('mascot-cheer'),
 };
 
 const daySel = (days: readonly number[], part: string) => days.map((d) => `[data-day="${d}"] ${part}`).join(',');
 
 export function ChristmasTree({ lit }: { lit: ReadonlySet<number> }) {
   const root = useRef<HTMLDivElement>(null);
+  const mascot = useMascot('cheer');
   const allLit = lit.size >= ADVENT_DAYS;
   const litDays = [...lit].sort((a, b) => a - b);
   const litKey = litDays.join(',');
@@ -372,8 +373,8 @@ export function ChristmasTree({ lit }: { lit: ReadonlySet<number> }) {
           )}
         </span>
 
-        {allLit && IMG.mascot && (
-          <img className="tree__mascot" src={IMG.mascot} alt="" width={262} height={320} draggable={false} />
+        {allLit && mascot && (
+          <img className="tree__mascot" src={mascot} alt="" width={262} height={320} draggable={false} />
         )}
       </div>
     </div>

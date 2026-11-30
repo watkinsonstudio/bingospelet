@@ -7,7 +7,7 @@
 -- Kör efter schema.sql. Går att köra om: lag, trupper och luckornas texter
 -- uppdateras, men spelarnas resultat och coachens inställningar rörs inte.
 --
--- 1 klubb, 10 lag, 254 personer, 2 veckor, 50 rutor,
+-- 1 klubb, 12 lag, 295 personer, 2 veckor, 50 rutor,
 -- 1 adventskalender med 24 luckor.
 -- ============================================================================
 
@@ -28,7 +28,9 @@ insert into teams (id, club_id, name, join_code) values
   ('team-p18', 'club-skultuna', 'P18', 'P18'),
   ('team-fkul1819', 'club-skultuna', 'P19', 'P19'),
   ('team-herr', 'club-skultuna', 'Herrlag', 'HERR'),
-  ('team-div8', 'club-skultuna', 'Skultuna IS Div 8', 'DIV8')
+  ('team-div8', 'club-skultuna', 'Skultuna IS Div 8', 'DIV8'),
+  ('team-styrelsen', 'club-skultuna', 'Styrelsen', 'STYRELSEN'),
+  ('team-hockey', 'club-skultuna', 'Hockey Oldboys', 'HOCKEY')
 on conflict (id) do update set
   club_id = excluded.club_id,
   name = excluded.name,
@@ -108,27 +110,27 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-f1718-wilma-s', 'team-f1718', 'Wilma S', '#c026d3', 'player', 'a8_9'),
   ('p-p1213-abel-a', 'team-p1213', 'Abel A', '#e11d48', 'player', 'a14_15'),
   ('p-p1213-albin-l', 'team-p1213', 'Albin L', '#2563eb', 'player', 'a12_13'),
-  ('p-p1213-charlie-m', 'team-p1213', 'Charlie M', '#475569', 'coach', 'a16'),
-  ('p-p1213-dawit-a', 'team-p1213', 'Dawit A', '#16a34a', 'player', 'a14_15'),
-  ('p-p1213-dean-t', 'team-p1213', 'Dean T', '#d97706', 'player', 'a12_13'),
-  ('p-p1213-eman-y', 'team-p1213', 'EMAN Y', '#7c3aed', 'player', 'a12_13'),
+  ('p-p1213-charlie-m', 'team-p1213', 'Charlie M', '#16a34a', 'player', 'a12_13'),
+  ('p-p1213-dawit-a', 'team-p1213', 'Dawit A', '#d97706', 'player', 'a14_15'),
+  ('p-p1213-dean-t', 'team-p1213', 'Dean T', '#7c3aed', 'player', 'a12_13'),
+  ('p-p1213-eman-y', 'team-p1213', 'EMAN Y', '#0891b2', 'player', 'a12_13'),
   ('p-p1213-emil-n', 'team-p1213', 'Emil N', '#475569', 'coach', 'a16'),
-  ('p-p1213-felix-l', 'team-p1213', 'Felix L', '#0891b2', 'player', 'a12_13'),
-  ('p-p1213-ilyas-h', 'team-p1213', 'Ilyas H', '#db2777', 'player', 'a14_15'),
-  ('p-p1213-jabriil-m', 'team-p1213', 'Jabriil M', '#65a30d', 'player', 'a14_15'),
-  ('p-p1213-kamil-h', 'team-p1213', 'Kamil H', '#c026d3', 'player', 'a14_15'),
-  ('p-p1213-kian-h', 'team-p1213', 'Kian H', '#e11d48', 'player', 'a12_13'),
-  ('p-p1213-lawand-m', 'team-p1213', 'Lawand M', '#2563eb', 'player', 'a12_13'),
-  ('p-p1213-liam-s', 'team-p1213', 'Liam S', '#16a34a', 'player', 'a14_15'),
+  ('p-p1213-felix-l', 'team-p1213', 'Felix L', '#db2777', 'player', 'a12_13'),
+  ('p-p1213-ilyas-h', 'team-p1213', 'Ilyas H', '#65a30d', 'player', 'a14_15'),
+  ('p-p1213-jabriil-m', 'team-p1213', 'Jabriil M', '#c026d3', 'player', 'a14_15'),
+  ('p-p1213-kamil-h', 'team-p1213', 'Kamil H', '#e11d48', 'player', 'a14_15'),
+  ('p-p1213-kian-h', 'team-p1213', 'Kian H', '#2563eb', 'player', 'a12_13'),
+  ('p-p1213-lawand-m', 'team-p1213', 'Lawand M', '#16a34a', 'player', 'a12_13'),
+  ('p-p1213-liam-s', 'team-p1213', 'Liam S', '#d97706', 'player', 'a14_15'),
   ('p-p1213-masud-a', 'team-p1213', 'Masud A', '#475569', 'coach', 'a16'),
-  ('p-p1213-melvin-f', 'team-p1213', 'Melvin F', '#d97706', 'player', 'a14_15'),
-  ('p-p1213-muligeta-t', 'team-p1213', 'Muligeta T', '#7c3aed', 'player', 'a14_15'),
+  ('p-p1213-melvin-f', 'team-p1213', 'Melvin F', '#7c3aed', 'player', 'a14_15'),
+  ('p-p1213-muligeta-t', 'team-p1213', 'Muligeta T', '#0891b2', 'player', 'a14_15'),
   ('p-p1213-mans-j', 'team-p1213', 'Måns J', '#475569', 'coach', 'a16'),
-  ('p-p1213-nawa-g', 'team-p1213', 'Nawa G', '#0891b2', 'player', 'a12_13'),
-  ('p-p1213-oliver-n', 'team-p1213', 'Oliver N', '#db2777', 'player', 'a14_15'),
-  ('p-p1213-saad-a', 'team-p1213', 'Saad A', '#65a30d', 'player', 'a12_13'),
-  ('p-p1213-sadra-r', 'team-p1213', 'Sadra R', '#c026d3', 'player', 'a14_15'),
-  ('p-p1213-vide-h', 'team-p1213', 'Vide H', '#e11d48', 'player', 'a12_13'),
+  ('p-p1213-nawa-g', 'team-p1213', 'Nawa G', '#db2777', 'player', 'a12_13'),
+  ('p-p1213-oliver-n', 'team-p1213', 'Oliver N', '#65a30d', 'player', 'a14_15'),
+  ('p-p1213-saad-a', 'team-p1213', 'Saad A', '#c026d3', 'player', 'a12_13'),
+  ('p-p1213-sadra-r', 'team-p1213', 'Sadra R', '#e11d48', 'player', 'a14_15'),
+  ('p-p1213-vide-h', 'team-p1213', 'Vide H', '#2563eb', 'player', 'a12_13'),
   ('p-p1415-abdiaziz-m', 'team-p1415', 'Abdiaziz M', '#e11d48', 'player', 'a12_13'),
   ('p-p1415-abdisalam-m', 'team-p1415', 'Abdisalam M', '#2563eb', 'player', 'a12_13'),
   ('p-p1415-abu-t', 'team-p1415', 'Abu T', '#16a34a', 'player', 'a12_13'),
@@ -148,7 +150,6 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-p1415-isak-e', 'team-p1415', 'Isak E', '#db2777', 'player', 'a10_11'),
   ('p-p1415-jaabir-m', 'team-p1415', 'Jaabir M', '#65a30d', 'player', 'a12_13'),
   ('p-p1415-jamal-m', 'team-p1415', 'Jamal M', '#c026d3', 'player', 'a10_11'),
-  ('p-p1415-janina-w', 'team-p1415', 'Janina W', '#475569', 'coach', 'a16'),
   ('p-p1415-jonas-b', 'team-p1415', 'Jonas B', '#475569', 'coach', 'a16'),
   ('p-p1415-jonathan-b', 'team-p1415', 'Jonathan B', '#e11d48', 'player', 'a12_13'),
   ('p-p1415-liam-l', 'team-p1415', 'Liam L', '#2563eb', 'player', 'a10_11'),
@@ -158,7 +159,6 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-p1415-mikael-s', 'team-p1415', 'Mikael S', '#475569', 'coach', 'a16'),
   ('p-p1415-milo-w', 'team-p1415', 'Milo W', '#d97706', 'player', 'a12_13'),
   ('p-p1415-noah-s', 'team-p1415', 'Noah S', '#7c3aed', 'player', 'a12_13'),
-  ('p-p1415-noela-b', 'team-p1415', 'Noela B', '#475569', 'coach', 'a16'),
   ('p-p1415-oliver-o', 'team-p1415', 'Oliver Ö', '#0891b2', 'player', 'a10_11'),
   ('p-p1415-oskar-l', 'team-p1415', 'Oskar L', '#db2777', 'player', 'a12_13'),
   ('p-p1415-roberto-c', 'team-p1415', 'Roberto C', '#65a30d', 'player', 'a12_13'),
@@ -245,7 +245,6 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-herr-arvid-p', 'team-herr', 'Arvid P', '#d97706', 'player', 'a16'),
   ('p-herr-axel-p', 'team-herr', 'Axel P', '#7c3aed', 'player', 'a16'),
   ('p-herr-burhan-k', 'team-herr', 'Burhan K', '#0891b2', 'player', 'a16'),
-  ('p-herr-daniel-g', 'team-herr', 'Daniel G', '#475569', 'coach', 'a16'),
   ('p-herr-david-j', 'team-herr', 'David J', '#db2777', 'player', 'a16'),
   ('p-herr-gewra-m', 'team-herr', 'Gewra M', '#65a30d', 'player', 'a16'),
   ('p-herr-ismail-a', 'team-herr', 'Ismail A', '#c026d3', 'player', 'a16'),
@@ -288,7 +287,51 @@ insert into players (id, team_id, first_name, color, role, age_band) values
   ('p-div8-suheyb-m', 'team-div8', 'Suheyb M', '#2563eb', 'player', 'a16'),
   ('p-div8-yahya-h', 'team-div8', 'Yahya H', '#16a34a', 'player', 'a16'),
   ('p-div8-zakaria-a', 'team-div8', 'Zakaria A', '#d97706', 'player', 'a16'),
-  ('p-div8-zeth-p', 'team-div8', 'Zeth P', '#7c3aed', 'player', 'a16')
+  ('p-div8-zeth-p', 'team-div8', 'Zeth P', '#7c3aed', 'player', 'a16'),
+  ('p-styrelsen-daniel-g', 'team-styrelsen', 'Daniel G', '#475569', 'coach', 'a16'),
+  ('p-styrelsen-daniel-w', 'team-styrelsen', 'Daniel W', '#475569', 'coach', 'a16'),
+  ('p-styrelsen-emil-n', 'team-styrelsen', 'Emil N', '#475569', 'coach', 'a16'),
+  ('p-styrelsen-frida-l', 'team-styrelsen', 'Frida L', '#475569', 'coach', 'a16'),
+  ('p-hockey-albin-p', 'team-hockey', 'Albin P', '#e11d48', 'player', 'a16'),
+  ('p-hockey-anders-n', 'team-hockey', 'Anders N', '#2563eb', 'player', 'a16'),
+  ('p-hockey-andreas-j', 'team-hockey', 'Andreas J', '#16a34a', 'player', 'a16'),
+  ('p-hockey-anton-h', 'team-hockey', 'Anton H', '#d97706', 'player', 'a16'),
+  ('p-hockey-daniel-w', 'team-hockey', 'Daniel W', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-erik-s', 'team-hockey', 'Erik S', '#0891b2', 'player', 'a16'),
+  ('p-hockey-henrik-r', 'team-hockey', 'Henrik R', '#db2777', 'player', 'a16'),
+  ('p-hockey-joachim-h', 'team-hockey', 'Joachim H', '#65a30d', 'player', 'a16'),
+  ('p-hockey-joacim-s', 'team-hockey', 'Joacim S', '#c026d3', 'player', 'a16'),
+  ('p-hockey-johan-e', 'team-hockey', 'Johan E', '#e11d48', 'player', 'a16'),
+  ('p-hockey-jonas-l', 'team-hockey', 'Jonas L', '#2563eb', 'player', 'a16'),
+  ('p-hockey-juha-k', 'team-hockey', 'Juha K', '#16a34a', 'player', 'a16'),
+  ('p-hockey-jukka-k', 'team-hockey', 'Jukka K', '#475569', 'coach', 'a16'),
+  ('p-hockey-kim-m', 'team-hockey', 'Kim M', '#d97706', 'player', 'a16'),
+  ('p-hockey-krister-n', 'team-hockey', 'Krister N', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-kristoffer-h', 'team-hockey', 'Kristoffer H', '#0891b2', 'player', 'a16'),
+  ('p-hockey-magnus-l', 'team-hockey', 'Magnus L', '#db2777', 'player', 'a16'),
+  ('p-hockey-magnus-t', 'team-hockey', 'Magnus T', '#65a30d', 'player', 'a16'),
+  ('p-hockey-marcus-k', 'team-hockey', 'Marcus K', '#c026d3', 'player', 'a16'),
+  ('p-hockey-marcus-l', 'team-hockey', 'Marcus L', '#e11d48', 'player', 'a16'),
+  ('p-hockey-martin-k', 'team-hockey', 'Martin K', '#2563eb', 'player', 'a16'),
+  ('p-hockey-mathias-k', 'team-hockey', 'Mathias K', '#16a34a', 'player', 'a16'),
+  ('p-hockey-mathias-l', 'team-hockey', 'Mathias L', '#d97706', 'player', 'a16'),
+  ('p-hockey-mats-k', 'team-hockey', 'Mats K', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-mattias-a', 'team-hockey', 'Mattias A', '#0891b2', 'player', 'a16'),
+  ('p-hockey-mattias-e', 'team-hockey', 'Mattias E', '#db2777', 'player', 'a16'),
+  ('p-hockey-max-w', 'team-hockey', 'Max W', '#65a30d', 'player', 'a16'),
+  ('p-hockey-mikael-l', 'team-hockey', 'Mikael L', '#c026d3', 'player', 'a16'),
+  ('p-hockey-niclas-a', 'team-hockey', 'Niclas A', '#e11d48', 'player', 'a16'),
+  ('p-hockey-nisse-k', 'team-hockey', 'Nisse K', '#2563eb', 'player', 'a16'),
+  ('p-hockey-patrik-j', 'team-hockey', 'Patrik J', '#16a34a', 'player', 'a16'),
+  ('p-hockey-patrik-l', 'team-hockey', 'Patrik L', '#d97706', 'player', 'a16'),
+  ('p-hockey-peter-l', 'team-hockey', 'Peter L', '#7c3aed', 'player', 'a16'),
+  ('p-hockey-philip-k', 'team-hockey', 'Philip K', '#0891b2', 'player', 'a16'),
+  ('p-hockey-robert-l', 'team-hockey', 'Robert L', '#db2777', 'player', 'a16'),
+  ('p-hockey-robert-n', 'team-hockey', 'Robert N', '#65a30d', 'player', 'a16'),
+  ('p-hockey-robin-h', 'team-hockey', 'Robin H', '#c026d3', 'player', 'a16'),
+  ('p-hockey-staffan-l', 'team-hockey', 'Staffan L', '#e11d48', 'player', 'a16'),
+  ('p-hockey-tobias-l', 'team-hockey', 'Tobias L', '#2563eb', 'player', 'a16'),
+  ('p-hockey-tobias-s', 'team-hockey', 'Tobias S', '#16a34a', 'player', 'a16')
 on conflict (id) do update set
   team_id = excluded.team_id,
   first_name = excluded.first_name,
@@ -305,7 +348,9 @@ insert into team_settings (team_id) values
   ('team-p18'),
   ('team-fkul1819'),
   ('team-herr'),
-  ('team-div8')
+  ('team-div8'),
+  ('team-styrelsen'),
+  ('team-hockey')
 on conflict (team_id) do nothing;
 
 insert into weeks (id, team_id, club_id, week_number, theme, date_range, status) values
@@ -409,5 +454,61 @@ on conflict (id) do update set
   level_easy_text = excluded.level_easy_text,
   level_medium_text = excluded.level_medium_text,
   level_hard_text = excluded.level_hard_text;
+
+-- Samma person i flera lag: samma resultat på alla id:n (nivåerna L < M < S sorteras rätt som text).
+
+insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
+select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
+from advent_entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s'), ('p-hockey-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s')
+group by e.calendar_id, e.day, t.pid
+on conflict (calendar_id, player_id, day) do update set
+  level = greatest(advent_entries.level, excluded.level),
+  completed_at = least(advent_entries.completed_at, excluded.completed_at);
+
+insert into entries (id, week_id, cell_index, player_id, level, completed_at)
+select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
+from entries e cross join (values ('p-f1113-joacim-s'), ('p-f1718-joacim-s'), ('p-hockey-joacim-s')) as t(pid)
+where e.player_id in ('p-f1113-joacim-s', 'p-f1718-joacim-s', 'p-hockey-joacim-s')
+group by e.week_id, e.cell_index, t.pid
+on conflict (week_id, player_id, cell_index) do update set
+  level = greatest(entries.level, excluded.level),
+  completed_at = least(entries.completed_at, excluded.completed_at);
+
+insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
+select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
+from advent_entries e cross join (values ('p-f1718-daniel-w'), ('p-p1415-daniel-w'), ('p-styrelsen-daniel-w')) as t(pid)
+where e.player_id in ('p-f1718-daniel-w', 'p-p1415-daniel-w', 'p-styrelsen-daniel-w')
+group by e.calendar_id, e.day, t.pid
+on conflict (calendar_id, player_id, day) do update set
+  level = greatest(advent_entries.level, excluded.level),
+  completed_at = least(advent_entries.completed_at, excluded.completed_at);
+
+insert into entries (id, week_id, cell_index, player_id, level, completed_at)
+select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
+from entries e cross join (values ('p-f1718-daniel-w'), ('p-p1415-daniel-w'), ('p-styrelsen-daniel-w')) as t(pid)
+where e.player_id in ('p-f1718-daniel-w', 'p-p1415-daniel-w', 'p-styrelsen-daniel-w')
+group by e.week_id, e.cell_index, t.pid
+on conflict (week_id, player_id, cell_index) do update set
+  level = greatest(entries.level, excluded.level),
+  completed_at = least(entries.completed_at, excluded.completed_at);
+
+insert into advent_entries (id, calendar_id, day, player_id, level, completed_at)
+select gen_random_uuid()::text, e.calendar_id, e.day, t.pid, max(e.level), min(e.completed_at)
+from advent_entries e cross join (values ('p-p1213-emil-n'), ('p-styrelsen-emil-n')) as t(pid)
+where e.player_id in ('p-p1213-emil-n', 'p-styrelsen-emil-n')
+group by e.calendar_id, e.day, t.pid
+on conflict (calendar_id, player_id, day) do update set
+  level = greatest(advent_entries.level, excluded.level),
+  completed_at = least(advent_entries.completed_at, excluded.completed_at);
+
+insert into entries (id, week_id, cell_index, player_id, level, completed_at)
+select gen_random_uuid()::text, e.week_id, e.cell_index, t.pid, max(e.level), min(e.completed_at)
+from entries e cross join (values ('p-p1213-emil-n'), ('p-styrelsen-emil-n')) as t(pid)
+where e.player_id in ('p-p1213-emil-n', 'p-styrelsen-emil-n')
+group by e.week_id, e.cell_index, t.pid
+on conflict (week_id, player_id, cell_index) do update set
+  level = greatest(entries.level, excluded.level),
+  completed_at = least(entries.completed_at, excluded.completed_at);
 
 commit;

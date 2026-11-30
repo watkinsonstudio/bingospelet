@@ -162,6 +162,64 @@ describe('migrering av sparad data till aktuell version', () => {
     expect(after.adventEntries).toEqual([]);
   });
 
+  it('v7 → v8: rättad trupplista och Styrelsen, inget resultat försvinner', () => {
+    const v7 = createSeedData();
+    const charlie = byId(v7, 'p-p1213-charlie-m')!;
+    const janina: Player = { ...charlie, id: 'p-p1415-janina-w', teamId: 'team-p1415', firstName: 'Janina W', role: 'coach' };
+    const noela: Player = { ...janina, id: 'p-p1415-noela-b', firstName: 'Noela B' };
+    const old: DataStore = {
+      ...v7,
+      version: 7,
+      teams: v7.teams.filter((t) => t.id !== 'team-styrelsen'),
+      players: [
+        ...v7.players.filter((p) => p.teamId !== 'team-styrelsen').map((p) => (p.id === charlie.id ? { ...p, role: 'coach' as const } : p)),
+        janina,
+        noela,
+      ],
+      adventEntries: [
+        { id: 'ae-j', calendarId: v7.adventCalendars[0].id, playerId: janina.id, day: 1, level: 'L', completedAt: '2026-12-01T10:00:00Z' },
+        { id: 'ae-d', calendarId: v7.adventCalendars[0].id, playerId: 'p-p1415-daniel-w', day: 3, level: 'M', completedAt: '2026-12-03T10:00:00Z' },
+      ],
+    };
+    const after = migrate(old)!;
+    expect(after.version).toBe(SEED_VERSION);
+    expect(byId(after, charlie.id)?.role).toBe('player');
+    expect(byId(after, noela.id)).toBeUndefined();
+    // Har resultat: behålls så att inget försvinner.
+    expect(byId(after, janina.id)).toBeDefined();
+    expect(after.adventEntries.filter((e) => e.day === 1).map((e) => e.playerId)).toEqual([janina.id]);
+    // Ledaren i flera lag får luckan i alla sina lag.
+    expect(after.adventEntries.filter((e) => e.day === 3).map((e) => e.playerId).sort()).toEqual([
+      'p-f1718-daniel-w',
+      'p-p1415-daniel-w',
+      'p-styrelsen-daniel-w',
+    ]);
+    expect(after.teams.find((t) => t.id === 'team-styrelsen')?.joinCode).toBe('STYRELSEN');
+    expect(after.players.filter((p) => p.teamId === 'team-styrelsen').map((p) => p.firstName)).toEqual([
+      'Daniel G',
+      'Daniel W',
+      'Emil N',
+      'Frida L',
+    ]);
+  });
+
+  it('v8 → v9: lägger till Hockey Oldboys och behåller allt annat', () => {
+    const v9 = createSeedData();
+    const old: DataStore = {
+      ...v9,
+      version: 8,
+      teams: v9.teams.filter((t) => t.id !== 'team-hockey'),
+      players: v9.players.filter((p) => p.teamId !== 'team-hockey'),
+    };
+    const after = migrate(old)!;
+    expect(after.version).toBe(SEED_VERSION);
+    expect(after.teams.find((t) => t.id === 'team-hockey')).toMatchObject({ name: 'Hockey Oldboys', joinCode: 'HOCKEY' });
+    const hockey = after.players.filter((p) => p.teamId === 'team-hockey');
+    expect(hockey).toHaveLength(40);
+    expect(hockey.filter((p) => p.role === 'coach').map((p) => p.firstName)).toEqual(['Jukka K']);
+    expect(hockey.every((p) => p.ageBand === 'a16')).toBe(true);
+  });
+
   it('rör inte data som redan är aktuell', () => {
     const current = createSeedData();
     expect(migrate(current)).toBe(current);

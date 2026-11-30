@@ -12,6 +12,8 @@ import { ADVENT_YEAR } from '../data/adventSeed';
 import { clearAuth, readAuth, writeAuth } from '../data/localStore';
 import type { PinCheckResult } from '../data/pin';
 import { BETA } from '../beta/config';
+import { PERSON_GROUPS } from '../data/seed';
+import { linkedIds } from '../domain/linkedPlayers';
 export const CLUB_ID = 'club-skultuna';
 
 /** Hur ofta lagkompisarnas resultat hämtas medan appen är öppen (gemensam databas). */
@@ -92,6 +94,22 @@ interface BingoContextValue {
 }
 
 const BingoContext = createContext<BingoContextValue | null>(null);
+
+/**
+ * Gör samma sak för alla spelar-id:n som hör till samma person (t.ex. en ledare i
+ * två lag), så att det som klaras i ett lag räknas i alla. Returnerar sista läget.
+ */
+async function forEachSelf(
+  db: DataStore,
+  playerId: string,
+  save: (id: string) => Promise<DataStore>,
+): Promise<DataStore> {
+  let next = db;
+  for (const id of linkedIds(PERSON_GROUPS, playerId)) {
+    if (id === playerId || getPlayer(db, id)) next = await save(id);
+  }
+  return next;
+}
 
 export function BingoProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<DataStore | null>(null);
@@ -289,7 +307,9 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const completeCell = useCallback(
     async (cellIndex: number, level: Level) => {
       if (!db || !currentPlayerId || !selectedWeekId || cellIndex === FREE_CELL_INDEX) return;
-      await run(() => repository.completeCell(selectedWeekId, currentPlayerId, cellIndex, level));
+      await run(() =>
+        forEachSelf(db, currentPlayerId, (id) => repository.completeCell(selectedWeekId, id, cellIndex, level)),
+      );
     },
     [db, currentPlayerId, selectedWeekId, run],
   );
@@ -297,7 +317,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const clearCell = useCallback(
     async (cellIndex: number) => {
       if (!db || !currentPlayerId || !selectedWeekId) return;
-      await run(() => repository.clearCell(selectedWeekId, currentPlayerId, cellIndex));
+      await run(() => forEachSelf(db, currentPlayerId, (id) => repository.clearCell(selectedWeekId, id, cellIndex)));
     },
     [db, currentPlayerId, selectedWeekId, run],
   );
@@ -357,8 +377,9 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const completeDoor = useCallback(
     async (day: number, level: Level) => {
       const calendar = db ? getAdventCalendar(db, CLUB_ID) : null;
-      if (!calendar || !currentPlayerId) return;
-      await run(() => repository.completeDoor(calendar.id, currentPlayerId, day, level, getNow().toISOString()));
+      if (!db || !calendar || !currentPlayerId) return;
+      const at = getNow().toISOString();
+      await run(() => forEachSelf(db, currentPlayerId, (id) => repository.completeDoor(calendar.id, id, day, level, at)));
     },
     [db, currentPlayerId, run],
   );
@@ -366,8 +387,8 @@ export function BingoProvider({ children }: { children: ReactNode }) {
   const clearDoor = useCallback(
     async (day: number) => {
       const calendar = db ? getAdventCalendar(db, CLUB_ID) : null;
-      if (!calendar || !currentPlayerId) return;
-      await run(() => repository.clearDoor(calendar.id, currentPlayerId, day));
+      if (!db || !calendar || !currentPlayerId) return;
+      await run(() => forEachSelf(db, currentPlayerId, (id) => repository.clearDoor(calendar.id, id, day)));
     },
     [db, currentPlayerId, run],
   );
