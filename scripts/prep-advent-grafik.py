@@ -57,6 +57,21 @@ def cutout(img, lo=10.0, hi=46.0):
     return Image.fromarray(out, 'RGBA')
 
 
+def clean(img, grow=0.05):
+    """Tar bort lösa rester av bakgrunden: bara det som ligger nära motivets
+    större sammanhängande delar behålls."""
+    a = np.asarray(img).copy()
+    solid = a[..., 3] > 110
+    labels, count = ndimage.label(solid)
+    if count == 0:
+        return img
+    sizes = ndimage.sum(solid, labels, range(1, count + 1))
+    big = np.isin(labels, [i + 1 for i in range(count) if sizes[i] > solid.size * 0.0004])
+    near = ndimage.binary_dilation(big, iterations=max(3, int(img.width * grow)))
+    a[..., 3] = np.where(near, a[..., 3], 0)
+    return Image.fromarray(a, 'RGBA')
+
+
 def trim(img, pad=0.04, square=False):
     a = np.asarray(img)[..., 3] > 12
     ys, xs = np.where(a)
@@ -97,8 +112,11 @@ def components(img, n, min_frac=0.004):
 
 
 # Luckornas motiv: frilagda, kvadratiska.
+# Några bilder har en fläckig pappersbakgrund och behöver hårdare gränser.
+MOTTLED = {8: (26, 62), 10: (22, 56), 11: (26, 62), 12: (30, 66), 13: (34, 70), 14: (30, 66), 15: (30, 66), 16: (34, 70)}
 for d in range(1, 25):
-    save(trim(cutout(load(f'door-{d:02d}')), square=True), f'door-{d:02d}', 384)
+    lo, hi = MOTTLED.get(d, (12, 46))
+    save(trim(clean(cutout(load(f'door-{d:02d}'), lo=lo, hi=hi), grow=0.03), square=True), f'door-{d:02d}', 384)
 save(trim(cutout(load('door-24-wide'))), 'door-24-wide', 900)
 
 # Småikoner.
@@ -107,8 +125,10 @@ for n in ['bulb-off', 'crown', 'star-bonus', 'star-off', 'star-on', 'state-locke
     save(trim(cutout(load(n)), square=True), n, 256)
 
 # Tända kulor: tre på rad (röd, guld, vit). Skenet behålls.
-for name, part in zip(['bulb-red', 'bulb-gold', 'bulb-white'], components(cutout(load('bulbs-on'), lo=5, hi=60), 3)):
-    save(trim(part, square=True), name, 256)
+bulbs = cutout(load('bulbs-on'), lo=5, hi=60)
+third = bulbs.width // 3
+for i, name in enumerate(['bulb-red', 'bulb-gold', 'bulb-white']):
+    save(trim(clean(bulbs.crop((i * third, 0, (i + 1) * third, bulbs.height)), grow=0.12), square=True), name, 256)
 
 # Maskoten: fyra poser.
 for name, part in zip(['mascot-front', 'mascot-side', 'mascot-cheer', 'mascot-kick'], components(cutout(load('mascot')), 4)):
@@ -118,7 +138,7 @@ for name, part in zip(['mascot-front', 'mascot-side', 'mascot-cheer', 'mascot-ki
 save(trim(cutout(load('tree-empty')), pad=0.02), 'tree-empty', 900)
 save(trim(cutout(load('tree-lit'), lo=6, hi=50), pad=0.02), 'tree-lit', 900)
 for n in ['empty-before-december', 'empty-no-completions', 'empty-no-points', 'empty-not-open', 'podium']:
-    save(trim(cutout(load(n)), pad=0.02), n, 720)
+    save(trim(clean(cutout(load(n))), pad=0.02), n, 720)
 
 # Luckornas framsidor (presentpapper) och bakgrundsmönster: bara förminskade.
 for n in ['front-red', 'front-green', 'front-dark']:
@@ -137,13 +157,6 @@ band = a[-4:].reshape(-1, 3).mean(0)
 diff = np.abs(a - band).sum(-1).mean(1)
 bottom = int(np.where(diff > 14)[0].max()) - 2
 hero.crop((0, top, hero.width, bottom)).save(OUT / 'hero.webp', 'WEBP', quality=84, method=6)
-
-# Snöfall: svart bakgrund blir genomskinlig (ljusheten blir alfa).
-snow = np.asarray(load('snow-overlay')).astype(np.float32)
-lum = snow.max(-1)
-alpha = np.clip((lum - 18) / 200, 0, 1) * 255
-rgba = np.dstack([np.full_like(snow, 255.0)[..., 0], np.full_like(lum, 250), np.full_like(lum, 240), alpha]).astype(np.uint8)
-im = Image.fromarray(rgba, 'RGBA'); im.thumbnail((1000, 1000), Image.LANCZOS); im.save(OUT / 'snow.webp', 'WEBP', quality=70, method=6)
 
 total = sum(f.stat().st_size for f in OUT.glob('*.webp'))
 print(f'{len(list(OUT.glob("*.webp")))} filer, {total / 1024:.0f} kB i {OUT.relative_to(ROOT)}')

@@ -6,6 +6,10 @@ import { BETA } from './beta/config';
 import App from './App';
 import { BingoProvider } from './state/BingoProvider';
 import './index.css';
+import './styles/advent-calendar.css';
+import './styles/advent-sheet.css';
+import './styles/advent-tree.css';
+import './styles/app-motion.css';
 
 // Standalone-/förhandsbyggen (t.ex. en enda HTML-fil utan server) använder
 // HashRouter så att routing fungerar oavsett var filen ligger. Vanliga bygget
