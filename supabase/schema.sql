@@ -210,6 +210,18 @@ begin
   end loop;
 end $$;
 
+-- Tabellbehörigheter. Policyerna ovan räcker inte ensamma: rollerna måste
+-- också ha rätt att röra tabellerna. Äldre Supabase-projekt gav detta
+-- automatiskt, nyare gör det inte, och då svarar databasen 401 på allt.
+grant usage on schema public to anon, authenticated;
+grant select on
+  clubs, teams, players, weeks, tasks, entries, team_settings,
+  advent_calendars, advent_doors, advent_entries
+  to anon, authenticated;
+grant insert, update, delete on entries, advent_entries to anon, authenticated;
+grant insert, update on team_settings, weeks, tasks to anon, authenticated;
+grant insert on players to anon, authenticated;
+
 -- Bara åldersindelningen på en spelare får ändras från appen.
 revoke update on players from anon, authenticated;
 grant update (age_band) on players to anon, authenticated;
