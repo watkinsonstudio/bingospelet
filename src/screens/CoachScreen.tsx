@@ -14,6 +14,7 @@ import {
 import { IconArchive, IconCheck, IconUnlock, IconWhistle } from '../components/icons';
 import { BETA } from '../beta/config';
 import { isChristmasSeason } from '../lib/today';
+import { SOMMARBINGO_WEEKS } from '../lib/features';
 import { graphic } from '../data/adventImages';
 import { AdventGuideSheet, GuideButton } from '../components/advent/AdventGuide';
 import { teamThreshold } from '../domain/scoring';
@@ -45,10 +46,10 @@ export function CoachScreen() {
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
 
   // Julkalendern: överst under julen, annars efter veckorna som tidigare.
-  // I julsäsongen är sommarbingon dold, så dess delar (veckor, uppgifter,
-  // arkivering, finalen) visas inte här heller.
+  // Sommarbingons delar (veckor, uppgifter, arkivering, finalen) är dolda
+  // tills vidare, se SOMMARBINGO_WEEKS.
   const christmas = isChristmasSeason();
-  const bingo = !christmas;
+  const bingo = SOMMARBINGO_WEEKS;
   const adventSection = (
     <div className="card stack">
       <AdventTitle>Julkalendern</AdventTitle>

@@ -5,6 +5,7 @@ import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
 import { isChristmasSeason } from '../lib/today';
 import { useMascot } from '../state/useMascot';
+import { SOMMARBINGO_WEEKS } from '../lib/features';
 
 export function AppBar() {
   const { db, currentPlayerId, selectedTeamId, selectedWeekId, isCoach, selectTeam, selectWeek, logout } = useBingo();
@@ -16,10 +17,10 @@ export function AppBar() {
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
   const showTeamSelect = isCoach && clubTeams.length > 1;
   // Veckoväljaren hör till bingon – julkalendern har sina egna luckor.
-  // Betan har ingen sommarbingo, och i julsäsongen är bingon dold, så där
-  // behövs den aldrig.
+  // Den är dold tills vidare (se SOMMARBINGO_WEEKS), och betan har ingen
+  // sommarbingo, så där behövs den aldrig.
   const { pathname } = useLocation();
-  const showWeeks = !BETA && !isChristmasSeason() && pathname !== '/advent';
+  const showWeeks = SOMMARBINGO_WEEKS && !BETA && pathname !== '/advent';
   const role = BETA ? 'Tränare' : 'Coach';
   // I julsäsongen (och i betan) bär märket kalenderns tomte.
   const tomte = useMascot('front');
