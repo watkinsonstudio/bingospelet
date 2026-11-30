@@ -103,7 +103,7 @@
 .tree__bauble--red .tree__bulb--on {
   --bulb-mask:
     radial-gradient(ellipse 30.47% 30.47% at 54.3% 50.78%, #000 95.5%, transparent),
-    radial-gradient(ellipse 12.48% 10.54% at 54.49% 17.19%, #000 88%, transparent);
+    radial-gradient(ellipse 11.43% 9.65% at 54.49% 17.19%, #000 86%, transparent);
   width: 131.51%;
   height: 131.51%;
   left: -21.79%;
@@ -112,7 +112,7 @@
 .tree__bauble--gold .tree__bulb--on {
   --bulb-mask:
     radial-gradient(ellipse 29.88% 29.88% at 50.2% 50.98%, #000 95.4%, transparent),
-    radial-gradient(ellipse 12.2% 10.54% at 50% 17.97%, #000 88%, transparent);
+    radial-gradient(ellipse 11.17% 9.65% at 50% 17.97%, #000 86%, transparent);
   width: 134.27%;
   height: 134.27%;
   left: -17.79%;
@@ -121,7 +121,7 @@
 .tree__bauble--white .tree__bulb--on {
   --bulb-mask:
     radial-gradient(ellipse 36.33% 36.33% at 50.39% 53.91%, #000 96.2%, transparent),
-    radial-gradient(ellipse 14.98% 12.76% at 50.39% 12.89%, #000 88%, transparent);
+    radial-gradient(ellipse 13.71% 11.68% at 50.39% 12.89%, #000 86%, transparent);
   width: 109.09%;
   height: 109.09%;
   left: -5.36%;
