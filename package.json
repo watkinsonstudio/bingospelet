@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "gen:seed-sql": "vite-node scripts/gen-seed-sql.ts",
-    "build:beta": "tsc -p tsconfig.app.json --noEmit && vite build --mode beta && node scripts/artifact-page.mjs dist/index.html dist/julkalender-beta.html"
+    "build:beta": "tsc -p tsconfig.app.json --noEmit && vite build --mode beta && node scripts/artifact-page.mjs dist/index.html dist/julkalender-beta.html",
+    "build:beta-oppen": "tsc -p tsconfig.app.json --noEmit && vite build --mode beta-oppen && node scripts/artifact-page.mjs dist/index.html dist/julkalender-allt-oppet.html"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

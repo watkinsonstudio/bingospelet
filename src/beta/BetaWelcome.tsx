@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useBingo } from '../state/BingoProvider';
 import { BETA_COACH_ID, BETA_PLAYER_ID } from './betaRoster';
+import { BETA_ALL_OPEN } from './config';
 import { LoginMascot, useLoginEntrance, xmasLoginStyle } from '../screens/LoginScreen';
 import { EASE, gsap, prefersReducedMotion } from '../motion/gsap';
 
@@ -37,15 +38,24 @@ export function BetaWelcome() {
         <LoginMascot />
         <div className="login__title">Julkalendern</div>
         <div className="login__tag">En fotbollsutmaning om dagen, 1–24 december</div>
-        <span className="beta-pill">Testversion</span>
+        <span className="beta-pill">{BETA_ALL_OPEN ? 'Testversion · allt öppet' : 'Testversion'}</span>
       </div>
 
       <div className="login__card">
         <div className="stack login__step">
-          <p className="section-sub">
-            Tack för att du testar! Bakom varje lucka finns en utmaning i tre nivåer som spelarna gör hemma. Laget
-            tänder en julgran tillsammans. Prova båda rollerna och tyck sedan till under fliken <strong>Tyck till</strong>.
-          </p>
+          {BETA_ALL_OPEN ? (
+            <p className="section-sub">
+              Tack för att du tittar! I den här versionen är <strong>alla 24 luckor öppna</strong>, så att du kan gå
+              igenom varje utmaning direkt. Bakom varje lucka finns en utmaning i tre nivåer som spelarna gör hemma, och
+              texten följer spelarens ålder (byt ålder ovanför luckorna). Prova båda rollerna och tyck sedan till under
+              fliken <strong>Tyck till</strong>.
+            </p>
+          ) : (
+            <p className="section-sub">
+              Tack för att du testar! Bakom varje lucka finns en utmaning i tre nivåer som spelarna gör hemma. Laget
+              tänder en julgran tillsammans. Prova båda rollerna och tyck sedan till under fliken <strong>Tyck till</strong>.
+            </p>
+          )}
           <button className="btn btn--primary btn--block" onClick={(e) => choose(BETA_PLAYER_ID, e.currentTarget)}>
             Testa som spelare
           </button>

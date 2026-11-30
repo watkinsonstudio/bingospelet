@@ -1,13 +1,16 @@
-import { BETA } from '../beta/config';
+import { BETA, BETA_ALL_OPEN } from '../beta/config';
 import type { DataStore, Player } from './types';
 import { PERSON_GROUPS, SEED_VERSION, createAdventSeed, createSeedData, isSelfAddedPlayerId } from './seed';
 import { mirrorLinkedEntries } from '../domain/linkedPlayers';
 import { buildAdventDoors } from './adventSeed';
 
 // Betan sparar separat så att den aldrig blandas ihop med riktig data.
-const STORAGE_KEY = BETA ? 'julkalender-beta:db' : 'sommarbingo:db';
+// Versionen med alla luckor öppna har en egen nyckel, så att den inte ärver
+// en vanlig betas sparade data (där luckorna öppnas en om dagen).
+const BETA_PREFIX = BETA_ALL_OPEN ? 'julkalender-beta-oppen' : 'julkalender-beta';
+const STORAGE_KEY = BETA ? `${BETA_PREFIX}:db` : 'sommarbingo:db';
 /** Sparad inloggning: spelar-id för den som är inloggad på enheten. */
-const AUTH_KEY = BETA ? 'julkalender-beta:auth' : 'sommarbingo:auth';
+const AUTH_KEY = BETA ? `${BETA_PREFIX}:auth` : 'sommarbingo:auth';
 
 /** Resultatet av en migrering: datan och vilka spelar-id:n som bytts. */
 export interface MigrationResult {
