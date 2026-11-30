@@ -1,1 +1,319 @@
-/* app-motion: se respektive komponent. */
+/* ==========================================================================
+   App-motion: inloggning, appskal och navigering i julsäsongen.
+   Rörelserna görs med GSAP (src/motion/gsap.ts); här ligger bara lägena
+   de rör sig mellan. Allt utan rörelse fungerar för "minska rörelse".
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Inloggningen i december: tomten, mörk festlig bakgrund och svagt mönster
+   -------------------------------------------------------------------------- */
+.login--xmas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(193, 18, 31, 0.34), transparent 70%),
+    radial-gradient(90% 45% at 50% 100%, rgba(35, 122, 73, 0.3), transparent 70%),
+    linear-gradient(160deg, var(--color-ink), var(--color-ink-2));
+}
+
+/* Mönstret (bollar, granar, stjärnor) är ljust; inverterat och "screen"-blandat
+   blir det ett svagt ljust tryck på den mörka bakgrunden. */
+.login__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--login-pattern);
+  background-size: 300px 300px;
+  background-repeat: repeat;
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 95%);
+}
+
+.login--xmas .login__brand {
+  gap: var(--space-2);
+}
+
+.login__mascot-wrap {
+  width: 148px;
+  aspect-ratio: 407 / 384;
+  margin-bottom: var(--space-1);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.login__mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}
+
+.login--xmas .login__title {
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.login--xmas .login__card {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Mindre luft på smala telefoner så att två namn får plats per rad. */
+@media (max-width: 380px) {
+  .login {
+    padding: var(--space-5) var(--space-4);
+  }
+  .login__card {
+    padding: var(--space-4);
+  }
+  .name-chip {
+    gap: 6px;
+    padding-right: 10px;
+    font-size: 0.92rem;
+  }
+}
+
+.name-chip {
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.name-chip:active {
+  border-color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Bottennavigeringen: glidande markering och julkalendern först i december
+   -------------------------------------------------------------------------- */
+.bottomnav__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--nav-count, 5));
+  height: 3px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+}
+.bottomnav__indicator > span {
+  width: 32px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--color-primary);
+}
+
+.bottomnav__item {
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottomnav__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  transition: background-color 0.2s ease;
+}
+.bottomnav__item[aria-current='page'] {
+  font-weight: var(--fw-bold);
+}
+
+/* Kalendern under julen: guldstjärna i en varm "pill", tydligare text. */
+.bottomnav__item--featured {
+  color: var(--color-text);
+}
+.bottomnav__item--featured .bottomnav__icon {
+  background: var(--color-gold-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 45%, transparent);
+}
+.bottomnav__item--featured .bottomnav__icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.bottomnav__item--featured[aria-current='page'] {
+  color: var(--color-primary);
+}
+.bottomnav__item--featured[aria-current='page'] .bottomnav__icon {
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   App-baren
+   -------------------------------------------------------------------------- */
+.appbar .appbar__logout {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: none;
+}
+.appbar .appbar__logout:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Tomtens huvud och luva i märket under julen. */
+.appbar__crest--mascot {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 70%, #fff6dc, var(--color-gold-bright));
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), var(--shadow-sm);
+}
+.appbar__crest--mascot img {
+  display: block;
+  width: 34px;
+  height: auto;
+  align-self: start;
+  margin-top: 1px;
+}
+
+/* Pilen i lagväljaren ska inte krocka med långa lagnamn. */
+.appbar .team-select {
+  max-width: 100%;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+}
+
+/* Smala telefoner: lagnamnet och rollen går före det egna namnet. */
+@media (max-width: 380px) {
+  .appbar__user {
+    max-width: 36%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tränarvyn: julkalenderns brytare "Öppna alla"
+   -------------------------------------------------------------------------- */
+.coach-advent__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.coach-advent__title img {
+  display: block;
+  width: 22px;
+  height: auto;
+  aspect-ratio: 716 / 900;
+}
+
+.coach-advent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.coach-advent__team {
+  font-weight: var(--fw-bold);
+}
+.coach-advent__status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.coach-advent--open .coach-advent__status {
+  color: var(--color-gold-contrast);
+  font-weight: var(--fw-semibold);
+}
+.coach-advent__star {
+  flex-shrink: 0;
+}
+
+.coach-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 2px 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: var(--fw-bold);
+  color: var(--color-text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.coach-switch[aria-checked='true'] {
+  color: var(--color-primary);
+}
+.coach-switch[aria-busy='true'] {
+  cursor: progress;
+}
+.coach-switch__track {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.coach-switch[aria-checked='true'] .coach-switch__track {
+  background: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary-strong);
+}
+.coach-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Länken till julkalendern på Min bricka
+   -------------------------------------------------------------------------- */
+.advent-link {
+  align-items: center;
+  font-weight: var(--fw-semibold);
+  -webkit-tap-highlight-color: transparent;
+}
+.advent-link__mascot {
+  flex-shrink: 0;
+  width: 30px;
+  height: auto;
+  aspect-ratio: 262 / 320;
+  margin: -6px 0;
+}
+.advent-link__chevron {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+/* Veckopillren rullar ut till skärmkanten i stället för att klippas mitt i. */
+.appbar .weekbar {
+  margin: 0 calc(-1 * var(--space-4));
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+  scroll-padding-inline: var(--space-4);
+}
+
+/* Namnet kortas med "…" men betamärket syns alltid. */
+.appbar__club-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.appbar__club-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appbar__club-name .beta-pill--sm {
+  flex-shrink: 0;
+  vertical-align: baseline;
+}
+
+/* Smala telefoner: brytarens text ovanför knappen så att lagnamnet får plats. */
+@media (max-width: 400px) {
+  .coach-switch {
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0;
+    font-size: 0.7rem;
+  }
+}

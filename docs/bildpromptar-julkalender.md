@@ -3,6 +3,13 @@
 Färdiga promptar för alla grafiska delar av julkalendern: de 24 luckorna, luckornas
 framsidor, julgranen, rubrikbilden, märken, ikoner och tomma lägen.
 
+**Status:** serien är framtagen (november 2026) och används i appen. Källbilderna
+ligger i `src/assets/advent/grafik/` och förbereds med
+`python3 scripts/prep-advent-grafik.py` (kräver `pip install pillow numpy scipy`),
+som friläggar dem och sparar resultatet i `src/assets/advent/ui/`. Appen hittar
+bilderna via `src/data/adventImages.ts`. Bakgrunden behöver alltså inte tas bort för
+hand (punkt 5 nedan): spara bara en ny källbild med samma namn och kör skriptet.
+
 Färgerna och formaten är hämtade från appen (`src/index.css`, `src/data/adventSeed.ts`,
 `src/components/ChristmasTree.tsx`), så bilderna ska passa direkt in i det som redan finns.
 

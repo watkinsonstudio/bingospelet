@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { isChristmasSeason } from './lib/today';
 import { useBingo } from './state/BingoProvider';
@@ -14,6 +14,7 @@ import { AdventScreen } from './screens/AdventScreen';
 import { BETA } from './beta/config';
 import { BetaWelcome } from './beta/BetaWelcome';
 import { FeedbackScreen } from './beta/FeedbackScreen';
+import { EASE, gsap, prefersReducedMotion, useGSAP } from './motion/gsap';
 
 export default function App() {
   const { currentPlayerId, isCoach } = useBingo();
@@ -34,6 +35,35 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPlayerId]);
 
+  // Ny flik: börja högst upp på sidan.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  // Kort, diskret övergång när fliken byts (och när appen öppnas efter
+  // inloggningen). Inline-stilen städas bort efteråt, eftersom en kvarlämnad
+  // transform på <main> skulle flytta ark och dialoger som ligger med
+  // position: fixed inne i vyerna.
+  const mainRef = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      if (!mainRef.current || prefersReducedMotion()) return;
+      gsap.fromTo(
+        mainRef.current,
+        { autoAlpha: 0, y: 10 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.3,
+          ease: EASE.out,
+          overwrite: true,
+          clearProps: 'opacity,visibility,transform',
+        },
+      );
+    },
+    { dependencies: [pathname, currentPlayerId] },
+  );
+
   if (!currentPlayerId) {
     return BETA ? <BetaWelcome /> : <LoginScreen />;
   }
@@ -43,7 +73,7 @@ export default function App() {
     return (
       <div className="app-shell">
         <AppBar />
-        <main className="app-main">
+        <main className="app-main" ref={mainRef}>
           <Routes>
             <Route path="/advent" element={<AdventScreen />} />
             <Route path="/tyck-till" element={<FeedbackScreen />} />
@@ -59,7 +89,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <AppBar />
-      <main className="app-main">
+      <main className="app-main" ref={mainRef}>
         <Routes>
           <Route index element={<MyCardScreen />} />
           <Route path="/lag" element={<TeamCardScreen />} />

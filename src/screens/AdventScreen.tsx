@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import type { AdventEntry } from '../data/types';
 import {
@@ -30,16 +30,25 @@ import { BETA } from '../beta/config';
 import { DoorSheet } from '../components/DoorSheet';
 import { AgeBandPicker } from '../components/advent/AgeBandPicker';
 import { LeadersBoard, TeamTree } from '../components/advent/Boards';
-import { IconLock } from '../components/icons';
-import { Celebration, CountUp, Snowfall, type CelebrationInfo } from '../components/motion';
+import { Celebration, type CelebrationInfo } from '../components/motion';
+import { CalendarHero } from '../components/advent/CalendarHero';
+import { CalendarNotice } from '../components/advent/CalendarNotice';
+import { CalendarStats } from '../components/advent/CalendarStats';
+import { DoorGrid, type DoorTileInfo } from '../components/advent/DoorGrid';
 import { LEVEL_POINTS } from '../data/types';
-import { doorImage } from '../data/adventImages';
+import { graphic } from '../data/adventImages';
+import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
 // Luckornas placering i ett 5 × 5-rutnät (som bingobrickan). Lucka 24 är dubbelt
 // så bred, så 23 + 2 = 25 rutor. Ordningen är blandad, som i en riktig kalender.
 const DOOR_ORDER = [9, 3, 17, 12, 21, 5, 14, 1, 19, 8, 16, 24, 6, 11, 22, 10, 2, 13, 18, 7, 20, 15, 4, 23];
 
 type Tab = 'mine' | 'team' | 'leaders';
+const TABS: Array<[Tab, string]> = [
+  ['mine', 'Min kalender'],
+  ['team', 'Lagets julgran'],
+  ['leaders', 'Ledartoppen'],
+];
 
 /** Testdatum att välja mellan i betaversionen. */
 const BETA_DATES: Array<[string, string]> = [
@@ -54,17 +63,48 @@ const BETA_DATES: Array<[string, string]> = [
 
 export function AdventScreen() {
   const { db, currentPlayerId, selectedTeamId, completeDoor, clearDoor, setPlayerAgeBand, refreshLeaders } = useBingo();
-  const [tab, setTab] = useState<Tab>('mine');
+  const [tab, setTabState] = useState<Tab>('mine');
   const [choosingBand, setChoosingBand] = useState(false);
   const [openDay, setOpenDay] = useState<number | null>(null);
-  const [openingDay, setOpeningDay] = useState<number | null>(null);
-  const [shakingDay, setShakingDay] = useState<number | null>(null);
   const [justDone, setJustDone] = useState<number | null>(null);
   const [celebration, setCelebration] = useState<CelebrationInfo | null>(null);
   const endCelebration = useCallback(() => setCelebration(null), []);
+  const endSlam = useCallback(() => setJustDone(null), []);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
-  const openTimer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(openTimer.current), []);
+
+  const setTab = (next: Tab) => {
+    if (next === tab) return;
+    // En stämpel som inte hunnit smällas på plats ska inte vänta till nästa besök.
+    if (!celebration) setJustDone(null);
+    setTabState(next);
+  };
+
+  // Flikarna: markeringen glider till vald flik och innehållet glider in från rätt håll.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const prevTab = useRef<Tab | null>(null);
+  useGSAP(
+    () => {
+      const idx = TABS.findIndex(([t]) => t === tab);
+      const prevIdx = prevTab.current === null ? -1 : TABS.findIndex(([t]) => t === prevTab.current);
+      prevTab.current = tab;
+      const pill = tabsRef.current?.querySelector('.advent-tabs__pill');
+      const still = prevIdx < 0 || prefersReducedMotion();
+      if (pill) {
+        const to = { xPercent: idx * 100, x: idx * 4 };
+        if (still) gsap.set(pill, to);
+        else gsap.to(pill, { ...to, duration: 0.38, ease: EASE.out, overwrite: true });
+      }
+      if (!still && panelRef.current && prevIdx !== idx) {
+        gsap.fromTo(
+          panelRef.current,
+          { autoAlpha: 0, x: idx > prevIdx ? 22 : -22 },
+          { autoAlpha: 1, x: 0, duration: 0.3, ease: EASE.out, overwrite: true, clearProps: 'transform,opacity,visibility' },
+        );
+      }
+    },
+    { dependencies: [tab] },
+  );
 
   const now = getNow();
   const todayKey = dateKey(now);
@@ -98,6 +138,7 @@ export function AdventScreen() {
   const daysToStart = daysUntilDoor(year, 1, now);
   const over = isAdventOver(year, todayKey);
   const afterXmas = todayKey > `${year}-12-24` && !over;
+  const beforeStart = !today && !allOpen && !over && todayKey < `${year}-12-01`;
 
   const members = getTeamMembers(db, team.id);
   const teamSize = members.filter((p) => p.role === 'player').length;
@@ -113,40 +154,38 @@ export function AdventScreen() {
     setChoosingBand(false);
   };
 
-  const handleDoor = (day: number) => {
+  const tiles: DoorTileInfo[] = DOOR_ORDER.flatMap((day) => {
+    const door = doorByDay.get(day);
+    if (!door) return [];
+    const entry = myByDay.get(day);
     const opened = isDoorOpen(year, day, todayKey, allOpen);
-    window.clearTimeout(openTimer.current);
-    if (myByDay.has(day)) {
-      setOpenDay(day);
-      return;
-    }
-    if (!opened) {
-      // Låst lucka: den skakar till innan nedräkningen visas.
-      setShakingDay(day);
-      openTimer.current = window.setTimeout(() => {
-        setShakingDay(null);
-        setOpenDay(day);
-      }, 450);
-      return;
-    }
-    // Luckan svänger upp på sina gångjärn innan utmaningen visas.
-    setOpeningDay(day);
-    openTimer.current = window.setTimeout(() => {
-      setOpeningDay(null);
-      setOpenDay(day);
-    }, 520);
-  };
+    return [
+      {
+        day,
+        title: door.title,
+        emoji: door.emoji,
+        state: entry ? 'done' : opened ? 'open' : 'locked',
+        today: day === today,
+        wide: day === ADVENT_DAYS,
+        level: entry?.level,
+        onTime: entry ? isOnTime(entry, year) : false,
+        label: `Lucka ${day}${!opened ? ', inte öppnad än' : entry ? `, ${door.title}, klarad` : ', öppna'}`,
+      },
+    ];
+  });
+
+  const stampEasy = graphic('stamp-easy');
+  const stampMedium = graphic('stamp-medium');
+  const stampHard = graphic('stamp-hard');
+  const starBonus = graphic('star-bonus');
 
   return (
     <div className="stack">
-      <div className="advent-hero">
-        <Snowfall />
-        <div className="advent-hero__eyebrow">{team.name}</div>
-        <div className="advent-hero__title">
-          {calendar.title} {year}
-        </div>
-        <p className="advent-hero__sub">
-          {over
+      <CalendarHero
+        eyebrow={team.name}
+        title={`${calendar.title} ${year}`}
+        sub={
+          over
             ? 'Kalendern är stängd. Tack för en fin december!'
             : afterXmas
               ? `God jul! Missade luckor går att klara fram till trettondedag jul (${adventEndKey(year).slice(8)}/1).`
@@ -156,8 +195,9 @@ export function AdventScreen() {
                   ? 'Alla luckor är öppnade av er coach. Kör så det ryker!'
                   : daysToStart === 1
                     ? 'Första luckan öppnas i morgon!'
-                    : `Första luckan öppnas 1 december, om ${daysToStart} dagar.`}
-        </p>
+                    : `Första luckan öppnas 1 december, om ${daysToStart} dagar.`
+        }
+      >
         {BETA ? (
           <label className="advent-hero__datebar">
             <span>Testa som om det vore</span>
@@ -180,159 +220,120 @@ export function AdventScreen() {
               {simulated && !BETA_DATES.some(([k]) => k === todayKey) && <option value={todayKey}>{todayKey}</option>}
             </select>
           </label>
+        ) : simulated ? (
+          <span className="advent-hero__sim">Låtsasdatum: {todayKey}</span>
+        ) : null}
+      </CalendarHero>
+
+      <div className="segmented advent-tabs" role="tablist" aria-label="Visa" ref={tabsRef}>
+        <span className="advent-tabs__pill" aria-hidden />
+        {TABS.map(([id, label]) => (
+          <button
+            key={id}
+            id={`advent-tab-${id}`}
+            role="tab"
+            aria-selected={tab === id}
+            aria-controls="advent-panel"
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="stack advent-panel" id="advent-panel" role="tabpanel" aria-labelledby={`advent-tab-${tab}`} ref={panelRef}>
+        {tab === 'mine' && showPicker ? (
+          <AgeBandPicker
+            current={band}
+            onPick={pickBand}
+            onCancel={band !== null ? () => setChoosingBand(false) : undefined}
+          />
+        ) : tab === 'mine' ? (
+          <>
+            {beforeStart && <CalendarNotice kind="before" daysLeft={daysToStart} />}
+            {over && <CalendarNotice kind="over" doors={score.doors} total={ADVENT_DAYS} />}
+
+            <CalendarStats doors={score.doors} total={ADVENT_DAYS} points={score.points} onTime={score.onTime} />
+
+            {player.role === 'coach' && (
+              <p className="section-sub text-center" style={{ margin: 0 }}>
+                Som ledare tävlar du i <strong>Ledartoppen</strong> mot föreningens andra ledare. Dina luckor räknas
+                inte i lagets julgran.
+              </p>
+            )}
+
+            {band && (
+              <div className="band-line">
+                <span>Utmaningar för {ageBandLabel(band)}</span>
+                <span aria-hidden>·</span>
+                <button className="link-btn" onClick={() => setChoosingBand(true)}>
+                  Byt
+                </button>
+              </div>
+            )}
+
+            <DoorGrid
+              tiles={tiles}
+              activeDay={openDay}
+              justDone={justDone}
+              slamDay={celebration ? null : justDone}
+              onOpen={setOpenDay}
+              onSlamDone={endSlam}
+              calm={over}
+            />
+
+            <div className="card">
+              <div className="legend advent-legend">
+                <span className="legend__item">
+                  {stampEasy ? (
+                    <img className="advent-legend__stamp" src={stampEasy} alt="" aria-hidden width={256} height={256} />
+                  ) : (
+                    <span className="legend__swatch" style={{ background: 'var(--level-easy)' }} />
+                  )}{' '}
+                  Lätt · 1p
+                </span>
+                <span className="legend__item">
+                  {stampMedium ? (
+                    <img className="advent-legend__stamp" src={stampMedium} alt="" aria-hidden width={256} height={256} />
+                  ) : (
+                    <span className="legend__swatch" style={{ background: 'var(--level-medium)' }} />
+                  )}{' '}
+                  Medel · 2p
+                </span>
+                <span className="legend__item">
+                  {stampHard ? (
+                    <img className="advent-legend__stamp" src={stampHard} alt="" aria-hidden width={256} height={256} />
+                  ) : (
+                    <span className="legend__swatch" style={{ background: 'var(--level-hard)' }} />
+                  )}{' '}
+                  Svår · 3p
+                </span>
+                <span className="legend__item">
+                  {starBonus ? (
+                    <img className="advent-legend__stamp" src={starBonus} alt="" aria-hidden width={222} height={222} />
+                  ) : (
+                    '⭐'
+                  )}{' '}
+                  Samma dag · +1p
+                </span>
+              </div>
+            </div>
+          </>
+        ) : tab === 'leaders' ? (
+          <LeadersBoard
+            leaders={db.players.filter(
+              (p) => p.role === 'coach' && db.teams.some((t) => t.id === p.teamId && t.clubId === CLUB_ID),
+            )}
+            entries={db.adventEntries.filter((e) => e.calendarId === calendar.id)}
+            teamName={(teamId) => getTeam(db, teamId)?.name ?? ''}
+            year={year}
+            meId={player.id}
+            refresh={refreshLeaders}
+          />
         ) : (
-          simulated && <span className="advent-hero__sim">Låtsasdatum: {todayKey}</span>
+          <TeamTree entries={teamEntries} members={members} teamSize={teamSize} year={year} today={today} />
         )}
       </div>
-
-      <div className="segmented" role="tablist" aria-label="Visa">
-        <button role="tab" aria-selected={tab === 'mine'} onClick={() => setTab('mine')}>
-          Min kalender
-        </button>
-        <button role="tab" aria-selected={tab === 'team'} onClick={() => setTab('team')}>
-          Lagets julgran
-        </button>
-        <button role="tab" aria-selected={tab === 'leaders'} onClick={() => setTab('leaders')}>
-          Ledartoppen
-        </button>
-      </div>
-
-      {tab === 'mine' && showPicker ? (
-        <AgeBandPicker
-          current={band}
-          onPick={pickBand}
-          onCancel={band !== null ? () => setChoosingBand(false) : undefined}
-        />
-      ) : tab === 'mine' ? (
-        <>
-          <div className="stat-row">
-            <div className="stat">
-              <div className="stat__value">
-                <CountUp value={score.doors} />/{ADVENT_DAYS}
-              </div>
-              <div className="stat__label">Luckor</div>
-            </div>
-            <div className="stat">
-              <div className="stat__value">
-                <CountUp value={score.points} />
-              </div>
-              <div className="stat__label">Poäng</div>
-            </div>
-            <div className="stat">
-              <div className="stat__value">
-                ⭐ <CountUp value={score.onTime} />
-              </div>
-              <div className="stat__label">I tid</div>
-            </div>
-          </div>
-
-          {player.role === 'coach' && (
-            <p className="section-sub text-center" style={{ margin: 0 }}>
-              Som ledare tävlar du i <strong>Ledartoppen</strong> mot föreningens andra ledare. Dina luckor räknas
-              inte i lagets julgran.
-            </p>
-          )}
-
-          {band && (
-            <div className="band-line">
-              <span>Utmaningar för {ageBandLabel(band)}</span>
-              <span aria-hidden>·</span>
-              <button className="link-btn" onClick={() => setChoosingBand(true)}>
-                Byt
-              </button>
-            </div>
-          )}
-
-          <div className="advent-grid" role="group" aria-label="Adventskalender">
-            {DOOR_ORDER.map((day, index) => {
-              const door = doorByDay.get(day);
-              if (!door) return null;
-              const entry = myByDay.get(day);
-              const opened = isDoorOpen(year, day, todayKey, allOpen);
-              const classes = [
-                'door',
-                `door--v${day % 3}`,
-                day === ADVENT_DAYS ? 'door--wide' : '',
-                !opened ? 'door--locked' : '',
-                entry ? `door--done door--${entry.level}` : '',
-                day === today ? 'door--today' : '',
-                openingDay === day ? 'door--opening' : '',
-                shakingDay === day ? 'door--shake' : '',
-                justDone === day ? 'door--just-done' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
-              return (
-                <button
-                  key={day}
-                  className={classes}
-                  style={{ '--i': index } as React.CSSProperties}
-                  onClick={() => handleDoor(day)}
-                  aria-label={`Lucka ${day}${!opened ? ', inte öppnad än' : entry ? `, ${door.title}, klarad` : ', öppna'}`}
-                >
-                  {entry ? (
-                    <>
-                      {doorImage(day) ? (
-                        <img className="door__img" src={doorImage(day)!} alt="" aria-hidden />
-                      ) : (
-                        <span className="door__emoji" aria-hidden>
-                          {door.emoji}
-                        </span>
-                      )}
-                      <span className="door__day">{day}</span>
-                      {day === ADVENT_DAYS && <span className="door__title">{door.title}</span>}
-                      {isOnTime(entry, year) && (
-                        <span className="door__star" aria-hidden>
-                          ⭐
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="door__num">{day}</span>
-                      {!opened && <IconLock className="door__lock" width={12} height={12} />}
-                    </>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="card">
-            <div className="legend">
-              <span className="legend__item">
-                <span className="legend__swatch" style={{ background: 'var(--level-easy)' }} /> Lätt · 1p
-              </span>
-              <span className="legend__item">
-                <span className="legend__swatch" style={{ background: 'var(--level-medium)' }} /> Medel · 2p
-              </span>
-              <span className="legend__item">
-                <span className="legend__swatch" style={{ background: 'var(--level-hard)' }} /> Svår · 3p
-              </span>
-              <span className="legend__item">⭐ Samma dag · +1p</span>
-            </div>
-          </div>
-        </>
-      ) : tab === 'leaders' ? (
-        <LeadersBoard
-          leaders={db.players.filter(
-            (p) => p.role === 'coach' && db.teams.some((t) => t.id === p.teamId && t.clubId === CLUB_ID),
-          )}
-          entries={db.adventEntries.filter((e) => e.calendarId === calendar.id)}
-          teamName={(teamId) => getTeam(db, teamId)?.name ?? ''}
-          year={year}
-          meId={player.id}
-          refresh={refreshLeaders}
-        />
-      ) : (
-        <TeamTree
-          entries={teamEntries}
-          members={members}
-          teamSize={teamSize}
-          year={year}
-          today={today}
-        />
-      )}
 
       {openDoor && (
         <DoorSheet
@@ -356,7 +357,7 @@ export function AdventScreen() {
             void completeDoor(openDoor.day, level);
             setOpenDay(null);
             if (!before) {
-              // Första gången luckan klaras: fira!
+              // Första gången luckan klaras: fira! Efter firandet smälls stämpeln på luckan.
               const star = openDoor.day === today;
               setCelebration({
                 id: Date.now(),
@@ -365,7 +366,6 @@ export function AdventScreen() {
                 title: openDoor.title,
               });
               setJustDone(openDoor.day);
-              window.setTimeout(() => setJustDone((d) => (d === openDoor.day ? null : d)), 1200);
             }
           }}
           onClear={() => {

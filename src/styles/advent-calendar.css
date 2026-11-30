@@ -1,1 +1,689 @@
-/* advent-calendar: se respektive komponent. */
+/* ==========================================================================
+   Julkalendern: rubriken, flikarna, luckorna och firandet ("Min kalender").
+   Rörelserna görs med GSAP i komponenterna (DoorGrid, CalendarHero, motion.tsx).
+   Här finns bara utseendet och startlägen. Allt som animeras rör sig med
+   transforms och opacitet.
+   ========================================================================== */
+
+.cal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Rubriken: kvällsplan med tomten ---------- */
+.advent-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 232px;
+  padding: var(--space-4) var(--space-4) 88px;
+  border-radius: var(--radius-lg);
+  color: #f7f3ec;
+  /* Samma natthimmel som bilden, så att den smälter in uppåt */
+  background: linear-gradient(90deg, #1a1816 0%, #1a1816 45%, #1f2130 100%);
+  box-shadow: var(--shadow-md);
+}
+.advent-hero__art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  height: 156px;
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: right bottom;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 26%);
+  pointer-events: none;
+  user-select: none;
+}
+.advent-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(16, 13, 12, 0.6) 0%, rgba(16, 13, 12, 0.25) 50%, rgba(16, 13, 12, 0) 66%),
+    linear-gradient(90deg, rgba(16, 13, 12, 0.45) 0%, rgba(16, 13, 12, 0) 62%);
+  pointer-events: none;
+}
+.advent-hero__content {
+  position: relative;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+.advent-hero__eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: var(--fw-bold);
+  color: var(--tree-gold);
+}
+.advent-hero__title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--fw-black);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+}
+.advent-hero__sub {
+  margin-top: var(--space-2);
+  max-width: 34ch;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: rgba(247, 243, 236, 0.92);
+}
+.advent-hero__sim,
+.advent-hero .advent-hero__datebar {
+  text-shadow: none;
+  background: rgba(14, 12, 12, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.advent-hero__sim {
+  display: inline-block;
+  margin-top: var(--space-3);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: var(--fw-semibold);
+}
+.advent-hero .advent-hero__datebar {
+  display: inline-flex;
+  padding: 4px 4px 4px 12px;
+  border-radius: 18px;
+}
+
+/* GSAP-snöfall: flingorna placeras och visas av skriptet */
+.snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowfall__flake {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+  visibility: hidden;
+  will-change: transform;
+}
+
+/* ---------- Flikarna: markeringen glider mellan valen ---------- */
+.advent-tabs {
+  position: relative;
+  isolation: isolate;
+}
+.advent-tabs__pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: -1;
+  width: calc((100% - 16px) / 3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  will-change: transform;
+}
+.advent-tabs button[aria-selected='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.advent-tabs button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* ---------- Statistik ---------- */
+.advent-stats .stat {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.advent-stats .stat__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.stat__of {
+  font-size: 0.95rem;
+  font-weight: var(--fw-bold);
+  color: var(--color-text-muted);
+  align-self: flex-end;
+  margin: 0 0 1px -3px;
+}
+.stat__star {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Nedräkning och stängd kalender ---------- */
+.cal-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-gold-soft) 0%, var(--color-surface) 75%);
+}
+.cal-notice__art {
+  flex-shrink: 0;
+  width: 104px;
+  height: auto;
+  aspect-ratio: 632 / 720;
+}
+.cal-notice--over {
+  background: var(--color-surface);
+}
+.cal-notice--over .cal-notice__art {
+  width: 62px;
+  aspect-ratio: 237 / 420;
+}
+.cal-notice__text {
+  min-width: 0;
+}
+.cal-notice__eyebrow {
+  font-size: 0.72rem;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+}
+.cal-notice__count {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: var(--fw-black);
+  line-height: 1.1;
+  transform-origin: left center;
+}
+.cal-notice__count--calm {
+  font-size: 1.25rem;
+}
+.cal-notice__body {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Luckorna: 5 × 5 som bingobrickan, lucka 24 dubbelt bred ---------- */
+.advent-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.door {
+  --lvl: var(--level-easy);
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.door--wide {
+  grid-column: span 2;
+  aspect-ratio: auto;
+}
+.door:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.door__body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  border-radius: inherit;
+  perspective: 420px;
+  transition: transform 0.12s ease;
+}
+.door:active .door__body {
+  transform: scale(0.94);
+}
+
+/* Insidan: krämvit ruta med dagens illustration */
+.door__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #fbf8ea;
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 40, 20, 0.08),
+    inset 0 5px 12px rgba(80, 50, 20, 0.22);
+}
+.door__img {
+  display: block;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.door__emoji {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+/* Paketpappret: fliken som svänger upp på sitt gångjärn */
+.door__flap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--front-0) center / cover no-repeat var(--color-primary);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.18);
+  transform-origin: left center;
+}
+.door--v1 .door__flap {
+  background-image: var(--front-1);
+  background-color: var(--tree-green);
+}
+.door--v2 .door__flap {
+  background-image: var(--front-2);
+  background-color: #1a1613;
+}
+.door__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.55));
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Siffran sitter på en lapp där snörena korsas */
+.door__num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.05em;
+  height: 2.05em;
+  padding: 0 0.3em;
+  border-radius: var(--radius-full);
+  background: #fff8e6;
+  color: #a5101b;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: var(--fw-black);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  box-shadow:
+    0 0 0 2px #f2c230,
+    0 2px 0 2px rgba(0, 0, 0, 0.22);
+}
+.door--v1 .door__num {
+  color: #185c37;
+}
+.door--v2 .door__num {
+  color: #1a1613;
+}
+.door--wide .door__num {
+  font-size: 1.45rem;
+}
+
+/* Låst: dämpad, med ett litet hänglås */
+.door--locked .door__flap {
+  filter: saturate(0.5) brightness(0.8);
+  opacity: 0.78;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.door--locked .door__num {
+  background: rgba(255, 248, 230, 0.88);
+  box-shadow: 0 0 0 2px rgba(242, 194, 48, 0.55);
+  font-size: 1.05rem;
+}
+.door__lock {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  transform-origin: 50% 15%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+/* Stängd kalender: oklarade luckor vilar, lugnt och dämpat */
+.advent-grid--calm .door:not(.door--done) .door__flap {
+  filter: saturate(0.55) brightness(0.88);
+  opacity: 0.85;
+}
+
+/* Dagens lucka: guldkant, glöd, glitter och en "Idag"-lapp */
+.door--today:not(.door--done) .door__flap {
+  box-shadow:
+    0 0 0 3px #f2c230,
+    0 4px 12px rgba(242, 194, 48, 0.45);
+}
+.door__glow {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  border-radius: calc(var(--radius-md) + 2px);
+  box-shadow: 0 0 16px 6px rgba(242, 194, 48, 0.75);
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+.door__today {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.door__ribbon {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: #f2c230;
+  color: #3a2600;
+  font-size: 0.6rem;
+  font-weight: var(--fw-black);
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.door__twinkle {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background: #fff6c8;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  transform: scale(0);
+}
+.door__twinkle--0 {
+  top: 8%;
+  right: 6%;
+}
+.door__twinkle--1 {
+  bottom: 8%;
+  left: 7%;
+  width: 10px;
+  height: 10px;
+}
+.door__twinkle--2 {
+  top: 42%;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  background: #ffe27a;
+}
+
+/* Klarad lucka: illustrationen, dagens nummer, nivåstämpel och ev. stjärna */
+.door--M {
+  --lvl: var(--level-medium);
+}
+.door--S {
+  --lvl: var(--level-hard);
+}
+.door--done .door__inside {
+  box-shadow:
+    inset 0 0 0 2px var(--lvl),
+    0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.door__done {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.door__day {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #1b1815;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: var(--fw-black);
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.door__stamp {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 32px;
+  height: 32px;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+.door__star {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  font-size: 0.9rem;
+  line-height: 22px;
+  text-align: center;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+/* Lucka 24 klarad: den breda bilden, med nummer och stämpel till höger */
+.door--wide.door--done .door__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 55%;
+}
+.door--wide .door__day {
+  left: auto;
+  right: 8px;
+  top: 6px;
+  font-size: 0.85rem;
+}
+.door--wide .door__stamp {
+  right: 6px;
+  bottom: -6px;
+  width: 34px;
+  height: 34px;
+}
+.door--wide .door__star {
+  right: 42px;
+  top: auto;
+  bottom: -4px;
+}
+/* Stämpeln väntar på att smällas på plats tills firandet är klart */
+.door--just-done .door__stamp,
+.door--just-done .door__star {
+  visibility: hidden;
+}
+
+/* Glitter som sprutar ur luckan när den öppnas (gemensamt för alla luckor) */
+.advent-grid__burst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.advent-grid__spark {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  background: #ffe27a;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  visibility: hidden;
+  will-change: transform;
+}
+.advent-grid__spark--1 {
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+}
+.advent-grid__spark--2 {
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  clip-path: none;
+  background: #e0313d;
+}
+
+/* Teckenförklaringen med stämplarna */
+.advent-legend__stamp {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Firandet när en lucka klaras ---------- */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.celebrate__backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(20, 12, 8, 0.25), rgba(20, 12, 8, 0.55));
+}
+.celebrate__burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.celebrate__piece {
+  position: absolute;
+  top: -7px;
+  left: -4px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  visibility: hidden;
+  will-change: transform;
+}
+.celebrate__piece--round {
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.celebrate__piece--long {
+  top: -9px;
+  left: -2px;
+  width: 5px;
+  height: 18px;
+}
+.celebrate__card {
+  position: relative;
+  margin-top: 72px;
+  min-width: 230px;
+  max-width: min(320px, calc(100vw - 48px));
+  padding: 66px var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
+  border: 2px solid var(--color-gold-bright);
+  box-shadow: var(--shadow-lg);
+}
+.celebrate__mascot {
+  position: absolute;
+  top: -86px;
+  left: 50%;
+  width: 120px;
+  height: auto;
+  aspect-ratio: 262 / 320;
+  margin-left: -60px;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
+.celebrate__points {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: var(--fw-black);
+  line-height: 1;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+.celebrate__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+}
+.celebrate__title {
+  margin-top: var(--space-2);
+  font-weight: var(--fw-bold);
+}
+.celebrate__star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-gold-contrast);
+  font-weight: var(--fw-semibold);
+}
+.celebrate__star-img {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  font-size: 1.6rem;
+  line-height: 36px;
+}
+.celebrate__star-text {
+  display: inline-block;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door__twinkle,
+  .snowfall {
+    display: none;
+  }
+}

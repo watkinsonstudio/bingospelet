@@ -3,6 +3,8 @@ import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getClubWeeks, getPlayer, getTeam } from '../domain/selectors';
 import { IconLogout } from './icons';
 import { BETA } from '../beta/config';
+import { isChristmasSeason } from '../lib/today';
+import { graphic } from '../data/adventImages';
 
 export function AppBar() {
   const { db, currentPlayerId, selectedTeamId, selectedWeekId, isCoach, selectTeam, selectWeek, logout } = useBingo();
@@ -14,23 +16,34 @@ export function AppBar() {
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
   const showTeamSelect = isCoach && clubTeams.length > 1;
   // Veckoväljaren hör till bingon – julkalendern har sina egna luckor.
-  const showWeeks = useLocation().pathname !== '/advent';
+  // Betan har ingen sommarbingo, så där behövs den aldrig.
+  const { pathname } = useLocation();
+  const showWeeks = !BETA && pathname !== '/advent';
+  const role = BETA ? 'Tränare' : 'Coach';
+  // I julsäsongen (och i betan) bär märket kalenderns tomte.
+  const mascot = BETA || isChristmasSeason() ? graphic('mascot-front') : null;
 
   return (
     <header className="appbar">
       <div className="appbar__row">
         <div className="appbar__club">
-          <div className="appbar__crest" aria-hidden>
-            {BETA ? '🎄' : club?.name.charAt(0) ?? 'S'}
+          <div className={`appbar__crest${mascot ? ' appbar__crest--mascot' : ''}`} aria-hidden>
+            {mascot ? (
+              <img src={mascot} width={237} height={420} alt="" />
+            ) : BETA ? (
+              '🎄'
+            ) : (
+              club?.name.charAt(0) ?? 'S'
+            )}
           </div>
           <div className="appbar__titles">
             <div className="appbar__club-name">
-              {BETA ? 'Julkalendern' : club?.name ?? 'Föreningen'}
+              <span className="appbar__club-text">{BETA ? 'Julkalendern' : club?.name ?? 'Föreningen'}</span>
               {BETA && <span className="beta-pill beta-pill--sm">Beta</span>}
             </div>
             <div className="appbar__subtitle">
-              {selectedTeam?.name}
-              {isCoach ? ' · Coach' : ''}
+              {/* Lagväljaren nedanför visar redan laget för tränare med flera lag. */}
+              {showTeamSelect ? role : `${selectedTeam?.name ?? ''}${isCoach ? ` · ${role}` : ''}`}
             </div>
           </div>
         </div>
@@ -39,8 +52,7 @@ export function AppBar() {
           <div className="appbar__user">
             <span>{player.firstName}</span>
             <button
-              className="btn btn--ghost btn--sm"
-              style={{ minHeight: 32, padding: '0 10px', background: 'rgba(255,255,255,.16)', color: '#fff', border: 'none' }}
+              className="btn btn--ghost btn--sm appbar__logout"
               onClick={logout}
               aria-label={BETA ? 'Byt roll' : 'Logga ut'}
               title={BETA ? 'Byt roll' : 'Logga ut'}

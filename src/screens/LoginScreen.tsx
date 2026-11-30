@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
 import { getClub, getTeamByCode, getTeamMembers } from '../domain/selectors';
 import { FIRST_NAME_MAX_LENGTH, formatSelfAddedName, nameTaken, sortForLogin } from '../domain/players';
@@ -7,16 +7,93 @@ import type { Player, Team } from '../data/types';
 import { Avatar } from '../components/Avatar';
 import { IconBall } from '../components/icons';
 import { getNow, isChristmasSeason } from '../lib/today';
+import { graphic } from '../data/adventImages';
+import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
+/** Julens bakgrund till inloggningen: det svaga mönstret som CSS-variabel. */
+export function xmasLoginStyle(): CSSProperties | undefined {
+  const pattern = graphic('pattern');
+  return pattern ? ({ '--login-pattern': `url(${pattern})` } as CSSProperties) : undefined;
+}
+
+/** Tomtenissen som sparkar boll, i stället för föreningens bollmärke i december. */
+export function LoginMascot() {
+  const src = graphic('mascot-kick');
+  if (!src) {
+    return (
+      <div className="login__crest" aria-hidden>
+        <IconBall width={40} height={40} />
+      </div>
+    );
+  }
+  return (
+    <div className="login__mascot-wrap" aria-hidden>
+      <img className="login__mascot" src={src} width={407} height={384} alt="" decoding="async" />
+    </div>
+  );
+}
+
+/**
+ * Mål för en entré: helt synlig (en avstängd knapp halvt) och utan rester av
+ * inline-stil efteråt. fromTo i stället för from, eftersom knappar har
+ * CSS-övergångar som annars kan läsas av mitt i en övergång (StrictMode).
+ */
+export const shown = (vars: gsap.TweenVars = {}): gsap.TweenVars => ({
+  autoAlpha: (_i: number, el: Element) => (el.matches(':disabled') ? 0.5 : 1),
+  x: 0,
+  y: 0,
+  scale: 1,
+  rotation: 0,
+  clearProps: 'opacity,visibility,transform',
+  ...vars,
+});
+
+/**
+ * Inloggningens entré: märket landar, rubriken och kortet glider upp och sist
+ * kommer fälten. I julsäsongen gungar tomten sedan stilla.
+ */
+export function useLoginEntrance(root: RefObject<HTMLElement>) {
+  return useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const tl = gsap.timeline({ defaults: { ease: EASE.out, duration: 0.45 } });
+      tl.fromTo('.login__backdrop', { autoAlpha: 0 }, shown({ duration: 1.2, ease: 'none' }), 0)
+        .fromTo(
+          '.login__mascot-wrap, .login__crest',
+          { autoAlpha: 0, y: -28, scale: 0.7, rotation: -10 },
+          shown({ duration: 0.7, ease: EASE.pop }),
+          0.05,
+        )
+        .fromTo('.login__title', { autoAlpha: 0, y: 14 }, shown(), '-=0.4')
+        .fromTo('.login__tag, .login__brand .beta-pill', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.08 }), '-=0.3')
+        .fromTo('.login__card', { autoAlpha: 0, y: 36 }, shown({ duration: 0.55 }), '-=0.3')
+        .fromTo('.login__step > *', { autoAlpha: 0, y: 12 }, shown({ stagger: 0.07, duration: 0.4 }), '-=0.3');
+
+      // Tomten "sparkar" när han landat och gungar sedan lugnt.
+      const mascot = root.current?.querySelector('.login__mascot');
+      if (mascot) {
+        tl.to(mascot, { rotation: 6, duration: 0.16, ease: EASE.inOut, transformOrigin: '50% 90%' }, 0.75)
+          .to(mascot, { rotation: 0, duration: 0.5, ease: EASE.spring })
+          .to(mascot, { y: -5, duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      }
+    },
+    { scope: root },
+  );
+}
 
 export function LoginScreen() {
   const { db, login } = useBingo();
   const club = getClub(db, CLUB_ID);
+  const root = useRef<HTMLDivElement>(null);
 
   const [code, setCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorTick, setErrorTick] = useState(0);
   const [adding, setAdding] = useState(false);
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const stepChanged = useRef(false);
+  const choosing = useRef(false);
 
   const team = useMemo(
     () => (submittedCode ? getTeamByCode(db, submittedCode) : null),
@@ -25,32 +102,95 @@ export function LoginScreen() {
   const members = useMemo(() => (team ? sortForLogin(getTeamMembers(db, team.id)) : []), [db, team]);
 
   const christmas = isChristmasSeason(getNow());
+  const stepKey = team ? team.id : 'code';
+
+  useLoginEntrance(root);
+
+  // Nytt steg i kortet (kod → namn eller tillbaka): innehållet glider in och
+  // namnen poppar upp ett i taget. Första visningen sköts av entrén.
+  useGSAP(
+    () => {
+      if (!stepChanged.current || prefersReducedMotion()) return;
+      const chipCount = root.current?.querySelectorAll('.name-chip').length ?? 0;
+      const tl = gsap.timeline({ defaults: { ease: EASE.out, duration: 0.35 } });
+      tl.fromTo('.login__step > *:not(.name-grid)', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.06 })).fromTo(
+        '.name-chip',
+        { autoAlpha: 0, y: 14, scale: 0.9 },
+        // Stora lag ska inte få vänta: hela listan är framme inom ungefär en sekund.
+        shown({ stagger: { amount: Math.min(0.6, chipCount * 0.035) }, ease: EASE.pop }),
+        0.08,
+      );
+    },
+    { dependencies: [stepKey], scope: root },
+  );
+
+  // Fel kod: fältet skakar och felet dyker upp.
+  useGSAP(
+    () => {
+      if (errorTick === 0 || prefersReducedMotion()) return;
+      gsap
+        .timeline()
+        .to('#code', { keyframes: { x: [0, -10, 9, -7, 5, -2, 0], easeEach: 'power1.inOut' }, duration: 0.45 })
+        .fromTo('.login__error', { autoAlpha: 0, y: -6 }, shown({ duration: 0.3 }), 0.05);
+    },
+    { dependencies: [errorTick], scope: root },
+  );
+
+  // Ett tryck på ett namn ger en tydlig bekräftelse innan appen öppnas.
+  const { contextSafe } = useGSAP({ scope: root });
+  const choose = contextSafe((id: string, chip: HTMLElement) => {
+    if (choosing.current) return;
+    choosing.current = true;
+    setChosenId(id);
+    const enter = () => {
+      choosing.current = false;
+      login(id);
+    };
+    if (prefersReducedMotion()) {
+      enter();
+      return;
+    }
+    const others = root.current ? [...root.current.querySelectorAll('.name-chip')].filter((c) => c !== chip) : [];
+    gsap
+      .timeline({ onComplete: enter })
+      .to(chip, { scale: 0.93, duration: 0.09, ease: 'power2.out' })
+      .to(chip, { scale: 1.04, duration: 0.22, ease: EASE.pop })
+      .to(others, { autoAlpha: 0.35, duration: 0.25 }, '<')
+      .to(chip, { scale: 1, duration: 0.12 });
+  });
 
   function handleSubmitCode(e: React.FormEvent) {
     e.preventDefault();
     const found = getTeamByCode(db, code);
     if (!found) {
       setError('Ingen lag-kod matchar. Kontrollera med din tränare.');
+      setErrorTick((n) => n + 1);
       setSubmittedCode(null);
       return;
     }
     setError(null);
+    stepChanged.current = true;
     setSubmittedCode(code);
   }
 
   return (
-    <div className="login">
+    <div className={`login${christmas ? ' login--xmas' : ''}`} ref={root} style={christmas ? xmasLoginStyle() : undefined}>
+      {christmas && <div className="login__backdrop" aria-hidden />}
       <div className="login__brand">
-        <div className="login__crest">
-          <IconBall width={40} height={40} />
-        </div>
+        {christmas ? (
+          <LoginMascot />
+        ) : (
+          <div className="login__crest">
+            <IconBall width={40} height={40} />
+          </div>
+        )}
         <div className="login__title">{christmas ? 'Julkalendern' : 'Sommarbingo'}</div>
         <div className="login__tag">{club?.name ?? 'Föreningen'} · {christmas ? 'en lucka om dagen fram till jul' : 'håll igång i sommar'}</div>
       </div>
 
       <div className="login__card">
         {!team ? (
-          <form className="stack" onSubmit={handleSubmitCode}>
+          <form className="stack login__step" key="code" onSubmit={handleSubmitCode} noValidate>
             <div className="field">
               <label className="field__label" htmlFor="code">
                 Lag-kod
@@ -64,15 +204,21 @@ export function LoginScreen() {
                 autoCapitalize="characters"
                 autoComplete="off"
                 spellCheck={false}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'code-error' : undefined}
               />
             </div>
-            {error && <div className="login__error" style={{ color: 'var(--color-danger)' }}>{error}</div>}
+            {error && (
+              <div className="login__error" id="code-error" role="alert" style={{ color: 'var(--color-danger)' }}>
+                {error}
+              </div>
+            )}
             <button className="btn btn--primary btn--block" type="submit" disabled={!code.trim()}>
               Fortsätt
             </button>
           </form>
         ) : (
-          <div className="stack">
+          <div className="stack login__step" key={team.id}>
             <div className="row row--between">
               <div>
                 <div className="field__label">Välj ditt namn</div>
@@ -81,6 +227,7 @@ export function LoginScreen() {
               <button
                 className="btn btn--ghost btn--sm"
                 onClick={() => {
+                  stepChanged.current = true;
                   setSubmittedCode(null);
                   setCode('');
                   setAdding(false);
@@ -91,10 +238,18 @@ export function LoginScreen() {
             </div>
             <div className="name-grid">
               {members.map((p) => (
-                <button key={p.id} className="name-chip" onClick={() => login(p.id)}>
-                  <Avatar player={p} size="sm" />
-                  <span className="grow">{p.firstName}</span>
-                  {p.role === 'coach' && <span className="name-chip__role">Coach</span>}
+                <button
+                  key={p.id}
+                  className={`name-chip${p.role === 'coach' ? ' name-chip--coach' : ''}${chosenId === p.id ? ' name-chip--chosen' : ''}`}
+                  onClick={(e) => choose(p.id, e.currentTarget)}
+                >
+                  <span className="name-chip__avatar" aria-hidden>
+                    <Avatar player={p} size="sm" />
+                  </span>
+                  <span className="name-chip__text">
+                    <span className="name-chip__name">{p.firstName}</span>
+                    {p.role === 'coach' && <span className="name-chip__role">Coach</span>}
+                  </span>
                 </button>
               ))}
             </div>
@@ -113,7 +268,6 @@ export function LoginScreen() {
           </div>
         )}
       </div>
-
     </div>
   );
 }
@@ -130,6 +284,15 @@ function AddSelfForm({ team, members, onCancel }: { team: Team; members: Player[
   const [year, setYear] = useState<number | null>(years.length === 1 ? years[0] : null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.fromTo('.add-self > *', { autoAlpha: 0, y: 10 }, shown({ stagger: 0.05, duration: 0.3, ease: EASE.out }));
+    },
+    { scope: formRef },
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -156,7 +319,7 @@ function AddSelfForm({ team, members, onCancel }: { team: Team; members: Player[
   }
 
   return (
-    <form className="stack add-self" onSubmit={handleSubmit} noValidate>
+    <form className="stack add-self" ref={formRef} onSubmit={handleSubmit} noValidate>
       <div className="field__label">Lägg till dig i {team.name}</div>
       <div className="field">
         <label className="field__label" htmlFor="self-first">

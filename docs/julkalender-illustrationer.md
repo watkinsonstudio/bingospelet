@@ -3,11 +3,22 @@
 Promptar för att ta fram 24 illustrationer, en per lucka, i ett bildverktyg som
 ChatGPT, Gemini, Midjourney eller Canva.
 
-**Status:** alla 24 är framtagna i Canva (november 2026) och ligger i
-`src/assets/advent/lucka-01.webp` … `lucka-24.webp`. Vill du byta en bild: ta fram
-en ny med promptarna nedan och ersätt filen med samma namn. Lucka 10 gjordes om så
-att barnet håller bollen med båda händerna, och lucka 19–24 ber uttryckligen om
-olika barn så att det inte blir samma pojke på alla bilder.
+**Status:** de här Canva-bilderna (`lucka-01.webp` … `lucka-24.webp`) används inte
+längre. Den 30 november 2026 ersattes de av en hel serie från Gemini (Nano Banana):
+luckornas bilder, framsidor, julgran, tomten, märken och tomma lägen. Promptarna för
+den serien finns i [`bildpromptar-julkalender.md`](bildpromptar-julkalender.md).
+Promptarna nedan finns kvar som underlag om en lucka behöver en ny idé.
+
+Så hänger grafiken ihop i dag:
+
+1. Källbilderna ligger i `src/assets/advent/grafik/` (t.ex. `door-07.webp`, `mascot.webp`).
+2. `python3 scripts/prep-advent-grafik.py` friläggar dem och sparar färdiga bilder i
+   `src/assets/advent/ui/`. Skriptet kräver `pip install pillow numpy scipy`.
+3. Appen hämtar bilderna med namn via `src/data/adventImages.ts`
+   (`doorImage(7)`, `graphic('mascot-kick')`).
+
+Vill du byta en bild: gör en ny med promptarna i `bildpromptar-julkalender.md`, spara
+den med samma namn i `grafik/` och kör skriptet igen.
 
 Promptarna är på engelska eftersom bildverktygen oftast ger jämnare resultat då.
 Svenska fungerar också i ChatGPT och Gemini.
@@ -28,7 +39,7 @@ Svenska fungerar också i ChatGPT och Gemini.
 - **Bakgrund:** enfärgad ljus (krämvit) eller transparent. Inget landskap som fyller
   hela bilden; bilden visas liten (ungefär 90 × 90 px) i appen.
 - **Ingen text, inga siffror och ingen logga** i bilderna. Bildverktyg skriver text fel.
-- **Filnamn:** `lucka-01.png` … `lucka-24.png`. Skicka dem till mig, så lägger jag in dem.
+- **Filnamn:** `door-01` … `door-24` i `src/assets/advent/grafik/` (se Status ovan).
 
 ## Stil (läggs i början av varje prompt)
 

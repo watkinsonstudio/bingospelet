@@ -55,7 +55,10 @@ src/
   domain/        board, scoring, selectors  + scoring.test.ts
   state/         BingoProvider (React-context: inloggning, val, åtgärder)
   components/    AppBar, BottomNav, BingoBoard, Sheet, TaskSheet, m.fl.
-  screens/       Login, MinBricka, Lag, Topplista, Final, Coach
+  screens/       Login, MinBricka, Lag, Topplista, Final, Coach, Advent (Jul)
+  motion/        gsap.ts: gemensam GSAP-grund (kurvor, minska rörelse)
+  styles/        julkalenderns och rörelsernas stilmallar
+  assets/advent/ grafik/ (källbilder) → ui/ (frilagda, används i appen)
 supabase/        schema.sql + seed.sql (redo att koppla på)
 ```
 
@@ -104,9 +107,19 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
   (sula, tå-touch, sidoplanka …), ibland ett tips, och en animerad illustration.
   "I rad" betyder alltid utan att bollen nuddar marken, och delar som görs efter
   varandra skrivs ut med "sedan".
-- **Rörelse:** luckor som svänger upp, låsta luckor som skakar, konfetti och poäng
-  när en lucka klaras, snöfall och julgransljus som tänds ett i taget. Ren CSS utan
-  bibliotek, och avstängt för den som valt "minska rörelse" i sitt system.
+- **Rörelse (GSAP):** luckor som svänger upp, låsta luckor som skakar, konfetti och
+  poäng när en lucka klaras, julgransljus som tänds ett i taget, inloggningens entré
+  och mjuka flikbyten. Gemensam grund i `src/motion/gsap.ts`: importera alltid `gsap`,
+  `useGSAP`, `EASE` och `prefersReducedMotion` därifrån (inte direkt från `gsap`), så
+  registreras tilläggen en gång och kurvorna blir desamma överallt. Använd `useGSAP`
+  med `scope`, `contextSafe` i klickhändelser, och animera bara transform och
+  `autoAlpha`. Har användaren valt "minska rörelse" visas lägena direkt.
+- **Grafik:** källbilderna (gjorda i Gemini, se `docs/bildpromptar-julkalender.md`)
+  ligger i `src/assets/advent/grafik/`. `python3 scripts/prep-advent-grafik.py`
+  (kräver `pip install pillow numpy scipy`) friläggar dem och sparar färdiga WebP i
+  `src/assets/advent/ui/`. I koden slås de upp med namn via `src/data/adventImages.ts`
+  (`graphic('mascot-kick')`, `doorImage(7)`). Bilderna är frilagda med genomskinlig
+  bakgrund; dekorativa bilder får `alt=""`.
 - **Poäng:** Lätt 1p, Medel 2p, Svår 3p, plus **⭐ +1p** om luckan klaras samma dag som
   den öppnas. Det belönar att vara med varje dag.
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
@@ -115,18 +128,20 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **Ledartoppen:** ledarna klarar samma luckor och tävlar i en egen topplista för hela
   föreningen (fliken _Ledartoppen_ i Jul). Ledarnas luckor räknas inte i lagens granar
   eller topplistor.
-- **I december** öppnas appen direkt på julkalendern i stället för sommarbingons bricka.
-- **Coach:** under _Coach → Julkalendern_ kan man öppna alla luckor direkt för ett lag
-  (för att provköra eller låta laget komma ikapp).
-- **Provköra före december:** lägg till `?datum=2026-12-07` i adressen så beter sig
-  appen som om det vore 7 december. `?datum=idag` återgår till riktigt datum.
+- **I december** (till och med trettondedag jul) öppnas appen direkt på julkalendern i
+  stället för sommarbingons bricka. Inloggningen får tomten och julmönstret, och
+  _Jul_ står först i menyn längst ner.
+- **Coach:** under _Coach → Julkalendern_ finns brytaren _Öppna alla_ per lag (för att
+  provköra eller låta laget komma ikapp). Slås den av igen gäller en lucka om dagen;
+  det spelarna redan klarat ligger kvar.
+- **Testa ett datum:** lägg till `?datum=2026-12-07` i adressen så beter sig appen som
+  om det vore 7 december (julläge), `?datum=2026-07-10` ger sommarbingon och
+  `?datum=idag` återgår till riktigt datum. Valet sparas i fliken (sessionStorage)
+  tills du byter eller stänger den. I betan väljs testdatum i kalenderns huvud.
 
 Reglerna ligger som rena funktioner i `src/domain/advent.ts` och täcks av
 `src/domain/advent.test.ts`.
 
-<<<<<<< HEAD
-## Trupplistan
-=======
 ### Betaversion att dela med testare
 
 ```bash
@@ -146,8 +161,7 @@ tränarkollegor:
   som text och skickas tillbaka via sms, WhatsApp eller mejl.
 - Allt sparas bara i testarens egen webbläsare, separat från riktig data.
 
-## Koppla mot Supabase
->>>>>>> origin/claude/bold-cray-srfksr
+## Trupplistan
 
 Lag och spelare kommer från `src/data/roster.ts`, som är **autogenererad** från
 föreningens medlemsexport. Redigera den inte för hand. Så uppdateras den:
