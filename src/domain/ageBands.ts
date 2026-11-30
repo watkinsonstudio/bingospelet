@@ -32,6 +32,9 @@ export type BandLevels = readonly [easy: string, medium: string, hard: string];
 /** Alla 24 luckors nivåtexter för en åldersindelning. Nyckel = dag 1–24. */
 export type BandDoorTexts = Readonly<Record<number, BandLevels>>;
 
+/** Luckornas ingresser skrivna med språk som passar åldern. Nyckel = dag 1–24. */
+export type BandIntros = Readonly<Record<number, string>>;
+
 /** Indelning för en given ålder (år fyllda under kalenderåret). */
 export function ageBandForAge(age: number): AgeBandId {
   const band = AGE_BANDS.find((b) => age >= b.minAge && (b.maxAge === null || age <= b.maxAge));
