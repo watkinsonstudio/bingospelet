@@ -16,9 +16,10 @@ export function AppBar() {
   const clubTeams = db.teams.filter((t) => t.clubId === CLUB_ID);
   const showTeamSelect = isCoach && clubTeams.length > 1;
   // Veckoväljaren hör till bingon – julkalendern har sina egna luckor.
-  // Betan har ingen sommarbingo, så där behövs den aldrig.
+  // Betan har ingen sommarbingo, och i julsäsongen är bingon dold, så där
+  // behövs den aldrig.
   const { pathname } = useLocation();
-  const showWeeks = !BETA && pathname !== '/advent';
+  const showWeeks = !BETA && !isChristmasSeason() && pathname !== '/advent';
   const role = BETA ? 'Tränare' : 'Coach';
   // I julsäsongen (och i betan) bär märket kalenderns tomte.
   const tomte = useMascot('front');
