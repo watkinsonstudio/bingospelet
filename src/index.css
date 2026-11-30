@@ -2136,3 +2136,64 @@ textarea.input {
 .segmented button {
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
+
+/* Illustrationer från Canva: i luckbladet och på öppnade luckor */
+.door-art--photo {
+  width: 132px;
+  height: 132px;
+  background: #fbf8ea;
+  border-color: var(--color-border);
+}
+.door-art--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation:
+    photo-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    photo-float 3.4s ease-in-out 0.6s infinite;
+}
+@keyframes photo-in {
+  from {
+    transform: scale(0.6) rotate(-6deg);
+    opacity: 0;
+  }
+}
+@keyframes photo-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+.door__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fbf8ea;
+}
+.door--wide .door__img {
+  object-fit: contain;
+}
+.door__img ~ .door__title {
+  display: none;
+}
+.door--done .door__img ~ .door__day {
+  z-index: 1;
+  top: 2px;
+  left: 2px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1b1815;
+}
+.door--done .door__star {
+  z-index: 1;
+}
+.door--just-done .door__img {
+  animation: emoji-hop 0.8s ease-out 0.2s;
+}

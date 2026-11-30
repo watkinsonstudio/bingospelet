@@ -35,6 +35,7 @@ import { DoorSheet } from '../components/DoorSheet';
 import { IconCrown, IconLock } from '../components/icons';
 import { Celebration, CountUp, Snowfall, type CelebrationInfo } from '../components/motion';
 import { LEVEL_POINTS } from '../data/types';
+import { doorImage } from '../data/adventImages';
 
 // Luckornas placering i ett 5 × 5-rutnät (som bingobrickan). Lucka 24 är dubbelt
 // så bred, så 23 + 2 = 25 rutor. Ordningen är blandad, som i en riktig kalender.
@@ -237,10 +238,14 @@ export function AdventScreen() {
                 >
                   {entry ? (
                     <>
+                      {doorImage(day) ? (
+                        <img className="door__img" src={doorImage(day)!} alt="" aria-hidden />
+                      ) : (
+                        <span className="door__emoji" aria-hidden>
+                          {door.emoji}
+                        </span>
+                      )}
                       <span className="door__day">{day}</span>
-                      <span className="door__emoji" aria-hidden>
-                        {door.emoji}
-                      </span>
                       {day === ADVENT_DAYS && <span className="door__title">{door.title}</span>}
                       {isOnTime(entry, year) && (
                         <span className="door__star" aria-hidden>

@@ -1,8 +1,13 @@
 # Bildpromptar till julkalendern
 
 Promptar för att ta fram 24 illustrationer, en per lucka, i ett bildverktyg som
-ChatGPT, Gemini, Midjourney eller Canva. Bilderna ersätter de enkla streckfigurerna
-som visas i luckbladet idag.
+ChatGPT, Gemini, Midjourney eller Canva.
+
+**Status:** alla 24 är framtagna i Canva (november 2026) och ligger i
+`src/assets/advent/lucka-01.webp` … `lucka-24.webp`. Vill du byta en bild: ta fram
+en ny med promptarna nedan och ersätt filen med samma namn. Lucka 10 gjordes om så
+att barnet håller bollen med båda händerna, och lucka 19–24 ber uttryckligen om
+olika barn så att det inte blir samma pojke på alla bilder.
 
 Promptarna är på engelska eftersom bildverktygen oftast ger jämnare resultat då.
 Svenska fungerar också i ChatGPT och Gemini.

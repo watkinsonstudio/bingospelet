@@ -6,6 +6,7 @@ import { IconCheck, IconClose, IconLock, IconUndo } from './icons';
 import { BETA } from '../beta/config';
 import { DoorFeedback } from '../beta/DoorFeedback';
 import { getExerciseArt } from './exerciseArt';
+import { doorImage } from '../data/adventImages';
 
 const PLACE_LABEL: Record<AdventPlace, string> = {
   inne: '🏠 Inne',
@@ -110,12 +111,18 @@ export function DoorSheet({
       ) : (
         <>
           <div className="door-top">
-            <div
-              className={`door-art door-art--${door.art ? ART_MOTION[door.art] ?? 'pulse' : 'emoji'}`}
-              aria-hidden
-            >
-              {(door.art && getExerciseArt(door.art)) || <span className="door-art__emoji">{door.emoji}</span>}
-            </div>
+            {doorImage(door.day) ? (
+              <div className="door-art door-art--photo" aria-hidden>
+                <img src={doorImage(door.day)!} alt="" width={200} height={200} />
+              </div>
+            ) : (
+              <div
+                className={`door-art door-art--${door.art ? ART_MOTION[door.art] ?? 'pulse' : 'emoji'}`}
+                aria-hidden
+              >
+                {(door.art && getExerciseArt(door.art)) || <span className="door-art__emoji">{door.emoji}</span>}
+              </div>
+            )}
             <p className="door-intro">{door.intro}</p>
           </div>
           <div className="row" style={{ flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
