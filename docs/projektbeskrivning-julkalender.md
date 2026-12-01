@@ -557,6 +557,10 @@ självregistrering, migrering och personliga koder (ca 90 testfall).
 
 ## 12. Från fotbollsklubb till dansskola
 
+> **Fortsättning:** beslut, öppna frågor och en byggplan för dansskolans variant finns i
+> ett eget dokument, [dansskola-variant.md](dansskola-variant.md). Det går före det
+> här avsnittet där de skiljer sig åt (t.ex. ingen Vuxentopp, en Ledartopp för personalen).
+
 ### 12.1 Vad som går att återanvända rakt av
 
 - Hela kalendermotorn: luckor som öppnas per dag, låsning, klara i efterhand,
