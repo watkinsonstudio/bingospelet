@@ -23,9 +23,9 @@ export const BAND_A14_15: BandDoorTexts = {
   ],
   8: ['75 hopp', '200 hopp', '400 hopp'],
   9: [
-    'Gör en finta du kan 5 gånger per fot',
-    'Lär dig en ny finta och gör den 10 gånger per fot i fart',
-    'Kombinera två fintor i fart förbi en stol, 5 gånger per fot',
+    'Gör en fint du kan 5 gånger per fot',
+    'Lär dig en ny fint och gör den 10 gånger per fot i fart',
+    'Kombinera två fintar i fart förbi en stol, 5 gånger per fot',
   ],
   10: ['5 korrekta inkast', 'Kasta 13 meter med rätt teknik', 'Kasta 17 meter eller längre, korrekt'],
   11: [
@@ -91,8 +91,8 @@ export const BAND_A14_15: BandDoorTexts = {
   ],
   24: [
     '10 jongleringar + 50 tå-touchar + 45 sekunder planka',
-    '40 jongleringar + en finta per fot + 90 sekunder planka',
-    '75 jongleringar + två fintor i rad + 120 sekunder planka',
+    '40 jongleringar + en fint per fot + 90 sekunder planka',
+    '75 jongleringar + två fintar i rad + 120 sekunder planka',
   ],
 };
 

@@ -19,9 +19,9 @@ export const BAND_A10_11: BandDoorTexts = {
   ],
   8: ['30 hopp', '100 hopp', '200 hopp (eller 2 minuter non-stop)'],
   9: [
-    'Lär dig en ny finta',
-    'Gör fintan 5 gånger per fot',
-    'Gör fintan i fart förbi en "försvarare" (en stol), 3 gånger per fot',
+    'Lär dig en ny fint',
+    'Gör finten 5 gånger per fot',
+    'Gör finten i fart förbi en "försvarare" (en stol), 3 gånger per fot',
   ],
   10: ['5 korrekta inkast', 'Kasta 8 meter med rätt teknik', 'Kasta 12 meter eller längre, korrekt'],
   11: [
@@ -79,8 +79,8 @@ export const BAND_A10_11: BandDoorTexts = {
   ],
   24: [
     '3 jongleringar + 20 tå-touchar + 20 sekunder planka',
-    '12 jongleringar + en finta per fot + 40 sekunder planka',
-    '20 jongleringar + två fintor i rad + 60 sekunder planka',
+    '12 jongleringar + en fint per fot + 40 sekunder planka',
+    '20 jongleringar + två fintar i rad + 60 sekunder planka',
   ],
 };
 
@@ -94,7 +94,7 @@ export const BAND_A10_11_INTROS: BandIntros = {
   6: 'Ställ upp en skog av "granar": flaskor, skor eller koner. Dribbla dig igenom utan att fälla någon.',
   7: 'Nissarna springer tyst och snabbt. Sula bollen fram och tillbaka, eller växla fötter ovanpå den.',
   8: 'Renarna måste vara starka i benen för att dra släden. Hopprep eller hoppa på stället.',
-  9: 'Bryt av som en pepparkaka! Lär dig en finta, till exempel en överstegsfinta eller en Cruyff-vändning.',
+  9: 'Bryt av som en pepparkaka! Lär dig en fint, till exempel en överstegsfinta eller en Cruyff-vändning.',
   10: 'Inkast med vantar och vinterjacka är svårare än det låter. Båda fötterna i marken!',
   11: 'Ställ upp en kartong som mål. Varje träff är ett paket under granen.',
   12: 'Inga mål görs på tom mage. Den här luckan handlar om mat, vatten och sömn, kroppens bränsle.',

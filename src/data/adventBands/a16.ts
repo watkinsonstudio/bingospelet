@@ -7,7 +7,7 @@ export const BAND_A16: BandDoorTexts = {
   3: ['Planka i 60 sekunder', 'Planka i 90 sekunder', 'Planka 120 sekunder + sidoplanka 45 sekunder per sida'],
   4: [
     'Visa en övning för någon hemma och gör den ihop',
-    'Lär någon en finta eller ett tillslag på 10 minuter',
+    'Lär någon en fint eller ett tillslag på 10 minuter',
     'Håll ett eget 20-minuterspass för barn, syskon eller kompisar',
   ],
   5: [
@@ -27,9 +27,9 @@ export const BAND_A16: BandDoorTexts = {
   ],
   8: ['100 hopp', '300 hopp', '500 hopp (eller 5 minuter non-stop)'],
   9: [
-    'Lär dig en ny finta med båda fötterna',
-    'Gör fintan 10 gånger per fot i fart',
-    'Två fintor i rad förbi en stol, 5 gånger per fot i full fart',
+    'Lär dig en ny fint med båda fötterna',
+    'Gör finten 10 gånger per fot i fart',
+    'Två fintar i rad förbi en stol, 5 gånger per fot i full fart',
   ],
   10: ['10 korrekta inkast', 'Kasta 15 meter med rätt teknik', 'Kasta 20 meter eller längre, korrekt'],
   11: [
@@ -95,8 +95,8 @@ export const BAND_A16: BandDoorTexts = {
   ],
   24: [
     '15 jongleringar + 50 tå-touchar + 60 sekunder planka',
-    '50 jongleringar + en finta per fot i fart + 90 sekunder planka',
-    '100 jongleringar + två fintor i rad + 120 s planka + 45 s sidoplanka/sida',
+    '50 jongleringar + en fint per fot i fart + 90 sekunder planka',
+    '100 jongleringar + två fintar i rad + 120 s planka + 45 s sidoplanka/sida',
   ],
 };
 
@@ -110,7 +110,7 @@ export const BAND_A16_INTROS: BandIntros = {
   6: 'Ställ upp en skog av granar: flaskor, skor eller koner. Dribbla dig igenom utan att fälla någon. Riktiga granar avråds, de barrar.',
   7: 'Nissarna rör sig tyst och snabbt, till skillnad från de flesta mittbackar. Sula bollen fram och tillbaka, eller växla fötter ovanpå den.',
   8: 'Renarna drar släden jorden runt på en natt, så benen måste hålla. Dina behöver bara klara ett hopprep, eller hopp på stället.',
-  9: 'Bryt av som en pepparkaka, fast i höften och inte i ljumsken. Lär dig en finta, till exempel en överstegsfinta eller en Cruyff-vändning.',
+  9: 'Bryt av som en pepparkaka, fast i höften och inte i ljumsken. Lär dig en fint, till exempel en överstegsfinta eller en Cruyff-vändning.',
   10: 'Inkast i vantar och vinterjacka är svårare än det låter, och domaren i division 8 ser allt. Båda fötterna i marken, bollen bakom huvudet.',
   11: 'Ställ upp en kartong som mål. Varje träff är ett paket under granen, varje miss ett samtal med den som äger vasen.',
   12: 'Inga mål görs på tom mage, och inga på fyra timmars sömn heller. Den här luckan handlar om bränsle och sömn, även om barnen eller jobbet har andra planer.',

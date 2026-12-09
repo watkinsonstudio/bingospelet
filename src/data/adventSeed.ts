@@ -94,7 +94,7 @@ const DOORS: DoorDef[] = [
     art: 'Lär ut',
     intro: 'Den bästa julklappen är den man ger. Lär någon hemma något du kan.',
     howTo: [
-      'Välj något du kan, till exempel jonglering, en finta eller en passningsövning.',
+      'Välj något du kan, till exempel jonglering, en fint eller en passningsövning.',
       'Visa först, förklara sedan och låt den andra prova. Peppa!',
       'Luckan är klar när den andra har provat själv.',
     ],
@@ -171,7 +171,7 @@ const DOORS: DoorDef[] = [
   {
     day: 9,
     emoji: '🍪',
-    title: 'Pepparkaksfintan',
+    title: 'Pepparkaksfinten',
     place: 'inne',
     art: 'VM-finta',
     intro: 'Lura försvararen så att den går sönder som en pepparkaka!',
@@ -181,9 +181,9 @@ const DOORS: DoorDef[] = [
       'Börja långsamt. Öka farten när rörelsen sitter.',
     ],
     levels: [
-      'Lär dig en ny finta och visa den för någon',
-      'Gör fintan 5 gånger med varje fot, i fart',
-      'Gör två olika fintor direkt efter varandra förbi en "försvarare" (en stol), 5 gånger',
+      'Lär dig en ny fint och visa den för någon',
+      'Gör finten 5 gånger med varje fot, i fart',
+      'Gör två olika fintar direkt efter varandra förbi en "försvarare" (en stol), 5 gånger',
     ],
   },
   {
@@ -425,12 +425,12 @@ const DOORS: DoorDef[] = [
     howTo: [
       'Tre delar som du gör efter varandra, en i taget. Du får vila mellan delarna, men gör alla tre samma dag.',
       'Jongleringen ska vara i rad. Tappar du börjar du om på jongleringen, inte på hela finalen.',
-      'Fintorna gör du förbi en stol eller en sko. Plankan håller du hela tiden utan att släppa.',
+      'Fintarna gör du förbi en stol eller en sko. Plankan håller du hela tiden utan att släppa.',
     ],
     levels: [
       '10 jongleringar i rad, sedan 20 tå-touchar, sedan 30 sekunder planka',
-      '25 jongleringar i rad, sedan en finta med varje fot, sedan 60 sekunder planka',
-      '50 jongleringar i rad, sedan två olika fintor direkt efter varandra, sedan 90 sekunder planka',
+      '25 jongleringar i rad, sedan en fint med varje fot, sedan 60 sekunder planka',
+      '50 jongleringar i rad, sedan två olika fintar direkt efter varandra, sedan 90 sekunder planka',
     ],
   },
 ];
