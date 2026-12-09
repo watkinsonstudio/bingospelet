@@ -10,7 +10,7 @@ export const BAND_A7: BandDoorTexts = {
   6: ['Dribbla runt 3 granar', 'Dribbla runt 5 granar', 'Dribbla runt 5 granar, fram och tillbaka'],
   7: ['Dra bollen fram och tillbaka 10 gånger', 'Dra bollen fram och tillbaka i 30 sekunder', 'Byt fot ovanpå bollen 10 gånger i rad'],
   8: ['10 hopp', '20 hopp', '40 hopp'],
-  9: ['Lär dig en finta. En vuxen får hjälpa', 'Gör fintan 3 gånger med varje fot', 'Finta förbi en stol 5 gånger'],
+  9: ['Lär dig en fint. En vuxen får hjälpa', 'Gör finten 3 gånger med varje fot', 'Finta förbi en stol 5 gånger'],
   10: ['3 inkast med bollen bakom huvudet', '5 rätta inkast med fötterna i marken', 'Kasta 5 meter med rätt inkast'],
   11: ['3 av 10 i kartongen från 2 meter', '5 av 10 i kartongen från 2 meter', '5 av 10 i kartongen från 4 meter'],
   12: ['Ät frukost 3 dagar i rad', 'Ät frukost och en frukt varje dag i 3 dagar', 'Hjälp en vuxen att laga middag'],
@@ -27,7 +27,7 @@ export const BAND_A7: BandDoorTexts = {
   23: ['Hitta på en egen julövning', 'Gör din övning i 5 minuter', 'Rita din övning så att du kan visa laget efter jul'],
   24: [
     '2 jongleringar (studs okej) + 10 tånudd + planka 10 sekunder',
-    '3 jongleringar + en finta per fot + planka 20 sekunder',
+    '3 jongleringar + en fint per fot + planka 20 sekunder',
     '5 jongleringar + finta förbi en stol + planka 30 sekunder',
   ],
 };
@@ -42,7 +42,7 @@ export const BAND_A7_INTROS: BandIntros = {
   6: 'Ställ upp skor eller flaskor. Det är granar! Dribbla mellan dem. Försök att inte välta någon.',
   7: 'Nissar har snabba fötter. Dra bollen fram och tillbaka med foten. Eller byt fot ovanpå den.',
   8: 'Renar har starka ben. Hoppa hopprep eller hoppa på stället, som en ren!',
-  9: 'Lura som en tomte! En finta är när du låtsas gå åt ett håll och går åt det andra.',
+  9: 'Lura som en tomte! En fint är när du låtsas gå åt ett håll och går åt det andra.',
   10: 'Kasta in med vantar och jacka. Bollen bakom huvudet, med båda händerna. Fötterna stannar i marken!',
   11: 'Ställ upp en kartong. Det är målet! Varje träff är ett paket under granen.',
   12: 'Tomten äter gröt för att orka. Du behöver också mat och sömn för att spela bra.',

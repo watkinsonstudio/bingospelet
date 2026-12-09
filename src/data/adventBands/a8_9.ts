@@ -23,9 +23,9 @@ export const BAND_A8_9: BandDoorTexts = {
   ],
   8: ['20 hopp', '50 hopp', '100 hopp'],
   9: [
-    'Lär dig en ny finta',
-    'Gör fintan 3 gånger med varje fot',
-    'Gör fintan förbi en stol 5 gånger',
+    'Lär dig en ny fint',
+    'Gör finten 3 gånger med varje fot',
+    'Gör finten förbi en stol 5 gånger',
   ],
   10: [
     '3 inkast med båda fötterna i marken',
@@ -99,8 +99,8 @@ export const BAND_A8_9: BandDoorTexts = {
   ],
   24: [
     '3 jongleringar (studs okej) + 10 tå-touchar + 15 sekunder planka',
-    '6 jongleringar + en finta per fot + 30 sekunder planka',
-    '10 jongleringar + fintan förbi en stol + 45 sekunder planka',
+    '6 jongleringar + en fint per fot + 30 sekunder planka',
+    '10 jongleringar + finten förbi en stol + 45 sekunder planka',
   ],
 };
 
@@ -114,7 +114,7 @@ export const BAND_A8_9_INTROS: BandIntros = {
   6: 'Ställ upp en skog av granar: flaskor, skor eller koner. Dribbla mellan dem utan att välta någon!',
   7: 'Nissar har snabba fötter. Sula bollen: dra den fram och tillbaka med undersidan av foten.',
   8: 'Renarna har starka ben så att de orkar dra släden. Hoppa hopprep eller hoppa på stället.',
-  9: 'En finta lurar den som försvarar. Testa en Cruyff: dra bollen bakom ditt andra ben och vänd!',
+  9: 'En fint lurar den som försvarar. Testa en Cruyff: dra bollen bakom ditt andra ben och vänd!',
   10: 'Gör inkast med vantar och jacka på! Bollen ska kastas bakom huvudet. Båda fötterna i marken.',
   11: 'Ställ upp en kartong som mål. Varje träff är ett paket under granen!',
   12: 'Ingen gör mål på tom mage. Den här luckan handlar om mat, vatten och sömn.',

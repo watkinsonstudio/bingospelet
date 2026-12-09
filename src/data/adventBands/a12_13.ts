@@ -15,9 +15,9 @@ export const BAND_A12_13: BandDoorTexts = {
   7: ['Sula fram och tillbaka i 30 sekunder', '1 minut utan att tappa bollen', '1 minut och byt fot vid varje touch'],
   8: ['50 hopp', '150 hopp', '300 hopp (eller 3 minuter non-stop)'],
   9: [
-    'Lär dig en ny finta',
-    'Gör fintan 5 gånger per fot i fart',
-    'Kombinera två fintor förbi en "försvarare" (en stol)',
+    'Lär dig en ny fint',
+    'Gör finten 5 gånger per fot i fart',
+    'Kombinera två fintar förbi en "försvarare" (en stol)',
   ],
   10: ['5 korrekta inkast', 'Kasta 10 meter med rätt teknik', 'Kasta 13 meter eller längre, korrekt'],
   11: ['3 av 10 i kartongen från 4 meter', '6 av 10 i kartongen från 5 meter', '8 av 10 i kartongen från 7 meter'],
@@ -71,8 +71,8 @@ export const BAND_A12_13: BandDoorTexts = {
   ],
   24: [
     '5 jongleringar + 20 tå-touchar + 30 sekunder planka',
-    '25 jongleringar + en finta per fot + 60 sekunder planka',
-    '50 jongleringar + två fintor i rad + 90 sekunder planka',
+    '25 jongleringar + en fint per fot + 60 sekunder planka',
+    '50 jongleringar + två fintar i rad + 90 sekunder planka',
   ],
 };
 
@@ -95,7 +95,7 @@ export const BAND_A12_13_INTROS: BandIntros = {
   8:
     'Renarna drar en släde jorden runt på en natt. Då klarar du väl några hundra hopp? Hopprep eller hoppa på stället.',
   9:
-    'Bryt av som en pepparkaka! Lär dig en finta, till exempel en överstegsfinta eller en Cruyff-vändning.',
+    'Bryt av som en pepparkaka! Lär dig en fint, till exempel en överstegsfinta eller en Cruyff-vändning.',
   10:
     'Inkast med vantar och vinterjacka är svårare än det låter. Båda fötterna i marken!',
   11:
