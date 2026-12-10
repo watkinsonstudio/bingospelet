@@ -198,8 +198,8 @@ const DOORS: DoorDef[] = [
       'Kasta över huvudet med båda händerna samtidigt.',
       'Båda fötterna ska vara i marken när du släpper bollen. Annars räknas det inte.',
     ],
-    tip: '10 meter är ungefär 13 stora kliv.',
-    levels: ['5 korrekta inkast', 'Kasta 10 meter med rätt teknik', 'Kasta 15 meter eller längre med rätt teknik'],
+    tip: 'Lägg en vante eller en sko där bollen landar. Den är ditt mål resten av luckan.',
+    levels: ['Kasta så långt du kan med rätt teknik. Markera var bollen landar', 'Kasta lika långt två gånger till', 'Slå ditt längsta kast, med rätt teknik'],
   },
   {
     day: 11,

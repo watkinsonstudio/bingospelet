@@ -11,7 +11,7 @@ export const BAND_A7: BandDoorTexts = {
   7: ['Dra bollen fram och tillbaka 10 gånger', 'Dra bollen fram och tillbaka i 30 sekunder', 'Byt fot ovanpå bollen 10 gånger i rad'],
   8: ['10 hopp', '20 hopp', '40 hopp'],
   9: ['Lär dig en fint. En vuxen får hjälpa', 'Gör finten 3 gånger med varje fot', 'Finta förbi en stol 5 gånger'],
-  10: ['3 inkast med bollen bakom huvudet', '5 rätta inkast med fötterna i marken', 'Kasta 5 meter med rätt inkast'],
+  10: ['Kasta så långt du kan med rätt inkast. Lägg en vante där bollen landar', 'Kasta till vanten två gånger till', 'Kasta längre än vanten'],
   11: ['3 av 10 i kartongen från 2 meter', '5 av 10 i kartongen från 2 meter', '5 av 10 i kartongen från 4 meter'],
   12: ['Ät frukost 3 dagar i rad', 'Ät frukost och en frukt varje dag i 3 dagar', 'Hjälp en vuxen att laga middag'],
   13: ['Gå 10 minuter med reflex och en vuxen', 'Gå 20 minuter med reflex och en vuxen', 'Jogga 500 meter med reflex och en vuxen'],

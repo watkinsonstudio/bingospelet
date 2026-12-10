@@ -31,7 +31,7 @@ export const BAND_A16: BandDoorTexts = {
     'Gör finten 10 gånger per fot i fart',
     'Två fintar i rad förbi en stol, 5 gånger per fot i full fart',
   ],
-  10: ['10 korrekta inkast', 'Kasta 15 meter med rätt teknik', 'Kasta 20 meter eller längre, korrekt'],
+  10: ['Kasta så långt du kan med rätt teknik. Markera var bollen landar', 'Kasta lika långt två gånger till', 'Slå ditt längsta kast, med rätt teknik'],
   11: [
     '5 av 10 i kartongen från 7 meter',
     '7 av 10 i kartongen från 9 meter',

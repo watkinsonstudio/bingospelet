@@ -28,9 +28,9 @@ export const BAND_A8_9: BandDoorTexts = {
     'Gör finten förbi en stol 5 gånger',
   ],
   10: [
-    '3 inkast med båda fötterna i marken',
-    '5 rätta inkast i rad',
-    'Kasta ett rätt inkast 8 meter',
+    'Kasta så långt du kan med rätt inkast. Lägg en vante där bollen landar',
+    'Kasta lika långt två gånger till',
+    'Slå ditt längsta kast',
   ],
   11: [
     '3 av 10 i kartongen från 3 meter',
