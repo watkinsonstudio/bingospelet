@@ -66,7 +66,7 @@ const DOORS: DoorDef[] = [
       'En tå-touch är en nudd med en fot. Höger plus vänster blir alltså 2.',
     ],
     tip: 'Be någon ta tiden, eller ställ en timer på en mobil.',
-    levels: ['50 tå-touchar', '100 tå-touchar på under 1 minut', '200 tå-touchar på under 2 minuter'],
+    levels: ['50 tå-touchar', 'Gör tå-touchar i 1 minut och räkna hur många du hinner', 'Gör en minut till och slå ditt resultat'],
   },
   {
     day: 3,
@@ -116,7 +116,7 @@ const DOORS: DoorDef[] = [
       'Passa mot en vägg (fråga en vuxen först), en vält soffa eller en trappa ute, och ta emot returen.',
       'Bara svaga foten, både när du passar och när du tar emot. Ett pass räknas när du fått kontroll på returen.',
     ],
-    levels: ['20 pass med svaga foten', '40 pass med svaga foten', '60 pass med svaga foten på under 2 minuter'],
+    levels: ['20 pass med svaga foten', '40 pass med svaga foten', 'Räkna dina pass på 1 minut. Slå det sedan i ett nytt försök'],
   },
   {
     day: 6,
@@ -133,7 +133,7 @@ const DOORS: DoorDef[] = [
     levels: [
       '5 granar, fram och tillbaka',
       '8 granar fram och tillbaka, använd båda fötterna',
-      '8 granar fram och tillbaka på under 20 sekunder',
+      'Ta tid på 8 granar fram och tillbaka. Slå sedan din tid',
     ],
   },
   {
@@ -210,10 +210,10 @@ const DOORS: DoorDef[] = [
     intro: 'Varje träff är ett paket under granen.',
     howTo: [
       'Mål: en kartong, en hink eller två skor med en meter emellan.',
-      'Skjut från ungefär 5 meter (7 stora kliv). På svår nivå 7 meter (10 kliv).',
+      'Stå på samma ställe varje gång, så att du kan jämföra dina försök.',
       'Ta 10 skott och räkna hur många som går in.',
     ],
-    levels: ['3 av 10 i mål', '6 av 10 i mål', '8 av 10 i mål från 7 meter'],
+    levels: ['Ta 10 skott från 5 meter och räkna träffarna', 'Ta 10 skott till. Träffa minst lika många igen', 'Slå ditt bästa antal träffar'],
   },
   {
     day: 12,

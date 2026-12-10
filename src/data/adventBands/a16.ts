@@ -3,23 +3,15 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 // Julkalenderns nivåtexter för 16 år och äldre. [Lätt, Medel, Svår] per dag.
 export const BAND_A16: BandDoorTexts = {
   1: ['15 jongleringar i rad', '50 jongleringar i rad', '100 jongleringar i rad'],
-  2: ['100 tå-touchar', '150 tå-touchar på under 1 minut', '300 tå-touchar på under 2 minuter'],
+  2: ['100 tå-touchar', 'Gör tå-touchar i 1 minut och räkna hur många du hinner', 'Gör en minut till och slå ditt resultat'],
   3: ['Planka i 60 sekunder', 'Planka i 90 sekunder', 'Planka 120 sekunder + sidoplanka 45 sekunder per sida'],
   4: [
     'Visa en övning för någon hemma och gör den ihop',
     'Lär någon en fint eller ett tillslag på 10 minuter',
     'Håll ett eget 20-minuterspass för barn, syskon eller kompisar',
   ],
-  5: [
-    '50 pass med svaga foten',
-    '100 pass med svaga foten på under 3 minuter',
-    '30 direktpass i rad med svaga foten utan att tappa bollen',
-  ],
-  6: [
-    'Slalom genom 8 granar, fram och tillbaka',
-    '8 granar på under 10 sekunder, 1 meter mellan granarna',
-    '8 granar fram och tillbaka på under 20 sekunder, bara svaga foten',
-  ],
+  5: ['50 pass med svaga foten', 'Räkna dina pass på 1 minut. Slå det sedan i ett nytt försök', 'Räkna hur många direktpass i rad du klarar. Slå det sedan i ett nytt försök'],
+  6: ['Slalom genom 8 granar, fram och tillbaka', 'Ta tid på ett varv. Slå sedan din tid', 'Bara svaga foten: ta tid på ett varv. Slå sedan din tid'],
   7: [
     '1 minut sulning fram och tillbaka, båda fötterna',
     '2 minuter sulning, byt fot vid varje touch',
@@ -32,11 +24,7 @@ export const BAND_A16: BandDoorTexts = {
     'Två fintar i rad förbi en stol, 5 gånger per fot i full fart',
   ],
   10: ['Kasta så långt du kan med rätt teknik. Markera var bollen landar', 'Kasta lika långt två gånger till', 'Slå ditt längsta kast, med rätt teknik'],
-  11: [
-    '5 av 10 i kartongen från 7 meter',
-    '7 av 10 i kartongen från 9 meter',
-    '6 av 10 i kartongen från 9 meter med svaga foten',
-  ],
+  11: ['Ta 10 skott från 8 meter och räkna träffarna', 'Ta 10 skott till. Träffa minst lika många igen', 'Slå ditt bästa antal träffar'],
   12: [
     'Ät frukost och drick 6 glas vatten om dagen, 3 dagar i rad',
     'Sov minst 7 timmar 3 nätter i rad',

@@ -3,19 +3,15 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 // Julkalenderns nivåtexter för 14–15 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A14_15: BandDoorTexts = {
   1: ['10 jongleringar i rad', '40 jongleringar i rad', '75 jongleringar i rad'],
-  2: ['100 tå-touchar', '100 tå-touchar på under 1 minut', '200 tå-touchar på under 90 sekunder'],
+  2: ['100 tå-touchar', 'Gör tå-touchar i 1 minut och räkna hur många du hinner', 'Gör en minut till och slå ditt resultat'],
   3: ['Planka i 45 sekunder', 'Planka i 90 sekunder', 'Planka i 120 sekunder'],
   4: [
     'Visa och förklara en övning för någon i familjen',
     'Håll ett 10-minuterspass för syskon eller kompisar',
     'Planera och håll ett 20-minuterspass med 3 övningar för yngre barn',
   ],
-  5: ['40 pass med svaga foten', '60 pass med svaga foten på 2 minuter', '20 direktpass i rad med svaga foten'],
-  6: [
-    'Slalom genom 8 granar, båda fötter',
-    '8 granar på under 12 sekunder',
-    '8 granar fram och tillbaka på under 20 sekunder',
-  ],
+  5: ['40 pass med svaga foten', 'Räkna dina pass på 1 minut. Slå det sedan i ett nytt försök', 'Räkna hur många direktpass i rad du klarar. Slå det sedan i ett nytt försök'],
+  6: ['Slalom genom 8 granar, båda fötter', 'Ta tid på 8 granar fram och tillbaka. Slå sedan din tid', 'Bara svaga foten: ta tid på ett varv. Slå sedan din tid'],
   7: [
     'Sula fram och tillbaka i 1 minut',
     '1 minut och byt fot vid varje touch',
@@ -28,11 +24,7 @@ export const BAND_A14_15: BandDoorTexts = {
     'Kombinera två fintar i fart förbi en stol, 5 gånger per fot',
   ],
   10: ['Kasta så långt du kan med rätt teknik. Markera var bollen landar', 'Kasta lika långt två gånger till', 'Slå ditt längsta kast, med rätt teknik'],
-  11: [
-    '5 av 10 i kartongen från 6 meter',
-    '6 av 10 i kartongen från 8 meter',
-    '7 av 10 i kartongen från 9 meter',
-  ],
+  11: ['Ta 10 skott från 7 meter och räkna träffarna', 'Ta 10 skott till. Träffa minst lika många igen', 'Slå ditt bästa antal träffar'],
   12: [
     'Ät frukost 5 dagar i rad',
     'Drick 6 glas vatten och sov minst 9 timmar, 3 dagar i rad',
