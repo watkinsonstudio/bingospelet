@@ -3,7 +3,7 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 // Julkalenderns nivåtexter för 7 år och yngre. [Lätt, Medel, Svår] per dag.
 export const BAND_A7: BandDoorTexts = {
   1: ['2 jongleringar. Bollen får studsa emellan', '3 jongleringar i rad', '5 jongleringar i rad'],
-  2: ['Nudda bollen med tån 20 gånger', 'Nudda bollen med tån 40 gånger', 'Nudda bollen med tån 60 gånger på 1 minut'],
+  2: ['Nudda bollen med tån 20 gånger', 'Nudda bollen med tån 40 gånger', 'Räkna hur många gånger du hinner nudda på 1 minut. Försök sedan slå det'],
   3: ['Planka i 10 sekunder', 'Planka i 20 sekunder', 'Planka i 30 sekunder'],
   4: ['Visa en vuxen hur du sparkar', 'Lär någon hemma något du kan med bollen', 'Var tränare för familjen i 5 minuter'],
   5: ['10 pass med svaga foten', '20 pass med svaga foten', '30 pass med svaga foten'],
@@ -11,8 +11,8 @@ export const BAND_A7: BandDoorTexts = {
   7: ['Dra bollen fram och tillbaka 10 gånger', 'Dra bollen fram och tillbaka i 30 sekunder', 'Byt fot ovanpå bollen 10 gånger i rad'],
   8: ['10 hopp', '20 hopp', '40 hopp'],
   9: ['Lär dig en fint. En vuxen får hjälpa', 'Gör finten 3 gånger med varje fot', 'Finta förbi en stol 5 gånger'],
-  10: ['3 inkast med bollen bakom huvudet', '5 rätta inkast med fötterna i marken', 'Kasta 5 meter med rätt inkast'],
-  11: ['3 av 10 i kartongen från 2 meter', '5 av 10 i kartongen från 2 meter', '5 av 10 i kartongen från 4 meter'],
+  10: ['Kasta så långt du kan med rätt inkast. Lägg en vante där bollen landar', 'Kasta till vanten två gånger till', 'Kasta längre än vanten'],
+  11: ['Ta 10 skott från 2 meter och räkna träffarna', 'Ta 10 skott till. Träffa lika många igen', 'Träffa fler än första gången'],
   12: ['Ät frukost 3 dagar i rad', 'Ät frukost och en frukt varje dag i 3 dagar', 'Hjälp en vuxen att laga middag'],
   13: ['Gå 10 minuter med reflex och en vuxen', 'Gå 20 minuter med reflex och en vuxen', 'Jogga 500 meter med reflex och en vuxen'],
   14: ['Titta på ett fotbollsklipp och härma en rörelse', 'Be en vuxen filma när du tränar. Titta tillsammans', 'Se 15 minuter av en match. Berätta 2 saker du såg'],

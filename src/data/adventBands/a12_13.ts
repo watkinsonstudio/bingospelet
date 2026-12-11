@@ -3,15 +3,15 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 // Julkalenderns nivåtexter för 12–13 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A12_13: BandDoorTexts = {
   1: ['5 jongleringar i rad', '25 jongleringar i rad', '50 jongleringar i rad'],
-  2: ['50 tå-touchar', '100 tå-touchar på under 1 minut', '200 tå-touchar på under 2 minuter'],
+  2: ['50 tå-touchar', 'Gör tå-touchar i 1 minut och räkna hur många du hinner', 'Gör en minut till och slå ditt resultat'],
   3: ['Planka i 30 sekunder', 'Planka i 60 sekunder', 'Planka 90 sekunder + sidoplanka 30 sekunder per sida'],
   4: [
     'Visa en övning för någon i familjen',
     'Lär någon hemma en övning tills hen klarar den själv',
     'Håll ett eget 10-minuterspass för syskon eller kompisar',
   ],
-  5: ['20 pass med svaga foten', '40 pass med svaga foten', '60 pass med svaga foten på 2 minuter'],
-  6: ['Slalom genom 5 granar', 'Slalom genom 8 granar, båda fötter', '8 granar på under 12 sekunder'],
+  5: ['20 pass med svaga foten', '40 pass med svaga foten', 'Räkna dina pass på 1 minut. Slå det sedan i ett nytt försök'],
+  6: ['Slalom genom 5 granar', 'Slalom genom 8 granar, båda fötter', 'Ta tid på 8 granar fram och tillbaka. Slå sedan din tid'],
   7: ['Sula fram och tillbaka i 30 sekunder', '1 minut utan att tappa bollen', '1 minut och byt fot vid varje touch'],
   8: ['50 hopp', '150 hopp', '300 hopp (eller 3 minuter non-stop)'],
   9: [
@@ -19,8 +19,8 @@ export const BAND_A12_13: BandDoorTexts = {
     'Gör finten 5 gånger per fot i fart',
     'Kombinera två fintar förbi en "försvarare" (en stol)',
   ],
-  10: ['5 korrekta inkast', 'Kasta 10 meter med rätt teknik', 'Kasta 13 meter eller längre, korrekt'],
-  11: ['3 av 10 i kartongen från 4 meter', '6 av 10 i kartongen från 5 meter', '8 av 10 i kartongen från 7 meter'],
+  10: ['Kasta så långt du kan med rätt teknik. Markera var bollen landar', 'Kasta lika långt två gånger till', 'Slå ditt längsta kast, med rätt teknik'],
+  11: ['Ta 10 skott från 5 meter och räkna träffarna', 'Ta 10 skott till. Träffa minst lika många igen', 'Slå ditt bästa antal träffar'],
   12: [
     'Ät frukost 3 dagar i rad',
     'Drick 6 glas vatten och ät en frukt varje dag i 3 dagar',

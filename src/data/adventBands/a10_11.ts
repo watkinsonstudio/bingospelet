@@ -3,15 +3,15 @@ import type { BandDoorTexts, BandIntros } from '../../domain/ageBands';
 // Julkalenderns nivåtexter för 10–11 år. [Lätt, Medel, Svår] per dag.
 export const BAND_A10_11: BandDoorTexts = {
   1: ['3 jongleringar i rad', '12 jongleringar i rad', '20 jongleringar i rad'],
-  2: ['40 tå-touchar', '80 tå-touchar på under 1 minut', '150 tå-touchar på under 2 minuter'],
+  2: ['40 tå-touchar', 'Gör tå-touchar i 1 minut och räkna hur många du hinner', 'Gör en minut till och slå ditt resultat'],
   3: ['Planka i 20 sekunder', 'Planka i 40 sekunder', 'Planka i 60 sekunder'],
   4: [
     'Visa en övning för någon i familjen',
     'Lär någon en övning tills hen klarar den själv',
     'Håll ett eget 10-minuterspass för syskon eller kompisar',
   ],
-  5: ['15 pass med svaga foten', '30 pass med svaga foten', '50 pass med svaga foten på 2 minuter'],
-  6: ['Slalom genom 5 granar', 'Slalom genom 6 granar, båda fötter', '8 granar på under 15 sekunder'],
+  5: ['15 pass med svaga foten', '30 pass med svaga foten', 'Räkna dina pass på 1 minut. Slå det sedan i ett nytt försök'],
+  6: ['Slalom genom 5 granar', 'Slalom genom 6 granar, båda fötter', 'Ta tid på 8 granar fram och tillbaka. Slå sedan din tid'],
   7: [
     'Sula fram och tillbaka i 30 sekunder',
     '45 sekunder utan att tappa bollen',
@@ -23,12 +23,8 @@ export const BAND_A10_11: BandDoorTexts = {
     'Gör finten 5 gånger per fot',
     'Gör finten i fart förbi en "försvarare" (en stol), 3 gånger per fot',
   ],
-  10: ['5 korrekta inkast', 'Kasta 8 meter med rätt teknik', 'Kasta 12 meter eller längre, korrekt'],
-  11: [
-    '3 av 10 i kartongen från 3 meter',
-    '5 av 10 i kartongen från 5 meter',
-    '7 av 10 i kartongen från 6 meter',
-  ],
+  10: ['Kasta så långt du kan med rätt teknik. Markera var bollen landar', 'Kasta lika långt två gånger till', 'Slå ditt längsta kast, med rätt teknik'],
+  11: ['Ta 10 skott från 4 meter och räkna träffarna', 'Ta 10 skott till. Träffa minst lika många igen', 'Slå ditt bästa antal träffar'],
   12: [
     'Ät frukost 3 dagar i rad',
     'Drick 5 glas vatten och ät en frukt varje dag i 3 dagar',
