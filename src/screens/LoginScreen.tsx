@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { CLUB_ID, useBingo } from '../state/BingoProvider';
-import { getAdventCalendar, getClub, getPlayer, getTeamByCode, getTeamMembers } from '../domain/selectors';
+import { getAdventCalendar, getClub, getPlayer, getTeam, getTeamByCode, getTeamMembers } from '../domain/selectors';
+import { MIN_DOORS_TO_STAY_TEXT } from '../domain/rosterCleanup';
 import { FIRST_NAME_MAX_LENGTH, formatSelfAddedName, nameTaken, sortForLogin } from '../domain/players';
 import { birthYearsForTeam } from '../data/teamAges';
 import type { Player, Team } from '../data/types';
@@ -85,12 +86,15 @@ export function useLoginEntrance(root: RefObject<HTMLElement>) {
 }
 
 export function LoginScreen() {
-  const { db, pinOwners, refreshPins, finishPinLogin } = useBingo();
+  const { db, pinOwners, refreshPins, finishPinLogin, removedNotice, clearRemovedNotice } = useBingo();
   const club = getClub(db, CLUB_ID);
   const root = useRef<HTMLDivElement>(null);
 
   const [code, setCode] = useState('');
-  const [submittedCode, setSubmittedCode] = useState<string | null>(null);
+  // Togs den inloggade bort ur laglistan visas laget direkt (koden visas inte).
+  const [submittedCode, setSubmittedCode] = useState<string | null>(
+    () => (removedNotice ? getTeam(db, removedNotice.teamId)?.joinCode ?? null : null),
+  );
   const [error, setError] = useState<string | null>(null);
   const [errorTick, setErrorTick] = useState(0);
   const [adding, setAdding] = useState(false);
@@ -270,11 +274,19 @@ export function LoginScreen() {
                   setSubmittedCode(null);
                   setCode('');
                   setAdding(false);
+                  clearRemovedNotice();
                 }}
               >
                 Byt kod
               </button>
             </div>
+            {removedNotice?.teamId === team.id && !adding && (
+              <div className="login__notice" role="status">
+                <strong>{removedNotice.name}</strong>, du är inte med i laglistan längre, eftersom du hade gjort färre än{' '}
+                {MIN_DOORS_TO_STAY_TEXT} luckor. Vill du vara med igen? Tryck på <strong>Hittar du inte ditt namn?</strong>{' '}
+                och lägg till dig. Det du redan klarat finns kvar.
+              </div>
+            )}
             <div className="name-grid">
               {members.map((p) => (
                 <button
@@ -305,7 +317,8 @@ export function LoginScreen() {
                 onCancel={() => setAdding(false)}
                 onAdded={(id) => {
                   setAdding(false);
-                  openPin(id, 'choose');
+                  // Ny spelare väljer en kod; den som kommer tillbaka skriver sin gamla, om hen hade en.
+                  openPin(id);
                 }}
               />
             ) : (

@@ -143,6 +143,9 @@ export function syncRosterWithSeed(db: DataStore, version: number): MigrationRes
     if (old.id !== next.id) playerIdMap[old.id] = next.id;
   }
   const remap = (playerId: string) => playerIdMap[playerId] ?? playerId;
+  const removedById = new Map(
+    [...matchOf].filter(([old]) => old.removedAt).map(([old, next]) => [next.id, old.removedAt ?? null]),
+  );
 
   const withResults = new Set([...db.entries, ...db.adventEntries].map((e) => e.playerId));
   const kept = db.players.filter(
@@ -166,7 +169,8 @@ export function syncRosterWithSeed(db: DataStore, version: number): MigrationRes
         ...db.teamSettings,
         ...seed.teamSettings.filter((s) => !knownSettings.has(s.teamId)),
       ],
-      players: [...seed.players, ...kept],
+      // Den som tagits bort ur laglistan förblir borttagen när listan byggs om.
+      players: [...seed.players.map((p) => withRemoval(p, removedById.get(p.id))), ...kept],
       entries: db.entries.map((e) => ({ ...e, playerId: remap(e.playerId) })),
       adventEntries: db.adventEntries.map((e) => ({ ...e, playerId: remap(e.playerId) })),
       version,
@@ -174,6 +178,9 @@ export function syncRosterWithSeed(db: DataStore, version: number): MigrationRes
     playerIdMap,
   };
 }
+
+const withRemoval = (p: Player, removedAt: string | null | undefined): Player =>
+  removedAt ? { ...p, removedAt } : p;
 
 const nameKey = (p: Pick<Player, 'teamId' | 'firstName'>) => `${p.teamId}\u0000${p.firstName}`;
 

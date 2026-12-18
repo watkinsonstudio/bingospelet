@@ -18,6 +18,7 @@ import { isChristmasSeason, SUMMER_BINGO } from '../lib/today';
 import { SOMMARBINGO_WEEKS } from '../lib/features';
 import { graphic } from '../data/adventImages';
 import { AdventGuideSheet, GuideButton } from '../components/advent/AdventGuide';
+import { RosterCleanup, RosterCleanupAll } from '../components/advent/RosterCleanup';
 import { teamThreshold } from '../domain/scoring';
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '../motion/gsap';
 
@@ -70,13 +71,19 @@ export function CoachScreen() {
         Alla loggar in med en egen kod på fyra siffror. Har någon glömt sin kod nollställer du den under{' '}
         <strong>Koder</strong>, så väljer hen en ny nästa gång.
       </p>
+      <p className="section-sub">
+        Under <strong>Laglistan</strong> tar du bort spelare som gjort färre än två luckor, så att julgranen räknar med
+        dem som är med. Inget raderas, och den som vill vara med igen lägger till sig på nytt vid inloggningen.
+      </p>
       <GuideButton leader onOpen={() => setGuideOpen(true)} />
+      <RosterCleanupAll teams={clubTeams} />
       {clubTeams.map((t) => {
         const open = adventAllOpenFor(db, t.id);
         const teamPlayers = getTeamMembers(db, t.id).filter((m) => m.role === 'player');
         return (
           <div key={t.id} className="team-advent">
             <AdventOpenToggle teamName={t.name} open={open} onToggle={() => setAdventAllOpen(t.id, !open)} />
+            <RosterCleanup team={t} />
             <AgeBandList players={teamPlayers} onChange={(id, band) => void setPlayerAgeBand(id, band)} />
             <PinList teamName={t.name} members={sortForLogin(getTeamMembers(db, t.id))} />
           </div>

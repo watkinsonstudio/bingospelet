@@ -26,9 +26,17 @@ export const getTeamByCode = (db: DataStore, code: string): Team | null => {
   return db.teams.find((t) => t.joinCode.toUpperCase() === norm) ?? null;
 };
 
-/** Alla medlemmar i ett lag (spelare + coach). */
+/**
+ * Lagets medlemmar (spelare + coach) som är med i laglistan. Spelare som tagits
+ * bort ur listan (removedAt) räknas inte: de syns inte vid inloggningen och ingår
+ * inte i tröskeln för lagets julgran eller i topplistorna.
+ */
 export const getTeamMembers = (db: DataStore, teamId: string): Player[] =>
-  db.players.filter((p) => p.teamId === teamId);
+  db.players.filter((p) => p.teamId === teamId && !p.removedAt);
+
+/** Spelare som tagits bort ur lagets laglista (kan komma tillbaka). */
+export const getRemovedPlayers = (db: DataStore, teamId: string): Player[] =>
+  db.players.filter((p) => p.teamId === teamId && Boolean(p.removedAt));
 
 /** Veckor i en klubb, sorterade med senaste vecka sist. */
 export const getClubWeeks = (db: DataStore, clubId: string): Week[] =>
