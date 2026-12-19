@@ -525,3 +525,30 @@
 .pin-list__feedback--error {
   color: var(--color-danger);
 }
+
+/* Tränarvyn: rensa laglistan */
+.roster-cleanup__text {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.roster-cleanup__after {
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+.roster-cleanup__row {
+  min-height: 38px;
+  cursor: pointer;
+}
+.roster-cleanup__row input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-green);
+}
+.roster-cleanup__heading {
+  padding-top: var(--space-2);
+  font-size: 0.8rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-faint);
+}

@@ -244,6 +244,15 @@ function LeaderSection({
         före sitt datum ger ingen stjärna.
       </p>
 
+      <h4 className="advent-guide__subtitle">Laglistan</h4>
+      <p>
+        Granen räknar med alla i laglistan, även dem som aldrig börjat. Under <em>Coach → Julkalendern</em> finns{' '}
+        <strong>Laglistan</strong> för varje lag: där tar du bort spelare som gjort färre än två luckor. Julgranen räknas
+        då om direkt, även för luckor som redan varit, så ljus som nu når den nya gränsen tänds. Inget raderas. Den som
+        vill vara med igen trycker på <em>Hittar du inte ditt namn?</em> vid inloggningen och lägger till sig, och det
+        hen redan klarat finns kvar.
+      </p>
+
       <h4 className="advent-guide__subtitle">Efter jul</h4>
       <ul>
         <li>Missade luckor går att klara till och med 6 januari. Ett bra tillfälle att få granen att lysa fullt.</li>

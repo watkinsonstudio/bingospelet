@@ -38,6 +38,13 @@ export interface Player {
    * null = inte vald än. Inget födelseår eller datum lagras.
    */
   ageBand?: AgeBandId | null;
+  /**
+   * ISO-tidsstämpel när spelaren togs bort ur laglistan (för få luckor gjorda),
+   * annars null/saknas. Borttagna syns inte i namnlistan och räknas inte i lagets
+   * julgran eller topplistor, men deras resultat ligger kvar. De kommer tillbaka
+   * när de lägger till sig igen (se src/domain/rosterCleanup.ts).
+   */
+  removedAt?: string | null;
 }
 
 export interface Week {

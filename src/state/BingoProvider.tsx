@@ -4,7 +4,15 @@ import { repository } from '../data/repository';
 import { uid } from '../lib/uid';
 import type { DataStore, Level, Task, Week } from '../data/types';
 import { FREE_CELL_INDEX } from '../data/types';
-import { getActiveWeek, getAdventCalendar, getClubWeeks, getPlayer, getTeamMembers } from '../domain/selectors';
+import {
+  getActiveWeek,
+  getAdventCalendar,
+  getClubWeeks,
+  getPlayer,
+  getRemovedPlayers,
+  getTeamMembers,
+} from '../domain/selectors';
+import { findRemovedMatch } from '../domain/rosterCleanup';
 import { getNow } from '../lib/today';
 import type { AgeBandId } from '../domain/ageBands';
 import { buildSelfAddedPlayer, nameTaken } from '../domain/players';
@@ -88,6 +96,17 @@ interface BingoContextValue {
    * inget) om namnet redan finns i laget eller sparningen misslyckades.
    */
   addSelf: (teamId: string, name: string, birthYear: number | null) => Promise<string | null>;
+  /**
+   * Coachen tar bort spelare ur laglistan (för få luckor gjorda) eller tar
+   * tillbaka dem. Inget raderas. Kastar vid nätverksfel.
+   */
+  setPlayersRemoved: (playerIds: readonly string[], removed: boolean) => Promise<void>;
+  /**
+   * Satt när den som var inloggad på enheten har tagits bort ur laglistan.
+   * Inloggningen visar då laget direkt och förklarar hur man kommer med igen.
+   */
+  removedNotice: { teamId: string; name: string } | null;
+  clearRemovedNotice: () => void;
   resetDemo: () => Promise<void>;
   /** Hämtar alla ledares adventsresultat (Ledartoppen). Tyst vid fel. */
   refreshLeaders: () => Promise<void>;
@@ -125,6 +144,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
    * namnet under tiden), eller tills hen loggar ut.
    */
   const [pinPromptFor, setPinPromptFor] = useState<string | null>(null);
+  const [removedNotice, setRemovedNotice] = useState<{ teamId: string; name: string } | null>(null);
 
   // Ladda datalager + ev. sparad inloggning vid start. Vilka som har kod hämtas
   // samtidigt, så att "Skydda ditt namn" inte blinkar förbi. Går listan inte att
@@ -142,7 +162,11 @@ export function BingoProvider({ children }: { children: ReactNode }) {
         if (pins) setPinOwners(new Set(pins));
         const savedPlayerId = readAuth();
         const player = savedPlayerId ? getPlayer(snapshot, savedPlayerId) : null;
-        if (player) {
+        if (player?.removedAt) {
+          // Borttagen ur laglistan: logga ut och visa hur hen kommer med igen.
+          clearAuth();
+          setRemovedNotice({ teamId: player.teamId, name: player.firstName });
+        } else if (player) {
           setCurrentPlayerId(player.id);
           setSelectedTeamId(player.teamId);
           setSelectedWeekId(getActiveWeek(snapshot, CLUB_ID)?.id ?? null);
@@ -241,6 +265,7 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       if (!db) return;
       const player = getPlayer(db, playerId);
       if (!player) return;
+      setRemovedNotice(null);
       writeAuth(player.id);
       setCurrentPlayerId(player.id);
       setSelectedTeamId(player.teamId);
@@ -300,6 +325,18 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     setSelectedTeamId(null);
     setSelectedWeekId(null);
   }, []);
+
+  // Togs den inloggade bort ur laglistan medan appen var öppen: logga ut.
+  const currentRemoved = db && currentPlayerId ? getPlayer(db, currentPlayerId)?.removedAt : null;
+  useEffect(() => {
+    if (!db || !currentPlayerId || !currentRemoved) return;
+    const player = getPlayer(db, currentPlayerId);
+    logout();
+    if (player) setRemovedNotice({ teamId: player.teamId, name: player.firstName });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentRemoved, currentPlayerId, logout]);
+
+  const clearRemovedNotice = useCallback(() => setRemovedNotice(null), []);
 
   const selectTeam = useCallback((teamId: string) => setSelectedTeamId(teamId), []);
   const selectWeek = useCallback((weekId: string) => setSelectedWeekId(weekId), []);
@@ -408,6 +445,21 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       if (!db) return null;
       const members = getTeamMembers(db, teamId);
       if (nameTaken(members, name)) return null;
+      // Togs hen bort ur laglistan tidigare? Då kommer samma konto tillbaka, med
+      // det hen redan klarat (och sin gamla kod, om hen hade en).
+      const earlier = findRemovedMatch(getRemovedPlayers(db, teamId), name);
+      if (earlier) {
+        try {
+          const next = await repository.setPlayersRemoved([earlier.id], false);
+          setDb(next);
+          setRemovedNotice(null);
+          return earlier.id;
+        } catch (err) {
+          console.error(err);
+          window.alert(SAVE_ERROR);
+          return null;
+        }
+      }
       const player = buildSelfAddedPlayer({
         teamId,
         name,
@@ -430,6 +482,11 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     },
     [db],
   );
+
+  const setPlayersRemoved = useCallback(async (playerIds: readonly string[], removed: boolean) => {
+    if (playerIds.length === 0) return;
+    setDb(await repository.setPlayersRemoved(playerIds, removed));
+  }, []);
 
   // Stabil funktion (läser db via ref) så att Ledartoppens timer inte startas om vid varje uppdatering.
   const dbRef = useRef(db);
@@ -489,6 +546,9 @@ export function BingoProvider({ children }: { children: ReactNode }) {
       setAdventAllOpen,
       setPlayerAgeBand,
       addSelf,
+      setPlayersRemoved,
+      removedNotice,
+      clearRemovedNotice,
       resetDemo,
       refreshLeaders,
     };
@@ -520,6 +580,9 @@ export function BingoProvider({ children }: { children: ReactNode }) {
     setAdventAllOpen,
     setPlayerAgeBand,
     addSelf,
+    setPlayersRemoved,
+    removedNotice,
+    clearRemovedNotice,
     resetDemo,
     refreshLeaders,
   ]);

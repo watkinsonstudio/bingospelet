@@ -325,6 +325,20 @@ export class SupabaseRepository implements BingoRepository {
     return snapshot(this.db);
   }
 
+  async setPlayersRemoved(playerIds: readonly string[], removed: boolean): Promise<DataStore> {
+    const stamp = removed ? new Date().toISOString() : null;
+    const ids = [...new Set(playerIds)];
+    // Kräver kolumnen removed_at (supabase/laglista.sql). Små omgångar så att adressen inte blir för lång.
+    for (let i = 0; i < ids.length; i += 50) {
+      const { error } = await this.client.from('players').update({ removed_at: stamp }).in('id', ids.slice(i, i + 50));
+      if (error) throw error;
+    }
+    const set = new Set(ids);
+    const db = this.requireDb();
+    this.db = { ...db, players: db.players.map((p) => (set.has(p.id) ? { ...p, removedAt: stamp } : p)) };
+    return snapshot(this.db);
+  }
+
   // --- Personlig kod (PIN) ---------------------------------------------------
   // Bara via databasfunktionerna i supabase/pin.sql; tabellen player_pins går
   // inte att läsa från appen. Koden skickas till funktionen och glöms sedan.
@@ -429,6 +443,7 @@ const toPlayer = (r: Row): Player => ({
   color: str(r.color),
   role: r.role === 'coach' ? 'coach' : 'player',
   ageBand: (r.age_band ?? null) as AgeBandId | null,
+  removedAt: strOrNull(r.removed_at),
 });
 
 const toWeek = (r: Row): Week => ({

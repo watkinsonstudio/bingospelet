@@ -60,6 +60,11 @@ export interface BingoRepository {
    * vid inloggningen). Ingenting ändras om id:t eller namnet redan finns i laget.
    */
   addPlayer(player: Player): Promise<DataStore>;
+  /**
+   * Tar bort spelare ur laglistan (removed = true) eller tar tillbaka dem. Inget
+   * raderas: spelaren får bara en tidsstämpel, och resultaten ligger kvar.
+   */
+  setPlayersRemoved(playerIds: readonly string[], removed: boolean): Promise<DataStore>;
 
   // --- Personlig kod (PIN) ---------------------------------------------------
   // Koder och avtryck ligger aldrig i DataStore. Alla fyra kastar vid nätverksfel.
@@ -224,6 +229,13 @@ export class LocalRepository implements BingoRepository {
     );
     if (taken) return snapshot(this.db);
     return this.commit({ ...this.db, players: [...this.db.players, { ...player }] });
+  }
+
+  async setPlayersRemoved(playerIds: readonly string[], removed: boolean): Promise<DataStore> {
+    const ids = new Set(playerIds);
+    const stamp = removed ? new Date().toISOString() : null;
+    const players = this.db.players.map((p) => (ids.has(p.id) ? { ...p, removedAt: stamp } : p));
+    return this.commit({ ...this.db, players });
   }
 
   async playersWithPin(): Promise<string[]> {

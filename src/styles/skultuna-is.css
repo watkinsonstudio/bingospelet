@@ -673,6 +673,14 @@ select.input option {
   font: 600 12.5px/1.4 var(--font-ui);
   color: var(--error);
 }
+/* Inloggningen: den som tagits bort ur laglistan får veta hur hen kommer med igen */
+.login__notice {
+  padding: var(--space-3);
+  border-left: 2px solid var(--rule);
+  background: var(--surface-raised);
+  font: 400 13px/1.45 var(--font-ui);
+  color: var(--ink);
+}
 .code-chip {
   border-radius: var(--radius-sharp);
   background: var(--surface-container);

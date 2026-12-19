@@ -151,6 +151,18 @@ handlar om att vara en bra lagkompis). Luckorna ligger i `src/data/adventSeed.ts
 - **Lagets julgran:** ett ljus per lucka. Ljuset tänds när minst hälften av lagets
   spelare klarat luckan (samma tröskel som lagbrickan). När alla 24 lyser tänds
   stjärnan. Under granen visas vilka som klarat dagens lucka och en egen topplista.
+  Granen räknas alltid ut på nytt från alla sparade luckor och lagets aktuella
+  laglista, så blir laget mindre tänds även ljus för luckor som redan varit.
+- **Rensa laglistan:** under _Coach → Julkalendern_ finns _Laglistan_ per lag (och
+  _Rensa laglistorna_ för alla lag på en gång). Spelare som gjort färre än två luckor
+  tas bort ur laglistan; coachen ser listan med antal luckor och kan bocka ur den som
+  ska stå kvar. Inget raderas: spelaren får `removedAt` (`players.removed_at`), syns
+  inte i namnlistan och räknas inte i granen eller topplistorna, men resultaten ligger
+  kvar och coachen kan _Ta tillbaka_. Var den borttagna inloggad loggas hen ut och får
+  veta hur hen kommer med igen. Lägger hen till sig via _Hittar du inte ditt namn?_
+  kommer samma konto tillbaka (samma namn, eller namnet i listan börjar likadant, t.ex.
+  "Stella L" → "Stella Lö"), med det hen klarat och sin gamla kod. Coacher tas aldrig
+  bort. Reglerna ligger i `src/domain/rosterCleanup.ts`.
 - **Ledartoppen:** ledarna klarar samma luckor och tävlar i en egen topplista för hela
   föreningen (fliken _Ledartoppen_ i Jul). Ledarnas luckor räknas inte i lagens granar
   eller topplistor.
@@ -258,7 +270,11 @@ lagets julgran och topplistor visar allas resultat.
 2. I **SQL Editor**: kör hela `supabase/schema.sql`, sedan hela `supabase/seed.sql`.
    Båda går att köra om utan att resultat försvinner.
 
-   **Redan igång?** De personliga koderna kräver tabellen `player_pins` och fyra
+   **Redan igång?** Rensningen av laglistorna kräver kolumnen `players.removed_at`:
+   kör `supabase/laglista.sql` i SQL Editor (samma block finns i `schema.sql`). Innan
+   dess går det inte att ta bort någon i appen; allt annat fungerar som vanligt.
+
+   De personliga koderna kräver tabellen `player_pins` och fyra
    databasfunktioner. Kör bara `supabase/pin.sql` i SQL Editor (samma block ligger
    sist i `schema.sql`, så det räcker att köra en av dem). Gör det **innan** den nya
    versionen av appen deployas; annars kan ingen logga in med kod.
